@@ -1,0 +1,30 @@
+name: Live evals
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: "evals = deep evals for the 10 PM agents; smoke = one quick run of every agent; both"
+        type: choice
+        options: [evals, smoke, both]
+        default: evals
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - name: Deep evals (10 PM agents)
+        if: inputs.suite != 'smoke'
+        run: python -m evals.run --live
+      - name: Smoke test (every agent)
+        if: always() && inputs.suite != 'evals'
+        run: python -m evals.smoke --live
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-results
+          path: evals/results/
