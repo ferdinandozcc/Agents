@@ -1,0 +1,15 @@
+[
+ {
+  "id": "CM-1",
+  "prompt": "Plan the change for rolling out our new CRM to the sales team in March. Groups affected: Sales reps, Sales managers, Finance, IT. Sales reps are pushing back because they like their spreadsheets.",
+  "stakeholders": [
+   "Sales reps",
+   "Sales managers",
+   "Finance",
+   "IT"
+  ],
+  "resistors": [
+   "Sales reps"
+  ]
+ }
+]

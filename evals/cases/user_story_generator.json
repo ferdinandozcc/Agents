@@ -1,0 +1,21 @@
+[
+ {
+  "id": "US-1",
+  "prompt": "Write user stories for account security: users can sign in with email, reset a forgotten password, and turn on two-factor authentication.",
+  "min_stories": 3,
+  "capabilities": [
+   [
+    "sign in",
+    "log in",
+    "login"
+   ],
+   [
+    "reset"
+   ],
+   [
+    "two-factor",
+    "2FA"
+   ]
+  ]
+ }
+]

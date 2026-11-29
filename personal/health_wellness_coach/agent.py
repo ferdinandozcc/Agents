@@ -11,7 +11,7 @@ from shared.base_agent import BaseAgent, console
 from shared.tools import READ_FILE_TOOL, WRITE_FILE_TOOL, GET_CURRENT_TIME_TOOL, dispatch_common_tool
 
 
-class Health&WellnessCoachAgentAgent(BaseAgent):
+class HealthWellnessCoachAgent(BaseAgent):
     system_prompt = """You are a supportive health and wellness coach. Help users:
 1. Log workouts, meals, water intake, and sleep
 2. Track progress toward fitness goals
@@ -36,6 +36,6 @@ Always encourage sustainable habits, never extreme measures."""
 
 
 if __name__ == "__main__":
-    agent = Health&WellnessCoachAgentAgent()
+    agent = HealthWellnessCoachAgent()
     console.print(f"[bold green]Health & Wellness Coach Agent[/bold green]")
     agent.chat()

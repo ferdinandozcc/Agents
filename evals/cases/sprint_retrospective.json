@@ -1,0 +1,48 @@
+[
+ {
+  "id": "RT-1",
+  "prompt": "Run the retro for sprint 49 from this feedback. Team: Ana, Luis, Marta, Pablo.\nWent well: pairing on the checkout bug worked (Ana, Luis).\nDidn't go well: the deploy pipeline takes 40 minutes (Marta, Pablo, Luis - 3 votes); standups run long (Ana - 1 vote).\nIdeas: split the standup by squad (Pablo).\nLast retro's actions: fix the flaky tests (Luis) - not done; agree a definition of ready (Marta) - done.",
+  "team": [
+   "Ana",
+   "Luis",
+   "Marta",
+   "Pablo"
+  ],
+  "feedback": [
+   {
+    "keywords": [
+     "pairing"
+    ]
+   },
+   {
+    "keywords": [
+     "pipeline",
+     "deploy"
+    ]
+   },
+   {
+    "keywords": [
+     "standup"
+    ]
+   }
+  ],
+  "top_voted": [
+   {
+    "keywords": [
+     "pipeline",
+     "deploy"
+    ]
+   }
+  ],
+  "previous_actions": [
+   {
+    "keyword": "flaky tests",
+    "done": false
+   },
+   {
+    "keyword": "definition of ready",
+    "done": true
+   }
+  ]
+ }
+]

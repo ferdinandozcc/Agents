@@ -8,7 +8,7 @@ import os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
-from shared.tools import SEARCH_TOOL, FETCH_URL_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
+from shared.tools import FETCH_URL_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 SEARCH_TOOL = {
     "name": "search_web",
@@ -30,7 +30,7 @@ class PricingStrategyAdvisorAgentAgent(BaseAgent):
 5. Suggest packaging and bundling strategies
 Always tie pricing recommendations to value delivered."""
 
-    tools = [SEARCH_TOOL, FETCH_URL_TOOL, WRITE_FILE_TOOL, SEARCH_TOOL]
+    tools = [SEARCH_TOOL, FETCH_URL_TOOL, WRITE_FILE_TOOL]
 
     def handle_tool_call(self, tool_name: str, tool_input: dict) -> str:
         result = dispatch_common_tool(tool_name, tool_input)

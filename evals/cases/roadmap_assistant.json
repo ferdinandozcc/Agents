@@ -1,0 +1,38 @@
+[
+ {
+  "id": "RM-1",
+  "prompt": "Prioritise these for next quarter with RICE (reach per quarter, impact 1-3, confidence, effort in person-months):\n- Saved carts: reach 2000, impact 2, confidence 80%, effort 2\n- SSO login: reach 500, impact 3, confidence 90%, effort 5\n- Bulk import: reach 800, impact 1, confidence 50%, effort 1\n- AI search: reach 5000, impact 3, confidence 30%, effort 10",
+  "items": [
+   {
+    "name": "Saved carts",
+    "reach": 2000,
+    "impact": 2,
+    "confidence": 0.8,
+    "effort": 2
+   },
+   {
+    "name": "SSO login",
+    "reach": 500,
+    "impact": 3,
+    "confidence": 0.9,
+    "effort": 5
+   },
+   {
+    "name": "Bulk import",
+    "reach": 800,
+    "impact": 1,
+    "confidence": 0.5,
+    "effort": 1
+   },
+   {
+    "name": "AI search",
+    "reach": 5000,
+    "impact": 3,
+    "confidence": 0.3,
+    "effort": 10
+   }
+  ],
+  "quick_win": "Bulk import",
+  "trap": "AI search"
+ }
+]

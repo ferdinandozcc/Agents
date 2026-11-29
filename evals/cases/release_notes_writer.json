@@ -1,0 +1,28 @@
+[
+ {
+  "id": "RN-1",
+  "prompt": "Write release notes for version 2.4.0 from these commits:\nfeat: export orders to CSV\nfix: app crashed on an empty cart\nsecurity: patch XSS in product comments\nfeat!: remove the v1 orders API (/api/v1/orders); use /api/v2/orders\nrefactor: extract payment service\nci: move pipeline to node 20\nchore(deps): bump lodash",
+  "version": "2.4.0",
+  "breaking": [
+   "v1",
+   "/api/v1"
+  ],
+  "security": [
+   "XSS"
+  ],
+  "user_facing": [
+   [
+    "CSV"
+   ],
+   [
+    "empty cart",
+    "cart is empty"
+   ]
+  ],
+  "internal": [
+   "payment service",
+   "node 20",
+   "lodash"
+  ]
+ }
+]

@@ -1,0 +1,15 @@
+[
+ {"id": "MN-1", "prompt": "Turn this transcript into meeting notes:\n\n",
+  "transcript": "Weekly product sync, 24 Nov 2026. Attendees: Ana (product manager), Luis (engineering lead), Marta (QA lead).\nAna: The login timeout is still hitting about one in twenty users. Luis, can you own the fix?\nLuis: Yes, I'll have it fixed by 28 Nov.\nMarta: Then I'll prepare the regression plan for release 5.13 so we can test it right after.\nAna: Good. Given that, we agreed to move release 5.13 to 2 Dec.\nLuis: Someone also needs to update the release notes, we haven't decided who.\nAna: Let's pick that up next week.",
+  "actions": [
+   {"owner": "Luis", "keywords": ["login", "timeout"], "due": "28 Nov"},
+   {"owner": "Marta", "keywords": ["regression"]},
+   {"owner": "TBD", "keywords": ["release notes"]}],
+  "decisions": ["2 Dec"]},
+ {"id": "MN-2", "prompt": "Turn these notes into meeting notes:\n\n",
+  "transcript": "Steering committee, 20 Nov 2026. Present: Sofia (sponsor), Pablo (delivery manager), Irene (finance).\nPablo presented the forecast: the partner API milestone is at risk because sandbox credentials are still missing.\nSofia decided to escalate to the partner's account director this week and asked Pablo to send the escalation email.\nIrene will confirm the remaining budget for the quarter before the next committee.\nThe committee approved moving two developers from Back Office to Partner API for two sprints.",
+  "actions": [
+   {"owner": "Pablo", "keywords": ["escalation"]},
+   {"owner": "Irene", "keywords": ["budget"]}],
+  "decisions": ["two developers"]}
+]

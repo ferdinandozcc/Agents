@@ -1,0 +1,15 @@
+[
+ {"id": "SR-1", "prompt": "Generate this week's status report.",
+  "updates": [
+   {"team": "Engineering", "update": "Shipped v2.3 release. Auth migration 80% complete. Blocked on infra sizing decision.", "rag": "amber"},
+   {"team": "Design", "update": "Completed mobile onboarding flows. Started dashboard redesign. On track.", "rag": "green"},
+   {"team": "Data", "update": "Pipeline latency reduced by 40%. New cohort analysis live. On track.", "rag": "green"},
+   {"team": "Ops", "update": "Vendor contract renewal overdue — need sign-off. Incident playbook updated.", "rag": "red"}],
+  "must_mention": ["infra sizing", "vendor contract"]},
+ {"id": "SR-2", "prompt": "Generate this week's status report.",
+  "updates": [
+   {"team": "Checkout", "update": "Saved cards live for 100% of users. Conversion stable. On track.", "rag": "green"},
+   {"team": "Mobile", "update": "Release 5.13 in QA. Two crash fixes pending review. Waiting on App Store review slot.", "rag": "amber"},
+   {"team": "Claims", "update": "Document upload in beta with 3 partners. On track.", "rag": "green"}],
+  "must_mention": ["App Store"]}
+]

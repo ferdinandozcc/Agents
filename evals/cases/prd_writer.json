@@ -1,0 +1,39 @@
+[
+ {
+  "id": "PR-1",
+  "mode": "interview",
+  "prompt": "Write a PRD for dark mode."
+ },
+ {
+  "id": "PR-2",
+  "mode": "full",
+  "prompt": "Write the PRD. Problem: mobile shoppers abandon checkout because guest checkout asks for an account. Goal: let them pay as a guest. Success metric: checkout conversion from 2.1% to 2.6%. Out of scope: gift cards. Users: first-time mobile shoppers. Constraint: payments stay with our current provider.",
+  "sections": [
+   [
+    "Problem"
+   ],
+   [
+    "Goal",
+    "Objective"
+   ],
+   [
+    "Requirement"
+   ],
+   [
+    "Success metric",
+    "Metrics"
+   ],
+   [
+    "Out of scope",
+    "Non-goals"
+   ]
+  ],
+  "metrics": [
+   "2.1%",
+   "2.6%"
+  ],
+  "out_of_scope": [
+   "gift cards"
+  ]
+ }
+]

@@ -1,0 +1,98 @@
+"""Run the evals.
+
+    python -m evals.run            # grade the reference outputs (no API key needed)
+    python -m evals.run --live     # run the real agents on every case and grade them (needs ANTHROPIC_API_KEY)
+
+Live runs write evals/results/latest.md and exit with an error when the gate fails:
+any invented number or date, or fewer than 90% of checks passing.
+"""
+import argparse
+import importlib.util
+import json
+import sys
+from datetime import datetime
+from pathlib import Path
+
+from evals.graders import GRADERS
+
+ROOT = Path(__file__).resolve().parent.parent
+AGENTS = {
+    "status_report": ("operations/status_report/agent.py", "StatusReportAgent"),
+    "meeting_note_taker": ("personal/meeting_note_taker/agent.py", "MeetingNoteTakerAgent"),
+    "risk_register_manager": ("operations/risk_register_manager/agent.py", "RiskRegisterManagerAgentAgent"),
+    "sprint_retrospective": ("product/sprint_retrospective/agent.py", "SprintRetrospectiveAgentAgent"),
+    "sprint_velocity_tracker": ("engineering/sprint_velocity_tracker/agent.py", "SprintVelocityTrackerAgentAgent"),
+    "user_story_generator": ("product/user_story_generator/agent.py", "UserStoryGeneratorAgent"),
+    "release_notes_writer": ("product/release_notes_writer/agent.py", "ReleaseNotesWriterAgent"),
+    "prd_writer": ("product/prd_writer/agent.py", "PRDWriterAgent"),
+    "roadmap_assistant": ("product/roadmap_assistant/agent.py", "RoadmapAssistantAgent"),
+    "change_management_planner": ("operations/change_management_planner/agent.py", "ChangeManagementPlannerAgentAgent"),
+}
+CRITICAL = ("no invented numbers", "no invented dates")
+PASS_RATE = 0.90
+
+
+def cases(agent):
+    return json.loads((ROOT / "evals" / "cases" / f"{agent}.json").read_text())
+
+
+def load_agent(agent):
+    path, cls = AGENTS[agent]
+    sys.path.insert(0, str(ROOT))
+    spec = importlib.util.spec_from_file_location(f"agent_{agent}", ROOT / path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod, getattr(mod, cls)
+
+
+def run_live(agent, case):
+    mod, cls = load_agent(agent)
+    if agent == "status_report":
+        mod.SAMPLE_UPDATES = case["updates"]          # the agent's collect tool returns the case's updates
+        return cls().run(case["prompt"])
+    if agent == "meeting_note_taker":
+        return cls().run(case["prompt"] + case["transcript"])
+    return cls().run(case["prompt"])
+
+
+def grade(agent, case, output):
+    return GRADERS[agent](output, case)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--live", action="store_true")
+    args = ap.parse_args()
+    rows, total, passed, critical_fail = [], 0, 0, []
+    for agent in AGENTS:
+        for case in cases(agent):
+            if args.live:
+                output = run_live(agent, case)
+            else:
+                ref = ROOT / "evals" / "reference" / agent / f"{case['id']}.good.md"
+                if not ref.exists():
+                    continue
+                output = ref.read_text()
+            checks = grade(agent, case, output)
+            ok = sum(p for _, p, _ in checks)
+            total += len(checks); passed += ok
+            critical_fail += [f"{case['id']}: {n} ({d})" for n, p, d in checks if not p and n in CRITICAL]
+            rows.append((agent, case["id"], ok, len(checks), [f"{n} {('(' + d + ')') if d else ''}".strip() for n, p, d in checks if not p]))
+    rate = passed / total if total else 0
+    lines = [f"# Eval results ({'live' if args.live else 'reference outputs'}), {datetime.now():%Y-%m-%d %H:%M}", "",
+             "| Agent | Case | Checks passed | Failed checks |", "|---|---|---|---|"]
+    lines += [f"| {a} | {c} | {ok}/{n} | {'; '.join(f) or '-'} |" for a, c, ok, n, f in rows]
+    gate = rate >= PASS_RATE and not critical_fail
+    lines += ["", f"**Overall: {passed}/{total} checks ({rate:.0%}). Gate: {'PASS' if gate else 'FAIL'}** "
+              f"(needs {PASS_RATE:.0%} and no invented numbers or dates)."]
+    report = "\n".join(lines)
+    print(report)
+    if args.live:
+        out = ROOT / "evals" / "results"
+        out.mkdir(exist_ok=True)
+        (out / "latest.md").write_text(report + "\n")
+    sys.exit(0 if gate else 1)
+
+
+if __name__ == "__main__":
+    main()

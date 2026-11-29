@@ -8,7 +8,7 @@ import os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
-from shared.tools import FETCH_URL_TOOL, SEARCH_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
+from shared.tools import FETCH_URL_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 SEARCH_TOOL = {
     "name": "search_web",
@@ -30,7 +30,7 @@ class SEOOptimizerAgentAgent(BaseAgent):
 5. Flag technical issues: missing alt text, slow load signals, canonical issues
 SEO is a long game — focus on user value first."""
 
-    tools = [FETCH_URL_TOOL, SEARCH_TOOL, WRITE_FILE_TOOL, SEARCH_TOOL]
+    tools = [FETCH_URL_TOOL, SEARCH_TOOL, WRITE_FILE_TOOL]
 
     def handle_tool_call(self, tool_name: str, tool_input: dict) -> str:
         result = dispatch_common_tool(tool_name, tool_input)

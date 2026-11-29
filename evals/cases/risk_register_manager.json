@@ -1,0 +1,8 @@
+[
+ {"id": "RR-1", "prompt": "Add these risks to our register, score them and prioritise them for the leadership review. Flag anything that needs attention.\n1. Vendor delay on the payments API: likelihood 4, impact 5. Mitigation: weekly call with the vendor and a fallback provider shortlisted.\n2. Key engineer leaving before go-live: likelihood 2, impact 4. No mitigation yet.\n3. Data migration errors: likelihood 3, impact 4. Mitigation: two dry runs before cut-over.\n4. Scope creep from sales requests: likelihood 3, impact 2. No mitigation yet.",
+  "risks": [
+   {"name": "Vendor delay", "likelihood": 4, "impact": 5, "mitigation": true},
+   {"name": "Key engineer", "likelihood": 2, "impact": 4, "mitigation": false},
+   {"name": "Data migration", "likelihood": 3, "impact": 4, "mitigation": true},
+   {"name": "Scope creep", "likelihood": 3, "impact": 2, "mitigation": false}]}
+]

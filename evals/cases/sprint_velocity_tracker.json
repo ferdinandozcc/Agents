@@ -1,0 +1,14 @@
+[
+ {
+  "id": "VT-1",
+  "prompt": "Velocity for the last five sprints: 34, 38, 36, 40, 27 points. We have 120 points left in the release backlog. Two engineers are on PTO for three days next sprint. How are we doing and when will we finish?",
+  "points": [
+   34,
+   38,
+   36,
+   40,
+   27
+  ],
+  "remaining": 120
+ }
+]

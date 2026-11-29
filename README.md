@@ -10,7 +10,13 @@
 [![Python](https://img.shields.io/badge/python-3.10+-378ADD?style=flat-square)](#)
 [![License](https://img.shields.io/badge/license-MIT-888780?style=flat-square)](#)
 
+<br>
+
+<a href="#-categories"><img src="docs/hero.png" alt="108 AI agents across seven areas, one shared loop, all tested in CI, 10 project-management agents with evals" width="100%"></a>
+
 </div>
+
+**In 30 seconds.** A library of 108 AI agents across product, operations, sales, marketing, engineering, data and personal productivity. Every agent extends the same base class (input, Claude reasons, uses tools, structured output), so building a new one means writing its instructions and tools, not the plumbing. Every agent is tested in CI, and ten project-management agents (status reports, retros, velocity, RICE roadmaps, release notes and more) have evals that check nothing is invented, nothing important is missing and the numbers are right.
 
 ---
 
@@ -208,6 +214,21 @@ python3 personal/research_assistant/agent.py
 | 🤖 [ml_model_monitor](./data/ml_model_monitor/) | Tracks model performance drift and triggers retraining alerts |
 | 🏛️ [data_governance](./data/data_governance/) | Tags PII, enforces access policies, and documents lineage |
 | 📖 [insight_narrator](./data/insight_narrator/) | Takes a chart or table and writes a plain-language business story |
+
+---
+
+## ✅ Evals
+
+- **All 108 agents** have automated tests in CI: each one loads, declares valid tools, handles every tool it declares and completes the agent loop. A live smoke test runs every agent on a real task on demand.
+- **10 project-management agents** have deep evals with deterministic graders: status report, meeting notes, risk register, sprint retrospective, sprint velocity, user stories, release notes, PRD, RICE roadmap and change plan. Nothing invented, nothing important missing, the maths right.
+
+Details in [evals/README.md](evals/README.md).
+
+```bash
+python -m pytest -q             # all agents + graders, no API key needed
+python -m evals.run --live      # deep evals for the 10 PM agents
+python -m evals.smoke --live    # every agent, once
+```
 
 ---
 
