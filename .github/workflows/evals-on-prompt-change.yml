@@ -19,7 +19,7 @@ jobs:
     outputs:
       agents: ${{ steps.pick.outputs.agents }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with: { fetch-depth: 0 }
       - id: pick
         name: Which evaluated agents does this PR touch?
@@ -45,8 +45,8 @@ jobs:
     env:
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with: { python-version: "3.12", cache: pip }
       - run: pip install -e .
       - name: Skip cleanly when the key isn't available (forks don't get secrets)
@@ -58,6 +58,6 @@ jobs:
       - name: Results in the job summary
         if: always() && env.ANTHROPIC_API_KEY != ''
         run: cat evals/results/latest.md >> "$GITHUB_STEP_SUMMARY" || true
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         if: always()
         with: { name: eval-results, path: evals/results/ }
