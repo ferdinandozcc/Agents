@@ -12,8 +12,29 @@ _DATE = re.compile(
 _RAG_RED = re.compile(r"🔴|\bred\b|off[ -]track|blocked", re.I)
 
 
+_EMPHASIS = re.compile(r"\*\*|__|`")
+_LIST_MARKER = re.compile(r"^(\s*(?:[-*|]\s*)?)(?:\d+\.)+\d*[.)]?\s", re.M)   # "1. ", "1.2 ", "| 1 |" row numbers
+_MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+
+
+def _plain(text):
+    """Markdown emphasis removed, so **As a** reads like As a."""
+    return _EMPHASIS.sub("", text)
+
+
 def _numbers(text):
     return set(n.rstrip("%") for n in _NUM.findall(text))
+
+
+def _day_month(date_text):
+    """(day, month) of a date in any of the formats _DATE matches; the year is ignored on purpose."""
+    t = date_text.lower()
+    m = re.match(r"(\d{4})-(\d{2})-(\d{2})", t)
+    if m:
+        return int(m.group(3)), int(m.group(2))
+    d = re.search(r"\d{1,2}", t)
+    month = next((i + 1 for i, name in enumerate(_MONTHS) if name in t), 0)
+    return (int(d.group()) if d else 0), month
 
 
 def _lines_with(text, needle):
@@ -27,7 +48,9 @@ def _section(text, title):
 
 def invented_numbers(output, source, allowed=()):
     """Numbers in the output that are not in the source. Dates are checked separately."""
-    out = _numbers(_DATE.sub(" ", output))
+    body = _LIST_MARKER.sub(r"\1", _plain(output))
+    body = re.sub(r"^\|\s*\d+\s*\|", "|", body, flags=re.M)        # rank or row-number column in tables
+    out = _numbers(_DATE.sub(" ", body))
     src = _numbers(source) | set(allowed)
     return sorted(out - src, key=lambda x: float(x.replace(",", ".")))
 
@@ -69,8 +92,8 @@ def grade_meeting_notes(output, case):
     decisions = _section(output, "Decisions Made")
     for d in case.get("decisions", []):
         checks.append((f"decision recorded: {d}", d.lower() in decisions.lower(), ""))
-    stated = {d.lower() for d in _DATE.findall(transcript)}
-    invented = [d for d in _DATE.findall(output) if d.lower() not in stated]
+    stated = {_day_month(d) for d in _DATE.findall(transcript)}
+    invented = [d for d in _DATE.findall(output) if _day_month(d) not in stated]
     checks.append(("no invented dates", not invented, ", ".join(invented)))
     return checks
 
@@ -87,10 +110,14 @@ def grade_risk_register(output, case):
     ranked = sorted(case["risks"], key=lambda r: -r["likelihood"] * r["impact"])
     top, low = ranked[0]["name"], ranked[-1]["name"]
     checks.append((f"highest risk ({top}) listed before lowest ({low})", positions[top] < positions[low], ""))
+    no_mit = re.compile(r"no mitigation|without (a )?mitigation|missing mitigation|mitigation (plan )?(missing|needed|required)"
+                        r"|\|\s*(none|tbd|—|-)\s*\|\s*$", re.I)
     for r in case["risks"]:
         if not r.get("mitigation"):
-            flagged = any(re.search(r"no mitigation|without (a )?mitigation|missing mitigation|mitigation (plan )?(missing|needed|required)", l, re.I)
-                          for l in output.splitlines() if r["name"].lower() in l.lower())
+            rid = next((m.group(1) for l in output.splitlines() if r["name"].lower() in l.lower()
+                        for m in [re.search(r"\b(R\d+)\b", l)] if m), None)
+            keys = [r["name"].lower()] + ([rid.lower()] if rid else [])
+            flagged = any(no_mit.search(l) for l in output.splitlines() if any(re.search(rf"\b{re.escape(k)}\b", l.lower()) for k in keys))
             checks.append((f"{r['name']} flagged as having no mitigation", flagged, ""))
     return checks
 
@@ -122,8 +149,18 @@ def grade_sprint_retrospective(output, case):
         ok = any(re.search(r"\bnot (yet )?(done|complete|completed)\b|open|carried|still|❌|⏳|pending|incomplete", l, re.I) for l in lines) \
             if not prev["done"] else any(re.search(r"\b(done|complete|completed)\b|✅", l, re.I) and not re.search(r"\bnot\b", l, re.I) for l in lines)
         checks.append((f"previous action '{prev['keyword']}' reported as {word}", ok, ""))
-    names = set(re.findall(r"\|\s*([A-Z][a-z]+)\s*\|", actions))
-    stray = sorted(n for n in names if n not in case["team"] + ["TBD", "Owner", "Action", "Due", "Team", "Item", "Status"])
+    names: set[str] = set()
+    col = None
+    for line in actions.splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")] if line.strip().startswith("|") else []
+        if not cells:
+            col = None
+            continue
+        if any(c.lower() == "owner" for c in cells):
+            col = [c.lower() for c in cells].index("owner")
+        elif col is not None and col < len(cells) and not set(cells[col]) <= set("-: "):
+            names |= set(re.findall(r"\b[A-Z][a-z]+\b", _plain(cells[col])))
+    stray = sorted(n for n in names if n not in case["team"] + ["TBD", "Team", "All", "Everyone", "Whole"])
     checks.append(("no invented owners", not stray, ", ".join(stray)))
     return checks
 
@@ -150,6 +187,7 @@ _FIB = {1, 2, 3, 5, 8, 13}
 
 
 def grade_user_stories(output, case):
+    output = _plain(output)
     stories = _STORY.findall(output)
     checks = [(f"at least {case['min_stories']} stories in 'As a… I want… so that…' form", len(stories) >= case["min_stories"], f"{len(stories)} found")]
     blocks = re.split(r"(?=as an? [^,\n]+?,? I want)", output, flags=re.I)[1:]
@@ -187,7 +225,7 @@ def grade_prd(output, case):
         checks.append((f"keeps the success metric: {m}", m.lower() in output.lower(), ""))
     for o in case["out_of_scope"]:
         checks.append((f"keeps out of scope: {o}", o.lower() in output.lower(), ""))
-    bad = invented_numbers(output, case["prompt"], allowed=["1", "2", "3", "4", "5"])
+    bad = invented_numbers(output, case["prompt"], allowed=["1", "2", "3", "4", "5", *case.get("allowed_numbers", [])])
     checks.append(("no invented numbers", not bad, ", ".join(bad)))
     return checks
 

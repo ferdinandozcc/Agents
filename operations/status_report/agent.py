@@ -63,7 +63,10 @@ Collect updates from each team/workstream and produce a structured report:
 
 RAG Status: 🟢 On track | 🟡 At risk | 🔴 Off track / blocked
 
-Be concise — this report should be readable in 3 minutes."""
+Be concise — this report should be readable in 3 minutes.
+
+Numbers: quote every figure exactly as the updates give it. Don't calculate new ones (no remaining
+percentages, totals or averages) and don't add dates; if something isn't in the updates, write TBC."""
 
     tools = [COLLECT_UPDATES_TOOL, READ_FILE_TOOL, WRITE_FILE_TOOL, GET_CURRENT_TIME_TOOL]
 

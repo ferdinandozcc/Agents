@@ -9,6 +9,7 @@ any invented number or date, or fewer than 90% of checks passing.
 import argparse
 import importlib.util
 import json
+import re
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -48,6 +49,17 @@ def load_agent(agent):
 
 
 def run_live(agent, case):
+    """Run the agent in an empty workspace and grade what it said plus any document it saved."""
+    import os
+    import tempfile
+    with tempfile.TemporaryDirectory() as ws:
+        os.environ["AGENT_WORKSPACE"] = ws
+        answer = _run_live(agent, case)
+        saved = [p.read_text() for p in sorted(Path(ws).rglob("*.md"))]
+    return "\n\n".join([answer, *saved])
+
+
+def _run_live(agent, case):
     mod, cls = load_agent(agent)
     if agent == "status_report":
         mod.SAMPLE_UPDATES = case["updates"]          # the agent's collect tool returns the case's updates
@@ -58,6 +70,10 @@ def run_live(agent, case):
 
 
 def grade(agent, case, output):
+    """Numbers the agent's own prompt template asks for (e.g. "Next 2 Weeks") are not invented."""
+    _, cls = load_agent(agent)
+    template = set(re.findall(r"(?<![\w.])\d+(?:[.,]\d+)?", cls.system_prompt))
+    case = {**case, "allowed_numbers": sorted(set(case.get("allowed_numbers", [])) | template)}
     return GRADERS[agent](output, case)
 
 

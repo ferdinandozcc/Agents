@@ -80,7 +80,10 @@ Your process:
 3. Once you have sufficient information, use the PRD template to produce a complete,
    well-structured document.
 
-4. Save the final PRD to a file using the write_file tool.
+4. Save the final PRD to a file using the write_file tool, and also return the full PRD in your reply.
+
+Numbers: use only figures the user gave you, exactly as given. Don't derive new ones (relative lifts,
+totals) and don't invent timelines, estimates or targets; write TBD and list them as open questions.
 
 Be thorough — a good PRD prevents misunderstandings between product, design, and engineering."""
 
