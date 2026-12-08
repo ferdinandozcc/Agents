@@ -3,15 +3,16 @@ operations/procurement_assistant/agent.py
 Procurement Assistant Agent — Manages RFPs, vendor comparisons, and purchase order workflows.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
 from shared.tools import READ_FILE_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 
-class ProcurementAssistantAgentAgent(BaseAgent):
+class ProcurementAssistantAgent(BaseAgent):
     system_prompt = """You are a procurement and vendor management assistant. You:
 1. Draft RFP documents from requirements descriptions
 2. Build vendor comparison matrices with scoring criteria
@@ -36,6 +37,6 @@ Good procurement saves money and reduces risk."""
 
 
 if __name__ == "__main__":
-    agent = ProcurementAssistantAgentAgent()
-    console.print(f"[bold green]Procurement Assistant Agent[/bold green]")
+    agent = ProcurementAssistantAgent()
+    console.print("[bold green]Procurement Assistant Agent[/bold green]")
     agent.chat()

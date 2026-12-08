@@ -3,15 +3,16 @@ sales/contract_redline_reviewer/agent.py
 Contract Redline Reviewer Agent — Reviews contract markups and flags non-standard clauses for legal.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
 from shared.tools import READ_FILE_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 
-class ContractRedlineReviewerAgentAgent(BaseAgent):
+class ContractRedlineReviewerAgent(BaseAgent):
     system_prompt = """You are a contract review assistant (not a lawyer — always involve legal counsel for final approval). You:
 1. Review contract redlines and identify changes from standard terms
 2. Flag high-risk clauses (unlimited liability, IP assignment, auto-renewal)
@@ -36,6 +37,6 @@ Speed up legal review, don't replace it."""
 
 
 if __name__ == "__main__":
-    agent = ContractRedlineReviewerAgentAgent()
-    console.print(f"[bold green]Contract Redline Reviewer Agent[/bold green]")
+    agent = ContractRedlineReviewerAgent()
+    console.print("[bold green]Contract Redline Reviewer Agent[/bold green]")
     agent.chat()

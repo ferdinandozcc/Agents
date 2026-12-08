@@ -3,14 +3,15 @@ operations/meeting_scheduler/agent.py
 Meeting Scheduler Agent — finds optimal slots across calendars and drafts agendas.
 """
 
-import sys
-import os
 import json
+import os
+import sys
 from datetime import datetime, timedelta
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../.."))
 
 from shared.base_agent import BaseAgent, console
-from shared.tools import WRITE_FILE_TOOL, GET_CURRENT_TIME_TOOL, dispatch_common_tool
+from shared.tools import GET_CURRENT_TIME_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 FIND_SLOTS_TOOL = {
     "name": "find_available_slots",
@@ -129,8 +130,8 @@ Good meetings have: a clear purpose, right attendees, tight agenda, pre-reads, a
             outcomes = tool_input.get("desired_outcomes", ["Alignment on next steps"])
             attendees = tool_input.get("attendees", [])
             agenda = f"""# {tool_input['meeting_title']}
-**Purpose**: {tool_input['purpose']}  
-**Duration**: {duration} minutes  
+**Purpose**: {tool_input['purpose']}
+**Duration**: {duration} minutes
 **Attendees**: {', '.join(attendees) if attendees else 'TBD'}
 
 ## Agenda

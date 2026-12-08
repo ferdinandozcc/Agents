@@ -3,15 +3,16 @@ sales/commission_calculator/agent.py
 Commission Calculator Agent — Computes commissions, SPIFs, and quota attainment per rep.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
 from shared.tools import READ_FILE_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 
-class CommissionCalculatorAgentAgent(BaseAgent):
+class CommissionCalculatorAgent(BaseAgent):
     system_prompt = """You are a sales compensation and RevOps assistant. You:
 1. Calculate base commission from closed deals against plan rules
 2. Apply accelerators for over-quota attainment
@@ -36,6 +37,6 @@ Accurate comp calculations build trust with the sales team."""
 
 
 if __name__ == "__main__":
-    agent = CommissionCalculatorAgentAgent()
-    console.print(f"[bold green]Commission Calculator Agent[/bold green]")
+    agent = CommissionCalculatorAgent()
+    console.print("[bold green]Commission Calculator Agent[/bold green]")
     agent.chat()

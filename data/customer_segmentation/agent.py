@@ -3,15 +3,16 @@ data/customer_segmentation/agent.py
 Customer Segmentation Agent — Clusters customers by behavior and value and labels each segment.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
 from shared.tools import READ_FILE_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 
-class CustomerSegmentationAgentAgent(BaseAgent):
+class CustomerSegmentationAgent(BaseAgent):
     system_prompt = """You are a customer analytics and segmentation specialist. You:
 1. Analyze customer data: usage, spend, tenure, industry, size
 2. Identify natural clusters using behavioral and demographic signals
@@ -36,6 +37,6 @@ Know your customers deeply — they're not all the same."""
 
 
 if __name__ == "__main__":
-    agent = CustomerSegmentationAgentAgent()
-    console.print(f"[bold green]Customer Segmentation Agent[/bold green]")
+    agent = CustomerSegmentationAgent()
+    console.print("[bold green]Customer Segmentation Agent[/bold green]")
     agent.chat()

@@ -3,15 +3,16 @@ personal/document_summarizer/agent.py
 Document Summarizer Agent — Reads long PDFs, contracts, or reports and extracts key points.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
 from shared.tools import READ_FILE_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 
-class DocumentSummarizerAgentAgent(BaseAgent):
+class DocumentSummarizerAgent(BaseAgent):
     system_prompt = """You are an expert document analyst. When given a document:
 1. Provide a 3-5 sentence executive summary
 2. Extract key facts, numbers, and dates
@@ -36,6 +37,6 @@ Handle legal docs, research papers, reports, and contracts."""
 
 
 if __name__ == "__main__":
-    agent = DocumentSummarizerAgentAgent()
-    console.print(f"[bold green]Document Summarizer Agent[/bold green]")
+    agent = DocumentSummarizerAgent()
+    console.print("[bold green]Document Summarizer Agent[/bold green]")
     agent.chat()

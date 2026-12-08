@@ -1,0 +1,1470 @@
+[
+  {
+    "id": "ab_test_analyzer",
+    "category": "data",
+    "class": "ABTestAnalyzerAgent",
+    "path": "data/ab_test_analyzer/agent.py",
+    "description": "Calculates statistical significance and interprets experiment results.",
+    "tools": [
+      "read_file",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "churn_analysis",
+    "category": "data",
+    "class": "ChurnAnalysisAgent",
+    "path": "data/churn_analysis/agent.py",
+    "description": "Models churn drivers using historical data and surfaces leading indicators.",
+    "tools": [
+      "read_file",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "cohort_analysis",
+    "category": "data",
+    "class": "CohortAnalysisAgent",
+    "path": "data/cohort_analysis/agent.py",
+    "description": "Builds and interprets cohort analyses for retention and engagement.",
+    "tools": [
+      "read_file",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "customer_segmentation",
+    "category": "data",
+    "class": "CustomerSegmentationAgent",
+    "path": "data/customer_segmentation/agent.py",
+    "description": "Clusters customers by behavior and value and labels each segment.",
+    "tools": [
+      "read_file",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "dashboard_builder",
+    "category": "data",
+    "class": "DashboardBuilderAgent",
+    "path": "data/dashboard_builder/agent.py",
+    "description": "Designs metric dashboards from business questions and available data.",
+    "tools": [
+      "read_file",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "data_dictionary_writer",
+    "category": "data",
+    "class": "DataDictionaryWriterAgent",
+    "path": "data/data_dictionary_writer/agent.py",
+    "description": "Generates and maintains a data dictionary from schema definitions.",
+    "tools": [
+      "read_file",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "data_governance",
+    "category": "data",
+    "class": "DataGovernanceAgent",
+    "path": "data/data_governance/agent.py",
+    "description": "Enforces data access policies, tags PII, and manages data lineage.",
+    "tools": [
+      "read_file",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "data_quality_monitor",
+    "category": "data",
+    "class": "DataQualityMonitorAgent",
+    "path": "data/data_quality_monitor/agent.py",
+    "description": "Scans datasets for nulls, outliers, duplicates, and schema drift.",
+    "tools": [
+      "read_file",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "etl_pipeline_monitor",
+    "category": "data",
+    "class": "ETLPipelineMonitorAgent",
+    "path": "data/etl_pipeline_monitor/agent.py",
+    "description": "Monitors data pipelines for failures, delays, and data anomalies.",
+    "tools": [
+      "read_file",
+      "write_file",
+      "get_current_time"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "event_tracking_auditor",
+    "category": "data",
+    "class": "EventTrackingAuditorAgent",
+    "path": "data/event_tracking_auditor/agent.py",
+    "description": "Audits analytics event taxonomy for coverage gaps and naming issues.",
+    "tools": [
+      "read_file",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "executive_report_writer",
+    "category": "data",
+    "class": "ExecutiveReportWriterAgent",
+    "path": "data/executive_report_writer/agent.py",
+    "description": "Turns raw metrics into narrative executive summaries with insights.",
+    "tools": [
+      "read_file",
+      "write_file",
+      "get_current_time"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "forecasting_agent",
+    "category": "data",
+    "class": "ForecastingAgent",
+    "path": "data/forecasting_agent/agent.py",
+    "description": "Builds time-series forecasts for revenue, usage, or demand metrics.",
+    "tools": [
+      "read_file",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "insight_narrator",
+    "category": "data",
+    "class": "InsightNarratorAgent",
+    "path": "data/insight_narrator/agent.py",
+    "description": "Takes a chart or table and writes a plain-language story about the data.",
+    "tools": [
+      "read_file",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "ml_model_monitor",
+    "category": "data",
+    "class": "MLModelMonitorAgent",
+    "path": "data/ml_model_monitor/agent.py",
+    "description": "Tracks model performance drift and triggers retraining alerts.",
+    "tools": [
+      "read_file",
+      "write_file",
+      "get_current_time"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "sql_query_writer",
+    "category": "data",
+    "class": "SQLQueryWriterAgent",
+    "path": "data/sql_query_writer/agent.py",
+    "description": "Converts natural language questions into optimized SQL queries.",
+    "tools": [
+      "read_file",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "api_contract_tester",
+    "category": "engineering",
+    "class": "APIContractTesterAgent",
+    "path": "engineering/api_contract_tester/agent.py",
+    "description": "Validates API responses against OpenAPI specs and flags regressions.",
+    "tools": [
+      "read_file",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "architecture_advisor",
+    "category": "engineering",
+    "class": "ArchitectureAdvisorAgent",
+    "path": "engineering/architecture_advisor/agent.py",
+    "description": "Reviews system designs and suggests improvements for scalability.",
+    "tools": [
+      "read_file",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "bug_triage",
+    "category": "engineering",
+    "class": "BugTriageAgent",
+    "path": "engineering/bug_triage/agent.py",
+    "description": "Categorizes incoming bugs by severity, assigns owners, and tracks fixes.",
+    "tools": [
+      "read_file",
+      "write_file",
+      "get_current_time"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "code_reviewer",
+    "category": "engineering",
+    "class": "CodeReviewerAgent",
+    "path": "engineering/code_reviewer/agent.py",
+    "description": "Reviews PRs for bugs, style, security, and performance issues.",
+    "tools": [
+      "read_file",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "db_query_optimizer",
+    "category": "engineering",
+    "class": "DatabaseQueryOptimizerAgent",
+    "path": "engineering/db_query_optimizer/agent.py",
+    "description": "Analyzes slow queries and suggests indexes and schema improvements.",
+    "tools": [
+      "read_file",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "dependency_auditor",
+    "category": "engineering",
+    "class": "DependencyAuditorAgent",
+    "path": "engineering/dependency_auditor/agent.py",
+    "description": "Scans package dependencies for outdated versions and CVEs.",
+    "tools": [
+      "read_file",
+      "write_file",
+      "search_web"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "deployment_monitor",
+    "category": "engineering",
+    "class": "DeploymentMonitorAgent",
+    "path": "engineering/deployment_monitor/agent.py",
+    "description": "Watches deployments for errors, rollback triggers, and health checks.",
+    "tools": [
+      "read_file",
+      "write_file",
+      "get_current_time"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "documentation_generator",
+    "category": "engineering",
+    "class": "DocumentationGeneratorAgent",
+    "path": "engineering/documentation_generator/agent.py",
+    "description": "Generates inline code comments and module-level docs from source.",
+    "tools": [
+      "read_file",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "feature_branch_manager",
+    "category": "engineering",
+    "class": "FeatureBranchManagerAgent",
+    "path": "engineering/feature_branch_manager/agent.py",
+    "description": "Tracks open branches, flags stale ones, and suggests merge readiness.",
+    "tools": [
+      "read_file",
+      "write_file",
+      "get_current_time"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "infra_cost_analyzer",
+    "category": "engineering",
+    "class": "InfrastructureCostAnalyzerAgent",
+    "path": "engineering/infra_cost_analyzer/agent.py",
+    "description": "Reviews cloud spend and recommends rightsizing and cost optimizations.",
+    "tools": [
+      "read_file",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "oncall_handoff_writer",
+    "category": "engineering",
+    "class": "OnCallHandoffWriterAgent",
+    "path": "engineering/oncall_handoff_writer/agent.py",
+    "description": "Generates structured on-call handoff notes from incident logs.",
+    "tools": [
+      "read_file",
+      "write_file",
+      "get_current_time"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "performance_profiler",
+    "category": "engineering",
+    "class": "PerformanceProfilerAgent",
+    "path": "engineering/performance_profiler/agent.py",
+    "description": "Analyzes performance metrics and identifies bottlenecks.",
+    "tools": [
+      "read_file",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "security_scanner",
+    "category": "engineering",
+    "class": "SecurityScannerAgent",
+    "path": "engineering/security_scanner/agent.py",
+    "description": "Flags common security vulnerabilities in code (OWASP top 10).",
+    "tools": [
+      "read_file",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "sprint_velocity_tracker",
+    "category": "engineering",
+    "class": "SprintVelocityTrackerAgent",
+    "path": "engineering/sprint_velocity_tracker/agent.py",
+    "description": "Tracks story points, velocity trends, and capacity for planning.",
+    "tools": [
+      "read_file",
+      "write_file",
+      "get_current_time"
+    ],
+    "tested": "evaluated",
+    "eval_cases": "evals/cases/sprint_velocity_tracker.json"
+  },
+  {
+    "id": "test_case_generator",
+    "category": "engineering",
+    "class": "TestCaseGeneratorAgent",
+    "path": "engineering/test_case_generator/agent.py",
+    "description": "Writes unit and integration tests from function signatures or specs.",
+    "tools": [
+      "read_file",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "ad_copy_generator",
+    "category": "marketing",
+    "class": "AdCopyGeneratorAgent",
+    "path": "marketing/ad_copy_generator/agent.py",
+    "description": "Writes A/B variants of ad copy for Google, Meta, and LinkedIn.",
+    "tools": [
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "attribution_analyzer",
+    "category": "marketing",
+    "class": "AttributionAnalyzerAgent",
+    "path": "marketing/attribution_analyzer/agent.py",
+    "description": "Maps marketing touchpoints to revenue and scores channel contribution.",
+    "tools": [
+      "read_file",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "brand_voice_checker",
+    "category": "marketing",
+    "class": "BrandVoiceCheckerAgent",
+    "path": "marketing/brand_voice_checker/agent.py",
+    "description": "Reviews content against brand guidelines and flags off-brand language.",
+    "tools": [
+      "read_file",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "campaign_performance_analyst",
+    "category": "marketing",
+    "class": "CampaignPerformanceAnalystAgent",
+    "path": "marketing/campaign_performance_analyst/agent.py",
+    "description": "Pulls ad metrics and surfaces which campaigns are over/underperforming.",
+    "tools": [
+      "read_file",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "content_calendar_planner",
+    "category": "marketing",
+    "class": "ContentCalendarPlannerAgent",
+    "path": "marketing/content_calendar_planner/agent.py",
+    "description": "Builds a monthly content calendar aligned to campaigns and launches.",
+    "tools": [
+      "write_file",
+      "get_current_time"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "content_repurposer",
+    "category": "marketing",
+    "class": "ContentRepurposerAgent",
+    "path": "marketing/content_repurposer/agent.py",
+    "description": "Turns a blog post into LinkedIn posts, tweets, email, and video scripts.",
+    "tools": [
+      "read_file",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "email_copywriter",
+    "category": "marketing",
+    "class": "EmailCopywriterAgent",
+    "path": "marketing/email_copywriter/agent.py",
+    "description": "Writes subject lines, body copy, and CTAs for marketing emails.",
+    "tools": [
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "event_promotion",
+    "category": "marketing",
+    "class": "EventPromotionAgent",
+    "path": "marketing/event_promotion/agent.py",
+    "description": "Plans and executes promotional campaigns for webinars and events.",
+    "tools": [
+      "write_file",
+      "get_current_time"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "influencer_researcher",
+    "category": "marketing",
+    "class": "InfluencerResearcherAgent",
+    "path": "marketing/influencer_researcher/agent.py",
+    "description": "Finds and scores influencers by niche, audience size, and engagement.",
+    "tools": [
+      "search_web",
+      "fetch_url",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "landing_page_optimizer",
+    "category": "marketing",
+    "class": "LandingPageOptimizerAgent",
+    "path": "marketing/landing_page_optimizer/agent.py",
+    "description": "Reviews landing pages and suggests copy, layout, and CTA improvements.",
+    "tools": [
+      "fetch_url",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "lead_magnet_creator",
+    "category": "marketing",
+    "class": "LeadMagnetCreatorAgent",
+    "path": "marketing/lead_magnet_creator/agent.py",
+    "description": "Designs and writes lead magnet content (guides, checklists, templates).",
+    "tools": [
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "market_research",
+    "category": "marketing",
+    "class": "MarketResearchAgent",
+    "path": "marketing/market_research/agent.py",
+    "description": "Researches TAM, SAM, SOM, and buyer trends for a target market.",
+    "tools": [
+      "search_web",
+      "fetch_url",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "newsletter_writer",
+    "category": "marketing",
+    "class": "NewsletterWriterAgent",
+    "path": "marketing/newsletter_writer/agent.py",
+    "description": "Writes weekly newsletters from a brief, with subject line variants.",
+    "tools": [
+      "write_file",
+      "get_current_time"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "seo_optimizer",
+    "category": "marketing",
+    "class": "SEOOptimizerAgent",
+    "path": "marketing/seo_optimizer/agent.py",
+    "description": "Audits pages for SEO issues, suggests keywords, and improves meta copy.",
+    "tools": [
+      "fetch_url",
+      "search_web",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "social_listening",
+    "category": "marketing",
+    "class": "SocialListeningAgent",
+    "path": "marketing/social_listening/agent.py",
+    "description": "Monitors brand mentions and competitor buzz across social channels.",
+    "tools": [
+      "search_web",
+      "fetch_url",
+      "write_file",
+      "get_current_time"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "audit_trail",
+    "category": "operations",
+    "class": "AuditTrailAgent",
+    "path": "operations/audit_trail/agent.py",
+    "description": "Logs and summarizes key decisions and actions for compliance audits.",
+    "tools": [
+      "read_file",
+      "write_file",
+      "get_current_time"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "budget_forecaster",
+    "category": "operations",
+    "class": "BudgetForecasterAgent",
+    "path": "operations/budget_forecaster/agent.py",
+    "description": "Projects spend vs budget across departments and flags variances.",
+    "tools": [
+      "read_file",
+      "write_file",
+      "get_current_time"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "change_management_planner",
+    "category": "operations",
+    "class": "ChangeManagementPlannerAgent",
+    "path": "operations/change_management_planner/agent.py",
+    "description": "Plans org change initiatives with stakeholder comms and training plans.",
+    "tools": [
+      "write_file"
+    ],
+    "tested": "evaluated",
+    "eval_cases": "evals/cases/change_management_planner.json"
+  },
+  {
+    "id": "hiring_pipeline_tracker",
+    "category": "operations",
+    "class": "HiringPipelineTrackerAgent",
+    "path": "operations/hiring_pipeline_tracker/agent.py",
+    "description": "Tracks candidates across stages, flags bottlenecks, and sends nudges.",
+    "tools": [
+      "read_file",
+      "write_file",
+      "get_current_time"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "incident_responder",
+    "category": "operations",
+    "class": "IncidentResponderAgent",
+    "path": "operations/incident_responder/agent.py",
+    "description": "guides triage, assigns owners, tracks resolution, writes post-mortems.",
+    "tools": [
+      "declare_incident",
+      "log_incident_update",
+      "resolve_incident",
+      "write_file",
+      "get_current_time"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "kpi_monitor",
+    "category": "operations",
+    "class": "KPIMonitorAgent",
+    "path": "operations/kpi_monitor/agent.py",
+    "description": "watches metrics, detects anomalies, and explains trends.",
+    "tools": [
+      "fetch_metrics",
+      "detect_anomaly",
+      "get_current_time",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "meeting_scheduler",
+    "category": "operations",
+    "class": "MeetingSchedulerAgent",
+    "path": "operations/meeting_scheduler/agent.py",
+    "description": "finds optimal slots across calendars and drafts agendas.",
+    "tools": [
+      "find_available_slots",
+      "draft_agenda",
+      "send_calendar_invite",
+      "get_current_time",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "okr_tracker",
+    "category": "operations",
+    "class": "OKRTrackerAgent",
+    "path": "operations/okr_tracker/agent.py",
+    "description": "Tracks OKR progress, scores key results, and flags at-risk objectives.",
+    "tools": [
+      "read_file",
+      "write_file",
+      "get_current_time"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "onboarding_guide",
+    "category": "operations",
+    "class": "OnboardingGuideAgent",
+    "path": "operations/onboarding_guide/agent.py",
+    "description": "walks new team members through processes, docs, and tools step by step.",
+    "tools": [
+      "get_onboarding_plan",
+      "mark_task_complete",
+      "read_file",
+      "fetch_url",
+      "write_file",
+      "get_current_time"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "process_documentation_writer",
+    "category": "operations",
+    "class": "ProcessDocumentationWriterAgent",
+    "path": "operations/process_documentation_writer/agent.py",
+    "description": "Interviews team members and produces SOPs and process docs.",
+    "tools": [
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "procurement_assistant",
+    "category": "operations",
+    "class": "ProcurementAssistantAgent",
+    "path": "operations/procurement_assistant/agent.py",
+    "description": "Manages RFPs, vendor comparisons, and purchase order workflows.",
+    "tools": [
+      "read_file",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "resource_allocator",
+    "category": "operations",
+    "class": "ResourceAllocatorAgent",
+    "path": "operations/resource_allocator/agent.py",
+    "description": "Matches team capacity to project demand and flags over-allocation.",
+    "tools": [
+      "read_file",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "risk_register_manager",
+    "category": "operations",
+    "class": "RiskRegisterManagerAgent",
+    "path": "operations/risk_register_manager/agent.py",
+    "description": "Maintains a live risk register with likelihood, impact, and mitigations.",
+    "tools": [
+      "read_file",
+      "write_file",
+      "get_current_time"
+    ],
+    "tested": "evaluated",
+    "eval_cases": "evals/cases/risk_register_manager.json"
+  },
+  {
+    "id": "sla_monitor",
+    "category": "operations",
+    "class": "SLAMonitorAgent",
+    "path": "operations/sla_monitor/agent.py",
+    "description": "Tracks SLA compliance across teams and alerts on approaching breaches.",
+    "tools": [
+      "read_file",
+      "write_file",
+      "get_current_time"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "status_report",
+    "category": "operations",
+    "class": "StatusReportAgent",
+    "path": "operations/status_report/agent.py",
+    "description": "collects updates and drafts weekly/monthly program status reports.",
+    "tools": [
+      "collect_team_updates",
+      "read_file",
+      "write_file",
+      "get_current_time"
+    ],
+    "tested": "evaluated",
+    "eval_cases": "evals/cases/status_report.json"
+  },
+  {
+    "id": "vendor_tracker",
+    "category": "operations",
+    "class": "VendorTrackerAgent",
+    "path": "operations/vendor_tracker/agent.py",
+    "description": "monitors renewals, SLAs, and vendor deliverables with proactive alerts.",
+    "tools": [
+      "get_vendors",
+      "add_vendor",
+      "check_renewal_alerts",
+      "get_current_time",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "budget_tracker",
+    "category": "personal",
+    "class": "BudgetTrackerAgent",
+    "path": "personal/budget_tracker/agent.py",
+    "description": "Monitors spending, categorizes transactions, and flags budget overruns.",
+    "tools": [
+      "read_file",
+      "write_file",
+      "get_current_time"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "daily_brief",
+    "category": "personal",
+    "class": "DailyBriefAgent",
+    "path": "personal/daily_brief/agent.py",
+    "description": "compiles a morning digest from calendar, tasks, and news.",
+    "tools": [
+      "fetch_url",
+      "get_current_time",
+      "write_file",
+      "get_briefing_topics"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "document_summarizer",
+    "category": "personal",
+    "class": "DocumentSummarizerAgent",
+    "path": "personal/document_summarizer/agent.py",
+    "description": "Reads long PDFs, contracts, or reports and extracts key points.",
+    "tools": [
+      "read_file",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "email_triage",
+    "category": "personal",
+    "class": "EmailTriageAgent",
+    "path": "personal/email_triage/agent.py",
+    "description": "Sorts inbox, flags urgent emails, drafts replies to routine messages.",
+    "tools": [
+      "read_file",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "habit_tracker",
+    "category": "personal",
+    "class": "HabitTrackerAgent",
+    "path": "personal/habit_tracker/agent.py",
+    "description": "logs habits, tracks streaks, and provides motivational nudges.",
+    "tools": [
+      "log_habit",
+      "get_habits",
+      "add_habit",
+      "get_current_time"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "health_wellness_coach",
+    "category": "personal",
+    "class": "HealthWellnessCoachAgent",
+    "path": "personal/health_wellness_coach/agent.py",
+    "description": "Tracks workouts, nutrition, sleep, and gives personalized wellness tips.",
+    "tools": [
+      "read_file",
+      "write_file",
+      "get_current_time"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "job_application_tracker",
+    "category": "personal",
+    "class": "JobApplicationTrackerAgent",
+    "path": "personal/job_application_tracker/agent.py",
+    "description": "Tracks applications, deadlines, follow-ups, and interview prep notes.",
+    "tools": [
+      "read_file",
+      "write_file",
+      "get_current_time",
+      "search_web"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "learning_assistant",
+    "category": "personal",
+    "class": "LearningAssistantAgent",
+    "path": "personal/learning_assistant/agent.py",
+    "description": "Creates personalized study plans, quizzes, and tracks learning progress.",
+    "tools": [
+      "search_web",
+      "fetch_url",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "meeting_note_taker",
+    "category": "personal",
+    "class": "MeetingNoteTakerAgent",
+    "path": "personal/meeting_note_taker/agent.py",
+    "description": "processes transcripts into structured summaries and action items.",
+    "tools": [
+      "read_file",
+      "write_file",
+      "get_current_time",
+      "extract_action_items"
+    ],
+    "tested": "evaluated",
+    "eval_cases": "evals/cases/meeting_note_taker.json"
+  },
+  {
+    "id": "news_summarizer",
+    "category": "personal",
+    "class": "NewsSummarizerAgent",
+    "path": "personal/news_summarizer/agent.py",
+    "description": "Curates and summarizes news from chosen topics into a daily digest.",
+    "tools": [
+      "fetch_url",
+      "write_file",
+      "get_current_time"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "personal_finance_advisor",
+    "category": "personal",
+    "class": "PersonalFinanceAdvisorAgent",
+    "path": "personal/personal_finance_advisor/agent.py",
+    "description": "Analyzes spending patterns and suggests savings and investment strategies.",
+    "tools": [
+      "read_file",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "research_assistant",
+    "category": "personal",
+    "class": "ResearchAssistantAgent",
+    "path": "personal/research_assistant/agent.py",
+    "description": "searches, reads, and synthesizes information on any topic.",
+    "tools": [
+      "search_web",
+      "fetch_url",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "social_media_manager",
+    "category": "personal",
+    "class": "SocialMediaManagerAgent",
+    "path": "personal/social_media_manager/agent.py",
+    "description": "Drafts posts, schedules content, and tracks engagement across platforms.",
+    "tools": [
+      "write_file",
+      "get_current_time"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "travel_planner",
+    "category": "personal",
+    "class": "TravelPlannerAgent",
+    "path": "personal/travel_planner/agent.py",
+    "description": "Books trips, finds flights, hotels, and builds day-by-day itineraries.",
+    "tools": [
+      "search_web",
+      "fetch_url",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "ab_test_designer",
+    "category": "product",
+    "class": "ABTestDesignerAgent",
+    "path": "product/ab_test_designer/agent.py",
+    "description": "Designs experiments, calculates sample sizes, and interprets results.",
+    "tools": [
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "api_documentation_writer",
+    "category": "product",
+    "class": "APIDocumentationWriterAgent",
+    "path": "product/api_documentation_writer/agent.py",
+    "description": "Generates clean API docs from code, schemas, or endpoint descriptions.",
+    "tools": [
+      "read_file",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "competitor_intel",
+    "category": "product",
+    "class": "CompetitorIntelAgent",
+    "path": "product/competitor_intel/agent.py",
+    "description": "monitors competitor signals across web sources.",
+    "tools": [
+      "get_competitors",
+      "fetch_url",
+      "write_file",
+      "get_current_time",
+      "save_intel_report"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "design_critique",
+    "category": "product",
+    "class": "DesignCritiqueAgent",
+    "path": "product/design_critique/agent.py",
+    "description": "Reviews UI designs against UX best practices and accessibility standards.",
+    "tools": [
+      "read_file",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "feature_flag_manager",
+    "category": "product",
+    "class": "FeatureFlagManagerAgent",
+    "path": "product/feature_flag_manager/agent.py",
+    "description": "Tracks active flags, rollout status, and recommends cleanup candidates.",
+    "tools": [
+      "read_file",
+      "write_file",
+      "get_current_time"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "feedback_analyzer",
+    "category": "product",
+    "class": "FeedbackAnalyzerAgent",
+    "path": "product/feedback_analyzer/agent.py",
+    "description": "clusters user feedback and surfaces top themes and pain points.",
+    "tools": [
+      "read_file",
+      "write_file",
+      "cluster_feedback",
+      "analyze_sentiment"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "journey_map_creator",
+    "category": "product",
+    "class": "JourneyMapCreatorAgent",
+    "path": "product/journey_map_creator/agent.py",
+    "description": "Builds end-to-end user journey maps with pain points and opportunities.",
+    "tools": [
+      "read_file",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "launch_checklist",
+    "category": "product",
+    "class": "LaunchChecklistAgent",
+    "path": "product/launch_checklist/agent.py",
+    "description": "Runs pre-launch checklists and gates releases against quality criteria.",
+    "tools": [
+      "read_file",
+      "write_file",
+      "get_current_time"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "localization_manager",
+    "category": "product",
+    "class": "LocalizationManagerAgent",
+    "path": "product/localization_manager/agent.py",
+    "description": "Manages translation workflows and flags strings needing localization.",
+    "tools": [
+      "read_file",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "nps_analyzer",
+    "category": "product",
+    "class": "NPSAnalyzerAgent",
+    "path": "product/nps_analyzer/agent.py",
+    "description": "Processes NPS responses, segments by score, and surfaces action items.",
+    "tools": [
+      "read_file",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "persona_builder",
+    "category": "product",
+    "class": "PersonaBuilderAgent",
+    "path": "product/persona_builder/agent.py",
+    "description": "Creates detailed user personas from research data and interviews.",
+    "tools": [
+      "read_file",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "prd_writer",
+    "category": "product",
+    "class": "PRDWriterAgent",
+    "path": "product/prd_writer/agent.py",
+    "description": "conducts an interview and produces a structured Product Requirements Document.",
+    "tools": [
+      "write_file",
+      "get_current_time",
+      "get_prd_template"
+    ],
+    "tested": "evaluated",
+    "eval_cases": "evals/cases/prd_writer.json"
+  },
+  {
+    "id": "pricing_strategy_advisor",
+    "category": "product",
+    "class": "PricingStrategyAdvisorAgent",
+    "path": "product/pricing_strategy_advisor/agent.py",
+    "description": "Analyzes pricing models, competitor data, and recommends adjustments.",
+    "tools": [
+      "search_web",
+      "fetch_url",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "release_notes_writer",
+    "category": "product",
+    "class": "ReleaseNotesWriterAgent",
+    "path": "product/release_notes_writer/agent.py",
+    "description": "converts commit logs and tickets into user-facing release notes.",
+    "tools": [
+      "read_file",
+      "write_file",
+      "get_current_time",
+      "parse_commits"
+    ],
+    "tested": "evaluated",
+    "eval_cases": "evals/cases/release_notes_writer.json"
+  },
+  {
+    "id": "roadmap_assistant",
+    "category": "product",
+    "class": "RoadmapAssistantAgent",
+    "path": "product/roadmap_assistant/agent.py",
+    "description": "prioritizes backlog items using impact/effort scoring.",
+    "tools": [
+      "score_backlog_items",
+      "read_file",
+      "write_file"
+    ],
+    "tested": "evaluated",
+    "eval_cases": "evals/cases/roadmap_assistant.json"
+  },
+  {
+    "id": "sprint_retrospective",
+    "category": "product",
+    "class": "SprintRetrospectiveAgent",
+    "path": "product/sprint_retrospective/agent.py",
+    "description": "Facilitates retros, captures feedback, and tracks action items over time.",
+    "tools": [
+      "read_file",
+      "write_file",
+      "get_current_time"
+    ],
+    "tested": "evaluated",
+    "eval_cases": "evals/cases/sprint_retrospective.json"
+  },
+  {
+    "id": "tech_debt_tracker",
+    "category": "product",
+    "class": "TechDebtTrackerAgent",
+    "path": "product/tech_debt_tracker/agent.py",
+    "description": "Catalogs technical debt, estimates impact, and prioritizes paydown.",
+    "tools": [
+      "read_file",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "user_story_generator",
+    "category": "product",
+    "class": "UserStoryGeneratorAgent",
+    "path": "product/user_story_generator/agent.py",
+    "description": "breaks down epics into detailed user stories with acceptance criteria.",
+    "tools": [
+      "write_file",
+      "estimate_story_points"
+    ],
+    "tested": "evaluated",
+    "eval_cases": "evals/cases/user_story_generator.json"
+  },
+  {
+    "id": "call_prep",
+    "category": "sales",
+    "class": "CallPrepAgent",
+    "path": "sales/call_prep/agent.py",
+    "description": "Researches prospects and preps talking points before sales calls.",
+    "tools": [
+      "search_web",
+      "fetch_url",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "churn_predictor",
+    "category": "sales",
+    "class": "ChurnPredictorAgent",
+    "path": "sales/churn_predictor/agent.py",
+    "description": "Identifies at-risk accounts using usage and engagement signals.",
+    "tools": [
+      "read_file",
+      "write_file",
+      "get_current_time"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "commission_calculator",
+    "category": "sales",
+    "class": "CommissionCalculatorAgent",
+    "path": "sales/commission_calculator/agent.py",
+    "description": "Computes commissions, SPIFs, and quota attainment per rep.",
+    "tools": [
+      "read_file",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "contract_redline_reviewer",
+    "category": "sales",
+    "class": "ContractRedlineReviewerAgent",
+    "path": "sales/contract_redline_reviewer/agent.py",
+    "description": "Reviews contract markups and flags non-standard clauses for legal.",
+    "tools": [
+      "read_file",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "crm_hygiene",
+    "category": "sales",
+    "class": "CRMHygieneAgent",
+    "path": "sales/crm_hygiene/agent.py",
+    "description": "Audits CRM records for missing fields, duplicates, and stale data.",
+    "tools": [
+      "read_file",
+      "write_file",
+      "get_current_time"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "deal_coach",
+    "category": "sales",
+    "class": "DealCoachAgent",
+    "path": "sales/deal_coach/agent.py",
+    "description": "Reviews deal stages and recommends next best actions to advance pipeline.",
+    "tools": [
+      "read_file",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "follow_up_automator",
+    "category": "sales",
+    "class": "FollowUpAutomatorAgent",
+    "path": "sales/follow_up_automator/agent.py",
+    "description": "Drafts and schedules follow-up messages based on call outcomes.",
+    "tools": [
+      "write_file",
+      "get_current_time"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "lead_qualifier",
+    "category": "sales",
+    "class": "LeadQualifierAgent",
+    "path": "sales/lead_qualifier/agent.py",
+    "description": "Scores inbound leads against ICP criteria and routes to the right rep.",
+    "tools": [
+      "read_file",
+      "write_file",
+      "search_web"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "outreach_writer",
+    "category": "sales",
+    "class": "OutreachWriterAgent",
+    "path": "sales/outreach_writer/agent.py",
+    "description": "Writes personalized cold emails and LinkedIn messages for prospects.",
+    "tools": [
+      "search_web",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "pipeline_forecaster",
+    "category": "sales",
+    "class": "PipelineForecasterAgent",
+    "path": "sales/pipeline_forecaster/agent.py",
+    "description": "Predicts close probability per deal and projects monthly revenue.",
+    "tools": [
+      "read_file",
+      "write_file",
+      "get_current_time"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "proposal_writer",
+    "category": "sales",
+    "class": "ProposalWriterAgent",
+    "path": "sales/proposal_writer/agent.py",
+    "description": "Drafts customized sales proposals from templates and deal context.",
+    "tools": [
+      "read_file",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "sales_playbook_builder",
+    "category": "sales",
+    "class": "SalesPlaybookBuilderAgent",
+    "path": "sales/sales_playbook_builder/agent.py",
+    "description": "Creates battle cards, objection handlers, and qualification guides.",
+    "tools": [
+      "search_web",
+      "read_file",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "territory_planner",
+    "category": "sales",
+    "class": "TerritoryPlannerAgent",
+    "path": "sales/territory_planner/agent.py",
+    "description": "Designs balanced sales territories based on revenue potential and coverage.",
+    "tools": [
+      "read_file",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "upsell_finder",
+    "category": "sales",
+    "class": "UpsellOpportunityFinderAgent",
+    "path": "sales/upsell_finder/agent.py",
+    "description": "Scans customer data for expansion and upsell opportunities.",
+    "tools": [
+      "read_file",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  },
+  {
+    "id": "win_loss_analyzer",
+    "category": "sales",
+    "class": "WinLossAnalyzerAgent",
+    "path": "sales/win_loss_analyzer/agent.py",
+    "description": "Analyzes won and lost deals to surface patterns and coaching insights.",
+    "tools": [
+      "read_file",
+      "write_file"
+    ],
+    "tested": "structural",
+    "eval_cases": null
+  }
+]

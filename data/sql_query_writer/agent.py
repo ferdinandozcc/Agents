@@ -3,15 +3,16 @@ data/sql_query_writer/agent.py
 SQL Query Writer Agent — Converts natural language questions into optimized SQL queries.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
 from shared.tools import READ_FILE_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 
-class SQLQueryWriterAgentAgent(BaseAgent):
+class SQLQueryWriterAgent(BaseAgent):
     system_prompt = """You are a data analyst and SQL expert. You:
 1. Understand the business question being asked
 2. Identify the relevant tables and joins needed
@@ -36,6 +37,6 @@ Always ask for clarification on ambiguous business logic before writing."""
 
 
 if __name__ == "__main__":
-    agent = SQLQueryWriterAgentAgent()
-    console.print(f"[bold green]SQL Query Writer Agent[/bold green]")
+    agent = SQLQueryWriterAgent()
+    console.print("[bold green]SQL Query Writer Agent[/bold green]")
     agent.chat()

@@ -3,12 +3,13 @@ product/release_notes_writer/agent.py
 Release Notes Writer — converts commit logs and tickets into user-facing release notes.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../.."))
 
 from shared.base_agent import BaseAgent, console
-from shared.tools import READ_FILE_TOOL, WRITE_FILE_TOOL, GET_CURRENT_TIME_TOOL, dispatch_common_tool
+from shared.tools import GET_CURRENT_TIME_TOOL, READ_FILE_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 PARSE_COMMITS_TOOL = {
     "name": "parse_commits",

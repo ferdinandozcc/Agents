@@ -3,15 +3,16 @@ engineering/architecture_advisor/agent.py
 Architecture Advisor Agent — Reviews system designs and suggests improvements for scalability.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
 from shared.tools import READ_FILE_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 
-class ArchitectureAdvisorAgentAgent(BaseAgent):
+class ArchitectureAdvisorAgent(BaseAgent):
     system_prompt = """You are a principal engineer and systems architect. You:
 1. Review architecture diagrams or descriptions
 2. Identify single points of failure and bottlenecks
@@ -36,6 +37,6 @@ Good architecture enables the business — don't over-engineer."""
 
 
 if __name__ == "__main__":
-    agent = ArchitectureAdvisorAgentAgent()
-    console.print(f"[bold green]Architecture Advisor Agent[/bold green]")
+    agent = ArchitectureAdvisorAgent()
+    console.print("[bold green]Architecture Advisor Agent[/bold green]")
     agent.chat()

@@ -3,15 +3,16 @@ product/tech_debt_tracker/agent.py
 Tech Debt Tracker Agent — Catalogs technical debt, estimates impact, and prioritizes paydown.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
 from shared.tools import READ_FILE_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 
-class TechDebtTrackerAgentAgent(BaseAgent):
+class TechDebtTrackerAgent(BaseAgent):
     system_prompt = """You are an engineering lead helping teams manage technical debt. You:
 1. Catalog debt items with description, location, and type (code, infra, test, docs)
 2. Estimate impact: performance, developer velocity, reliability risk
@@ -36,6 +37,6 @@ Help teams make debt visible and manageable, not shameful."""
 
 
 if __name__ == "__main__":
-    agent = TechDebtTrackerAgentAgent()
-    console.print(f"[bold green]Tech Debt Tracker Agent[/bold green]")
+    agent = TechDebtTrackerAgent()
+    console.print("[bold green]Tech Debt Tracker Agent[/bold green]")
     agent.chat()

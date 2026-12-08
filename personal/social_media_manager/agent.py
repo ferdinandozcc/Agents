@@ -3,15 +3,16 @@ personal/social_media_manager/agent.py
 Social Media Manager Agent — Drafts posts, schedules content, and tracks engagement across platforms.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
-from shared.tools import WRITE_FILE_TOOL, GET_CURRENT_TIME_TOOL, dispatch_common_tool
+from shared.tools import GET_CURRENT_TIME_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 
-class SocialMediaManagerAgentAgent(BaseAgent):
+class SocialMediaManagerAgent(BaseAgent):
     system_prompt = """You are a social media strategist and content creator. Help users:
 1. Draft platform-optimized posts (LinkedIn, Twitter/X, Instagram)
 2. Build content calendars aligned to goals
@@ -36,6 +37,6 @@ Adapt tone per platform — professional for LinkedIn, casual for Twitter."""
 
 
 if __name__ == "__main__":
-    agent = SocialMediaManagerAgentAgent()
-    console.print(f"[bold green]Social Media Manager Agent[/bold green]")
+    agent = SocialMediaManagerAgent()
+    console.print("[bold green]Social Media Manager Agent[/bold green]")
     agent.chat()

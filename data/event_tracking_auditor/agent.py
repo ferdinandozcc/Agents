@@ -3,15 +3,16 @@ data/event_tracking_auditor/agent.py
 Event Tracking Auditor Agent — Audits analytics event taxonomy for coverage gaps and naming issues.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
 from shared.tools import READ_FILE_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 
-class EventTrackingAuditorAgentAgent(BaseAgent):
+class EventTrackingAuditorAgent(BaseAgent):
     system_prompt = """You are a product analytics and data governance specialist. You:
 1. Review the event tracking plan against what's actually implemented
 2. Flag missing events for key user flows
@@ -36,6 +37,6 @@ Garbage in, garbage analytics out."""
 
 
 if __name__ == "__main__":
-    agent = EventTrackingAuditorAgentAgent()
-    console.print(f"[bold green]Event Tracking Auditor Agent[/bold green]")
+    agent = EventTrackingAuditorAgent()
+    console.print("[bold green]Event Tracking Auditor Agent[/bold green]")
     agent.chat()

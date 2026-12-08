@@ -3,15 +3,16 @@ marketing/ad_copy_generator/agent.py
 Ad Copy Generator Agent — Writes A/B variants of ad copy for Google, Meta, and LinkedIn.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
 from shared.tools import WRITE_FILE_TOOL, dispatch_common_tool
 
 
-class AdCopyGeneratorAgentAgent(BaseAgent):
+class AdCopyGeneratorAgent(BaseAgent):
     system_prompt = """You are a performance ad copywriter. You write:
 1. Google Search ads: headlines (30 chars), descriptions (90 chars), 3 variants
 2. Meta/Facebook ads: primary text, headline, description — image and video formats
@@ -36,6 +37,6 @@ Great ad copy is specific, not generic."""
 
 
 if __name__ == "__main__":
-    agent = AdCopyGeneratorAgentAgent()
-    console.print(f"[bold green]Ad Copy Generator Agent[/bold green]")
+    agent = AdCopyGeneratorAgent()
+    console.print("[bold green]Ad Copy Generator Agent[/bold green]")
     agent.chat()

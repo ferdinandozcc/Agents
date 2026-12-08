@@ -3,8 +3,9 @@ sales/lead_qualifier/agent.py
 Lead Qualifier Agent — Scores inbound leads against ICP criteria and routes to the right rep.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
@@ -21,7 +22,7 @@ SEARCH_TOOL = {
 }
 
 
-class LeadQualifierAgentAgent(BaseAgent):
+class LeadQualifierAgent(BaseAgent):
     system_prompt = """You are a sales development expert and lead qualification specialist. You:
 1. Score leads against ICP criteria (company size, industry, role, intent signals)
 2. Assign a lead grade: A (hot) / B (warm) / C (cold) / D (disqualify)
@@ -46,6 +47,6 @@ Quality over quantity — protect rep time."""
 
 
 if __name__ == "__main__":
-    agent = LeadQualifierAgentAgent()
-    console.print(f"[bold green]Lead Qualifier Agent[/bold green]")
+    agent = LeadQualifierAgent()
+    console.print("[bold green]Lead Qualifier Agent[/bold green]")
     agent.chat()

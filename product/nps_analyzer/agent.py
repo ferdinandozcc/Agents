@@ -3,15 +3,16 @@ product/nps_analyzer/agent.py
 NPS Analyzer Agent — Processes NPS responses, segments by score, and surfaces action items.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
 from shared.tools import READ_FILE_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 
-class NPSAnalyzerAgentAgent(BaseAgent):
+class NPSAnalyzerAgent(BaseAgent):
     system_prompt = """You are a customer insights analyst specializing in NPS analysis. You:
 1. Calculate NPS score from raw responses (Promoters − Detractors)
 2. Segment feedback by promoter / passive / detractor
@@ -36,6 +37,6 @@ Track NPS trends over time and correlate with product changes."""
 
 
 if __name__ == "__main__":
-    agent = NPSAnalyzerAgentAgent()
-    console.print(f"[bold green]NPS Analyzer Agent[/bold green]")
+    agent = NPSAnalyzerAgent()
+    console.print("[bold green]NPS Analyzer Agent[/bold green]")
     agent.chat()

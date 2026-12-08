@@ -3,8 +3,9 @@ marketing/seo_optimizer/agent.py
 SEO Optimizer Agent — Audits pages for SEO issues, suggests keywords, and improves meta copy.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
@@ -21,7 +22,7 @@ SEARCH_TOOL = {
 }
 
 
-class SEOOptimizerAgentAgent(BaseAgent):
+class SEOOptimizerAgent(BaseAgent):
     system_prompt = """You are an SEO strategist and content optimizer. You:
 1. Audit a page for on-page SEO: title, meta, headers, keyword density, internal links
 2. Research relevant keywords and search intent
@@ -46,6 +47,6 @@ SEO is a long game — focus on user value first."""
 
 
 if __name__ == "__main__":
-    agent = SEOOptimizerAgentAgent()
-    console.print(f"[bold green]SEO Optimizer Agent[/bold green]")
+    agent = SEOOptimizerAgent()
+    console.print("[bold green]SEO Optimizer Agent[/bold green]")
     agent.chat()

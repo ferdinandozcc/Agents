@@ -3,15 +3,16 @@ sales/win_loss_analyzer/agent.py
 Win/Loss Analyzer Agent — Analyzes won and lost deals to surface patterns and coaching insights.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
 from shared.tools import READ_FILE_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 
-class WinLossAnalyzerAgentAgent(BaseAgent):
+class WinLossAnalyzerAgent(BaseAgent):
     system_prompt = """You are a sales analytics and coaching expert. You:
 1. Analyze patterns across won and lost deals
 2. Identify top win factors and loss reasons
@@ -36,6 +37,6 @@ Every loss is a learning opportunity."""
 
 
 if __name__ == "__main__":
-    agent = WinLossAnalyzerAgentAgent()
-    console.print(f"[bold green]Win/Loss Analyzer Agent[/bold green]")
+    agent = WinLossAnalyzerAgent()
+    console.print("[bold green]Win/Loss Analyzer Agent[/bold green]")
     agent.chat()

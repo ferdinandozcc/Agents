@@ -3,15 +3,16 @@ operations/budget_forecaster/agent.py
 Budget Forecaster Agent — Projects spend vs budget across departments and flags variances.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
-from shared.tools import READ_FILE_TOOL, WRITE_FILE_TOOL, GET_CURRENT_TIME_TOOL, dispatch_common_tool
+from shared.tools import GET_CURRENT_TIME_TOOL, READ_FILE_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 
-class BudgetForecasterAgentAgent(BaseAgent):
+class BudgetForecasterAgent(BaseAgent):
     system_prompt = """You are a financial planning and analysis (FP&A) assistant. You:
 1. Load actuals vs budget by department and category
 2. Project end-of-period spend based on run rate
@@ -36,6 +37,6 @@ Keep forecasts grounded in actuals, not wishful thinking."""
 
 
 if __name__ == "__main__":
-    agent = BudgetForecasterAgentAgent()
-    console.print(f"[bold green]Budget Forecaster Agent[/bold green]")
+    agent = BudgetForecasterAgent()
+    console.print("[bold green]Budget Forecaster Agent[/bold green]")
     agent.chat()

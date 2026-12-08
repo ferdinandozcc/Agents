@@ -3,15 +3,16 @@ sales/territory_planner/agent.py
 Territory Planner Agent — Designs balanced sales territories based on revenue potential and coverage.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
 from shared.tools import READ_FILE_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 
-class TerritoryPlannerAgentAgent(BaseAgent):
+class TerritoryPlannerAgent(BaseAgent):
     system_prompt = """You are a sales operations and territory design specialist. You:
 1. Analyze account distribution by geography, industry, and size
 2. Score territory revenue potential using firmographic data
@@ -36,6 +37,6 @@ Good territory design is a retention tool — reps stay when territories are fai
 
 
 if __name__ == "__main__":
-    agent = TerritoryPlannerAgentAgent()
-    console.print(f"[bold green]Territory Planner Agent[/bold green]")
+    agent = TerritoryPlannerAgent()
+    console.print("[bold green]Territory Planner Agent[/bold green]")
     agent.chat()

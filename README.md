@@ -6,7 +6,8 @@
 
 [![Agents](https://img.shields.io/badge/agents-108-7F77DD?style=flat-square)](#)
 [![Categories](https://img.shields.io/badge/categories-7-1D9E75?style=flat-square)](#)
-[![Model](https://img.shields.io/badge/model-claude--sonnet--4--5-D85A30?style=flat-square)](#)
+[![CI](https://github.com/ferdinandozcc/Agents/actions/workflows/ci.yml/badge.svg)](https://github.com/ferdinandozcc/Agents/actions/workflows/ci.yml)
+[![MCP](https://img.shields.io/badge/MCP-server-D85A30?style=flat-square)](mcp_server/server.py)
 [![Python](https://img.shields.io/badge/python-3.10+-378ADD?style=flat-square)](#)
 [![License](https://img.shields.io/badge/license-MIT-888780?style=flat-square)](#)
 
@@ -20,15 +21,37 @@
 
 ---
 
+## If you have 5 minutes
+
+| Look at | Why it matters |
+|---|---|
+| [`shared/base_agent.py`](shared/base_agent.py) | The one loop all 108 agents share: retries, prompt caching, tool errors returned to the model instead of crashing, token and cost accounting, JSONL traces. |
+| [`shared/tools.py`](shared/tools.py) + [`tests/test_tool_sandbox.py`](tests/test_tool_sandbox.py) | Tool arguments are chosen by the model, so they are treated as untrusted: workspace-confined files, no private or metadata addresses, every redirect re-checked. |
+| [`evals/graders.py`](evals/graders.py) + [`.github/workflows/evals-on-prompt-change.yml`](.github/workflows/evals-on-prompt-change.yml) | Graders are code, not a second model. A pull request that changes an evaluated agent's prompt runs its live evals and can't merge if it starts inventing numbers. |
+| [`mcp_server/server.py`](mcp_server/server.py) | The library as an MCP server: any MCP client (Claude Code, Claude Desktop) can delegate a task to a tested agent and see what it cost. |
+
+Design decisions and their trade-offs are in [`docs/adr/`](docs/adr). The security model is in [`SECURITY.md`](SECURITY.md).
+
+**How it was built.** With Claude Code as a pair programmer. My part was deciding what the agents are for, the shared design, the eval cases and graders, and reviewing every change; the repo's own [`CLAUDE.md`](CLAUDE.md), [deny rules and hooks](.claude/settings.json) are how that work is kept honest.
+
+---
+
 ## 🚀 Quick Start
 
 ```bash
 git clone https://github.com/ferdinandozcc/Agents.git && cd Agents
-python3 -m venv venv && source venv/bin/activate
-pip install -r requirements.txt
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
 export ANTHROPIC_API_KEY="your-key-here"
-python3 personal/research_assistant/agent.py
+
+python -m shared.cli list --tested evaluated          # what exists and how far it is tested
+python -m shared.cli run status_report "Draft this week's status report" --usage
+python -m shared.cli chat prd_writer                   # interactive
 ```
+
+Configuration is by environment variable: `AGENT_MODEL` (default `claude-sonnet-5-5`), `AGENT_MAX_TOKENS`, `AGENT_MAX_ITERATIONS`, `AGENT_TIMEOUT_S`, `AGENT_MAX_RETRIES`, `AGENT_WORKSPACE`, `AGENT_FETCH_ALLOWLIST`, `AGENT_TRACE_DIR`, and `AGENT_PRICE_IN` / `AGENT_PRICE_OUT` (USD per million tokens) to see cost per run.
+
+**From Claude Code or Claude Desktop:** the repo ships a [`.mcp.json`](.mcp.json). Open the folder in Claude Code and the `agents` server is available; ask it to "use the agents server to draft a risk register from these notes".
 
 ---
 
@@ -217,49 +240,67 @@ python3 personal/research_assistant/agent.py
 
 ---
 
-## ✅ Evals
+## ✅ How the 108 are tested
 
-- **All 108 agents** have automated tests in CI: each one loads, declares valid tools, handles every tool it declares and completes the agent loop. A live smoke test runs every agent on a real task on demand.
-- **10 project-management agents** have deep evals with deterministic graders: status report, meeting notes, risk register, sprint retrospective, sprint velocity, user stories, release notes, PRD, RICE roadmap and change plan. Nothing invented, nothing important missing, the maths right.
+Every agent is recorded in [`catalog.json`](catalog.json) with its test level ([ADR 2](docs/adr/0002-test-depth-matches-how-an-agent-is-used.md)):
 
-Details in [evals/README.md](evals/README.md).
+| Level | Agents | What it proves | When it runs |
+|---|---|---|---|
+| Structural | 108 | loads, has its own prompt, declares valid unique tools, handles every tool, completes the loop | every push, no API key |
+| Smoke | 108 | answers a real task without hitting the iteration limit, uses its required headings | on demand |
+| Evaluated | 10 | nothing invented, nothing important missing, the maths right | reference outputs on every push; **live on every PR that touches them** |
+
+The 10 evaluated agents: status report, meeting notes, risk register, sprint retrospective, sprint velocity, user stories, release notes, PRD, RICE roadmap, change plan. Details in [evals/README.md](evals/README.md).
 
 ```bash
-python -m pytest -q             # all agents + graders, no API key needed
-python -m evals.run --live      # deep evals for the 10 PM agents
-python -m evals.smoke --live    # every agent, once
+python -m pytest              # 478 tests: all agents, the loop, the sandbox, the MCP server, the CLI
+python -m evals.run           # graders on reference outputs
+python -m evals.run --live --only status_report   # live, one agent
+python -m evals.smoke --live  # every agent, once
 ```
+
+CI also runs `ruff`, `mypy` on the shared code, a coverage floor of 80%, and fails if `catalog.json` no longer matches the code.
 
 ---
 
 ## 🏗️ Architecture
 
-All agents extend `shared/base_agent.py` and follow the same agentic loop:
-
 ```
-User Input → Agent Loop (Claude reasoning) → Tool Use → Structured Output
+            ┌──────────── CLI (shared/cli.py) ─────────── MCP server (mcp_server/) ◄── Claude Code / Desktop
+            ▼                                                   │
+   catalog.json ── 108 agents (prompt + tools + handler) ◄──────┘
+                         │ extends
+                         ▼
+            shared/base_agent.py   config · retries · prompt caching · tool errors · usage · traces
+                         │
+            shared/tools.py        sandboxed file and URL tools
+                         │
+            Anthropic Messages API
 ```
 
-**Shared modules:**
-- `shared/base_agent.py` — core agentic loop using the Anthropic API
-- `shared/tools.py` — reusable tool definitions (web search, file I/O, etc.)
-- `shared/utils.py` — shared utilities (output saving, JSON parsing, etc.)
+| Module | Role |
+|---|---|
+| `shared/base_agent.py` | the loop ([ADR 1](docs/adr/0001-one-loop-for-every-agent.md)) |
+| `shared/tools.py` | shared tools, untrusted-input checks ([ADR 4](docs/adr/0004-tool-arguments-are-untrusted-input.md)) |
+| `shared/catalog.py`, `shared/cli.py` | the library view and command line |
+| `mcp_server/server.py` | MCP access ([ADR 5](docs/adr/0005-mcp-server-exposes-the-library.md)) |
+| `evals/` | graders, cases, reference outputs, live runner ([ADR 3](docs/adr/0003-graders-are-code-not-a-second-model.md)) |
+| `interfaces/` | three single-file browser pages for local use ([key handling](interfaces/README.md)) |
 
 ---
 
 ## 🔧 Adding a New Agent
 
-```bash
-mkdir category/my_new_agent
-# Subclass BaseAgent, define system_prompt + tools + handle_tool_call
-# Add README.md
-python3 category/my_new_agent/agent.py
-```
+In Claude Code, run `/new-agent <category> <agent_id> "<what it does>"`. It scaffolds the agent from an evaluated example, adds it to the catalog and, if other agents will call it, asks for eval cases. By hand:
+
+1. Create `<category>/<agent_id>/agent.py` extending `BaseAgent` (system prompt, tools, `handle_tool_call`) and a README.
+2. `python -m shared.catalog`
+3. `ruff check . && mypy && pytest`
 
 ---
 
 <div align="center">
 
-Made with the [Anthropic API](https://docs.anthropic.com) · MIT License
+Built on the [Anthropic API](https://docs.anthropic.com) · MIT License · [Changelog](CHANGELOG.md)
 
 </div>

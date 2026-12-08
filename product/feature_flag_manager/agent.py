@@ -3,15 +3,16 @@ product/feature_flag_manager/agent.py
 Feature Flag Manager Agent — Tracks active flags, rollout status, and recommends cleanup candidates.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
-from shared.tools import READ_FILE_TOOL, WRITE_FILE_TOOL, GET_CURRENT_TIME_TOOL, dispatch_common_tool
+from shared.tools import GET_CURRENT_TIME_TOOL, READ_FILE_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 
-class FeatureFlagManagerAgentAgent(BaseAgent):
+class FeatureFlagManagerAgent(BaseAgent):
     system_prompt = """You are a feature flag governance assistant. Help engineering and product teams:
 1. Inventory all active feature flags with age, owner, and rollout %
 2. Flag old or fully-rolled-out flags that should be cleaned up
@@ -36,6 +37,6 @@ Technical debt from stale flags is real — be proactive about cleanup."""
 
 
 if __name__ == "__main__":
-    agent = FeatureFlagManagerAgentAgent()
-    console.print(f"[bold green]Feature Flag Manager Agent[/bold green]")
+    agent = FeatureFlagManagerAgent()
+    console.print("[bold green]Feature Flag Manager Agent[/bold green]")
     agent.chat()

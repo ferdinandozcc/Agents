@@ -3,15 +3,16 @@ marketing/content_calendar_planner/agent.py
 Content Calendar Planner Agent — Builds a monthly content calendar aligned to campaigns and launches.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
-from shared.tools import WRITE_FILE_TOOL, GET_CURRENT_TIME_TOOL, dispatch_common_tool
+from shared.tools import GET_CURRENT_TIME_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 
-class ContentCalendarPlannerAgentAgent(BaseAgent):
+class ContentCalendarPlannerAgent(BaseAgent):
     system_prompt = """You are a content strategy and editorial planning specialist. You:
 1. Map content to business goals, campaigns, and product launches
 2. Plan content mix: blog, social, email, video, webinar
@@ -36,6 +37,6 @@ A good content calendar has a reason for every piece."""
 
 
 if __name__ == "__main__":
-    agent = ContentCalendarPlannerAgentAgent()
-    console.print(f"[bold green]Content Calendar Planner Agent[/bold green]")
+    agent = ContentCalendarPlannerAgent()
+    console.print("[bold green]Content Calendar Planner Agent[/bold green]")
     agent.chat()

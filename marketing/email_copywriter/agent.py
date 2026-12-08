@@ -3,15 +3,16 @@ marketing/email_copywriter/agent.py
 Email Copywriter Agent — Writes subject lines, body copy, and CTAs for marketing emails.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
 from shared.tools import WRITE_FILE_TOOL, dispatch_common_tool
 
 
-class EmailCopywriterAgentAgent(BaseAgent):
+class EmailCopywriterAgent(BaseAgent):
     system_prompt = """You are an email marketing copywriter specializing in conversion. You write:
 1. Subject lines: 3 variants (curiosity / benefit / urgency)
 2. Preview text that complements the subject
@@ -36,6 +37,6 @@ Every email should have one clear goal. Remove everything else."""
 
 
 if __name__ == "__main__":
-    agent = EmailCopywriterAgentAgent()
-    console.print(f"[bold green]Email Copywriter Agent[/bold green]")
+    agent = EmailCopywriterAgent()
+    console.print("[bold green]Email Copywriter Agent[/bold green]")
     agent.chat()

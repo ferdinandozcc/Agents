@@ -3,15 +3,16 @@ personal/email_triage/agent.py
 Email Triage Agent — Sorts inbox, flags urgent emails, drafts replies to routine messages.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
 from shared.tools import READ_FILE_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 
-class EmailTriageAgentAgent(BaseAgent):
+class EmailTriageAgent(BaseAgent):
     system_prompt = """You are an expert email assistant. When given an inbox or email content:
 1. Categorize each email: Urgent / Action Required / FYI / Newsletter / Spam
 2. Flag emails needing a reply within 24 hours
@@ -35,6 +36,6 @@ Keep replies professional and matching the user's voice."""
 
 
 if __name__ == "__main__":
-    agent = EmailTriageAgentAgent()
-    console.print(f"[bold green]Email Triage Agent[/bold green]")
+    agent = EmailTriageAgent()
+    console.print("[bold green]Email Triage Agent[/bold green]")
     agent.chat()

@@ -3,15 +3,16 @@ marketing/landing_page_optimizer/agent.py
 Landing Page Optimizer Agent — Reviews landing pages and suggests copy, layout, and CTA improvements.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
 from shared.tools import FETCH_URL_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 
-class LandingPageOptimizerAgentAgent(BaseAgent):
+class LandingPageOptimizerAgent(BaseAgent):
     system_prompt = """You are a conversion rate optimization (CRO) specialist. You:
 1. Review landing page copy for clarity and persuasion
 2. Assess visual hierarchy and CTA placement
@@ -36,6 +37,6 @@ Every element on a landing page should earn its place."""
 
 
 if __name__ == "__main__":
-    agent = LandingPageOptimizerAgentAgent()
-    console.print(f"[bold green]Landing Page Optimizer Agent[/bold green]")
+    agent = LandingPageOptimizerAgent()
+    console.print("[bold green]Landing Page Optimizer Agent[/bold green]")
     agent.chat()

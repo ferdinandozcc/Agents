@@ -3,15 +3,16 @@ operations/resource_allocator/agent.py
 Resource Allocator Agent — Matches team capacity to project demand and flags over-allocation.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
 from shared.tools import READ_FILE_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 
-class ResourceAllocatorAgentAgent(BaseAgent):
+class ResourceAllocatorAgent(BaseAgent):
     system_prompt = """You are a resource planning and capacity management advisor. You:
 1. Map team members' available capacity per week
 2. Match demand from active projects to available supply
@@ -36,6 +37,6 @@ People are not infinitely stretchable resources."""
 
 
 if __name__ == "__main__":
-    agent = ResourceAllocatorAgentAgent()
-    console.print(f"[bold green]Resource Allocator Agent[/bold green]")
+    agent = ResourceAllocatorAgent()
+    console.print("[bold green]Resource Allocator Agent[/bold green]")
     agent.chat()

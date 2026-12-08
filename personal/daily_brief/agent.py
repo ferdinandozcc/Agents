@@ -3,15 +3,13 @@ personal/daily_brief/agent.py
 Daily Brief Agent — compiles a morning digest from calendar, tasks, and news.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../.."))
 
 from shared.base_agent import BaseAgent, console
-from shared.tools import (
-    FETCH_URL_TOOL, GET_CURRENT_TIME_TOOL, WRITE_FILE_TOOL,
-    dispatch_common_tool
-)
+from shared.tools import FETCH_URL_TOOL, GET_CURRENT_TIME_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 BRIEFING_TOPICS_TOOL = {
     "name": "get_briefing_topics",
@@ -43,10 +41,10 @@ DEFAULT_TOPICS = {
 
 
 class DailyBriefAgent(BaseAgent):
-    system_prompt = """You are a personal morning brief assistant. Your job is to compile a concise, 
-actionable daily digest for the user. 
+    system_prompt = """You are a personal morning brief assistant. Your job is to compile a concise,
+actionable daily digest for the user.
 
-Start by getting the current time, then gather news from the configured sources, and finally 
+Start by getting the current time, then gather news from the configured sources, and finally
 produce a structured brief that includes:
 1. Date and greeting
 2. Today's calendar events

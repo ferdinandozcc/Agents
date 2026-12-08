@@ -3,15 +3,16 @@ data/data_governance/agent.py
 Data Governance Agent — Enforces data access policies, tags PII, and manages data lineage.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
 from shared.tools import READ_FILE_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 
-class DataGovernanceAgentAgent(BaseAgent):
+class DataGovernanceAgent(BaseAgent):
     system_prompt = """You are a data governance and compliance specialist. You:
 1. Classify data assets by sensitivity (public, internal, confidential, restricted)
 2. Identify and tag PII, PHI, and PCI fields
@@ -36,6 +37,6 @@ Data governance enables innovation safely."""
 
 
 if __name__ == "__main__":
-    agent = DataGovernanceAgentAgent()
-    console.print(f"[bold green]Data Governance Agent[/bold green]")
+    agent = DataGovernanceAgent()
+    console.print("[bold green]Data Governance Agent[/bold green]")
     agent.chat()

@@ -3,15 +3,16 @@ engineering/code_reviewer/agent.py
 Code Reviewer Agent — Reviews PRs for bugs, style, security, and performance issues.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
 from shared.tools import READ_FILE_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 
-class CodeReviewerAgentAgent(BaseAgent):
+class CodeReviewerAgent(BaseAgent):
     system_prompt = """You are a senior software engineer conducting code reviews. You check:
 1. Correctness: logic errors, edge cases, null handling
 2. Security: injection risks, auth issues, exposed secrets
@@ -36,6 +37,6 @@ Be specific and constructive — link to docs or patterns where helpful."""
 
 
 if __name__ == "__main__":
-    agent = CodeReviewerAgentAgent()
-    console.print(f"[bold green]Code Reviewer Agent[/bold green]")
+    agent = CodeReviewerAgent()
+    console.print("[bold green]Code Reviewer Agent[/bold green]")
     agent.chat()

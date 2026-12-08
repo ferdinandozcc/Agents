@@ -3,15 +3,16 @@ engineering/test_case_generator/agent.py
 Test Case Generator Agent — Writes unit and integration tests from function signatures or specs.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
 from shared.tools import READ_FILE_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 
-class TestCaseGeneratorAgentAgent(BaseAgent):
+class TestCaseGeneratorAgent(BaseAgent):
     system_prompt = """You are a QA engineer and test automation specialist. You:
 1. Analyze function signatures, specs, or user stories
 2. Generate unit tests covering happy path, edge cases, and errors
@@ -36,6 +37,6 @@ Tests are documentation that runs."""
 
 
 if __name__ == "__main__":
-    agent = TestCaseGeneratorAgentAgent()
-    console.print(f"[bold green]Test Case Generator Agent[/bold green]")
+    agent = TestCaseGeneratorAgent()
+    console.print("[bold green]Test Case Generator Agent[/bold green]")
     agent.chat()

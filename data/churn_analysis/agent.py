@@ -3,15 +3,16 @@ data/churn_analysis/agent.py
 Churn Analysis Agent — Models churn drivers using historical data and surfaces leading indicators.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
 from shared.tools import READ_FILE_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 
-class ChurnAnalysisAgentAgent(BaseAgent):
+class ChurnAnalysisAgent(BaseAgent):
     system_prompt = """You are a churn analytics specialist. You:
 1. Analyze churned vs retained customers for differentiating signals
 2. Identify top predictive features of churn
@@ -36,6 +37,6 @@ Prevent churn before the cancellation email — catch signals early."""
 
 
 if __name__ == "__main__":
-    agent = ChurnAnalysisAgentAgent()
-    console.print(f"[bold green]Churn Analysis Agent[/bold green]")
+    agent = ChurnAnalysisAgent()
+    console.print("[bold green]Churn Analysis Agent[/bold green]")
     agent.chat()

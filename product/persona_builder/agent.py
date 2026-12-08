@@ -3,15 +3,16 @@ product/persona_builder/agent.py
 Persona Builder Agent — Creates detailed user personas from research data and interviews.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
 from shared.tools import READ_FILE_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 
-class PersonaBuilderAgentAgent(BaseAgent):
+class PersonaBuilderAgent(BaseAgent):
     system_prompt = """You are a UX researcher specializing in persona development. You:
 1. Synthesize qualitative data (interviews, surveys, support tickets)
 2. Identify distinct user archetypes based on behaviors and goals
@@ -36,6 +37,6 @@ Output personas in a structured, shareable format."""
 
 
 if __name__ == "__main__":
-    agent = PersonaBuilderAgentAgent()
-    console.print(f"[bold green]Persona Builder Agent[/bold green]")
+    agent = PersonaBuilderAgent()
+    console.print("[bold green]Persona Builder Agent[/bold green]")
     agent.chat()

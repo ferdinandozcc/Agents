@@ -3,15 +3,16 @@ operations/incident_responder/agent.py
 Incident Responder Agent — guides triage, assigns owners, tracks resolution, writes post-mortems.
 """
 
-import sys
-import os
 import json
+import os
+import sys
 from datetime import datetime
 from pathlib import Path
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../.."))
 
 from shared.base_agent import BaseAgent, console
-from shared.tools import WRITE_FILE_TOOL, GET_CURRENT_TIME_TOOL, dispatch_common_tool
+from shared.tools import GET_CURRENT_TIME_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 DECLARE_INCIDENT_TOOL = {
     "name": "declare_incident",
@@ -84,9 +85,9 @@ class IncidentResponderAgent(BaseAgent):
 **After resolution:**
 Write a post-mortem following this template:
 ## Post-Mortem: [Incident Title]
-- **Severity**: 
-- **Duration**: 
-- **Impact**: 
+- **Severity**:
+- **Duration**:
+- **Impact**:
 ### Timeline
 ### Root Cause
 ### Contributing Factors

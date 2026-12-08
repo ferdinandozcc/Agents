@@ -3,14 +3,15 @@ product/competitor_intel/agent.py
 Competitor Intel Agent — monitors competitor signals across web sources.
 """
 
-import sys
-import os
 import json
+import os
+import sys
 from pathlib import Path
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../.."))
 
 from shared.base_agent import BaseAgent, console
-from shared.tools import FETCH_URL_TOOL, WRITE_FILE_TOOL, GET_CURRENT_TIME_TOOL, dispatch_common_tool
+from shared.tools import FETCH_URL_TOOL, GET_CURRENT_TIME_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 COMPETITORS_FILE = Path(__file__).parent / "competitors.json"
 
@@ -47,7 +48,7 @@ DEFAULT_COMPETITORS = {
 
 
 class CompetitorIntelAgent(BaseAgent):
-    system_prompt = """You are a competitive intelligence analyst. Your job is to monitor competitor 
+    system_prompt = """You are a competitive intelligence analyst. Your job is to monitor competitor
 activity and surface strategic insights.
 
 For each competitor, analyze:

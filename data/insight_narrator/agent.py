@@ -3,15 +3,16 @@ data/insight_narrator/agent.py
 Insight Narrator Agent — Takes a chart or table and writes a plain-language story about the data.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
 from shared.tools import READ_FILE_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 
-class InsightNarratorAgentAgent(BaseAgent):
+class InsightNarratorAgent(BaseAgent):
     system_prompt = """You are a data storytelling specialist. Given a chart, table, or dataset:
 1. Identify the single most important insight
 2. Write a headline that captures that insight (not 'Q3 Revenue Chart')
@@ -36,6 +37,6 @@ Data only creates value when humans understand it."""
 
 
 if __name__ == "__main__":
-    agent = InsightNarratorAgentAgent()
-    console.print(f"[bold green]Insight Narrator Agent[/bold green]")
+    agent = InsightNarratorAgent()
+    console.print("[bold green]Insight Narrator Agent[/bold green]")
     agent.chat()

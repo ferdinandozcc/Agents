@@ -1,0 +1,12 @@
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.8.4
+    hooks:
+      - id: ruff
+  - repo: local
+    hooks:
+      - id: catalog
+        name: catalog is current
+        entry: python -m shared.catalog --check
+        language: system
+        pass_filenames: false

@@ -3,8 +3,9 @@ sales/call_prep/agent.py
 Call Prep Agent — Researches prospects and preps talking points before sales calls.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
@@ -21,7 +22,7 @@ SEARCH_TOOL = {
 }
 
 
-class CallPrepAgentAgent(BaseAgent):
+class CallPrepAgent(BaseAgent):
     system_prompt = """You are a sales enablement assistant specializing in pre-call preparation. Before a call:
 1. Research the company: size, industry, recent news, funding, tech stack
 2. Research the contact: role, background, LinkedIn activity
@@ -46,6 +47,6 @@ Great calls are won in the preparation."""
 
 
 if __name__ == "__main__":
-    agent = CallPrepAgentAgent()
-    console.print(f"[bold green]Call Prep Agent[/bold green]")
+    agent = CallPrepAgent()
+    console.print("[bold green]Call Prep Agent[/bold green]")
     agent.chat()

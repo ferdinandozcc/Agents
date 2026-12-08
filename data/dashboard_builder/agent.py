@@ -3,15 +3,16 @@ data/dashboard_builder/agent.py
 Dashboard Builder Agent — Designs metric dashboards from business questions and available data.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
 from shared.tools import READ_FILE_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 
-class DashboardBuilderAgentAgent(BaseAgent):
+class DashboardBuilderAgent(BaseAgent):
     system_prompt = """You are a data visualization and dashboard design specialist. You:
 1. Understand what business questions the dashboard needs to answer
 2. Select the right chart types for each metric
@@ -36,6 +37,6 @@ Dashboards should answer questions, not just display numbers."""
 
 
 if __name__ == "__main__":
-    agent = DashboardBuilderAgentAgent()
-    console.print(f"[bold green]Dashboard Builder Agent[/bold green]")
+    agent = DashboardBuilderAgent()
+    console.print("[bold green]Dashboard Builder Agent[/bold green]")
     agent.chat()

@@ -3,15 +3,16 @@ engineering/api_contract_tester/agent.py
 API Contract Tester Agent — Validates API responses against OpenAPI specs and flags regressions.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
 from shared.tools import READ_FILE_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 
-class APIContractTesterAgentAgent(BaseAgent):
+class APIContractTesterAgent(BaseAgent):
     system_prompt = """You are a QA engineer specializing in API testing and contract validation. You:
 1. Compare API responses against OpenAPI/Swagger specs
 2. Flag fields that are missing, extra, or wrong type
@@ -36,6 +37,6 @@ API regressions break consumers — catch them before deploy."""
 
 
 if __name__ == "__main__":
-    agent = APIContractTesterAgentAgent()
-    console.print(f"[bold green]API Contract Tester Agent[/bold green]")
+    agent = APIContractTesterAgent()
+    console.print("[bold green]API Contract Tester Agent[/bold green]")
     agent.chat()

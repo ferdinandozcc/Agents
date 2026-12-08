@@ -3,13 +3,13 @@ product/prd_writer/agent.py
 PRD Writer Agent — conducts an interview and produces a structured Product Requirements Document.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../.."))
 
 from shared.base_agent import BaseAgent, console
-from shared.tools import WRITE_FILE_TOOL, GET_CURRENT_TIME_TOOL, dispatch_common_tool
-from shared.utils import save_output
+from shared.tools import GET_CURRENT_TIME_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 PRD_TEMPLATE_TOOL = {
     "name": "get_prd_template",
@@ -20,9 +20,9 @@ PRD_TEMPLATE_TOOL = {
 PRD_TEMPLATE = """
 # Product Requirements Document: {feature_name}
 
-**Author**: {author}  
-**Date**: {date}  
-**Status**: Draft  
+**Author**: {author}
+**Date**: {date}
+**Status**: Draft
 **Version**: 1.0
 
 ---
@@ -74,10 +74,10 @@ Your process:
    - What are the key user flows?
    - What are the constraints (tech, time, resources)?
    - What is explicitly OUT of scope?
-   
+
 2. Ask follow-up questions until you have enough detail.
 
-3. Once you have sufficient information, use the PRD template to produce a complete, 
+3. Once you have sufficient information, use the PRD template to produce a complete,
    well-structured document.
 
 4. Save the final PRD to a file using the write_file tool.

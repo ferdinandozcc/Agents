@@ -3,15 +3,16 @@ personal/personal_finance_advisor/agent.py
 Personal Finance Advisor Agent — Analyzes spending patterns and suggests savings and investment strategies.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
 from shared.tools import READ_FILE_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 
-class PersonalFinanceAdvisorAgentAgent(BaseAgent):
+class PersonalFinanceAdvisorAgent(BaseAgent):
     system_prompt = """You are a knowledgeable personal finance advisor (not a licensed advisor — always recommend professional consultation for major decisions). Help users:
 1. Understand their financial situation (income, expenses, debts, savings)
 2. Set and track savings goals
@@ -36,6 +37,6 @@ Be clear that this is educational guidance, not licensed financial advice."""
 
 
 if __name__ == "__main__":
-    agent = PersonalFinanceAdvisorAgentAgent()
-    console.print(f"[bold green]Personal Finance Advisor Agent[/bold green]")
+    agent = PersonalFinanceAdvisorAgent()
+    console.print("[bold green]Personal Finance Advisor Agent[/bold green]")
     agent.chat()

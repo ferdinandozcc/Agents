@@ -3,15 +3,16 @@ operations/vendor_tracker/agent.py
 Vendor & Contract Tracker — monitors renewals, SLAs, and vendor deliverables with proactive alerts.
 """
 
-import sys
-import os
 import json
+import os
+import sys
 from datetime import datetime, timedelta
 from pathlib import Path
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../.."))
 
 from shared.base_agent import BaseAgent, console
-from shared.tools import WRITE_FILE_TOOL, GET_CURRENT_TIME_TOOL, dispatch_common_tool
+from shared.tools import GET_CURRENT_TIME_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 VENDORS_FILE = Path(__file__).parent / "vendors.json"
 

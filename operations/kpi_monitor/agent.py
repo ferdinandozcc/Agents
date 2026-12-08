@@ -3,11 +3,10 @@ operations/kpi_monitor/agent.py
 KPI Monitor Agent — watches metrics, detects anomalies, and explains trends.
 """
 
-import sys
-import os
 import json
-import random
-from datetime import datetime, timedelta
+import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../.."))
 
 from shared.base_agent import BaseAgent, console

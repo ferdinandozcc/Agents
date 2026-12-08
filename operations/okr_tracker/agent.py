@@ -3,15 +3,16 @@ operations/okr_tracker/agent.py
 OKR Tracker Agent — Tracks OKR progress, scores key results, and flags at-risk objectives.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
-from shared.tools import READ_FILE_TOOL, WRITE_FILE_TOOL, GET_CURRENT_TIME_TOOL, dispatch_common_tool
+from shared.tools import GET_CURRENT_TIME_TOOL, READ_FILE_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 
-class OKRTrackerAgentAgent(BaseAgent):
+class OKRTrackerAgent(BaseAgent):
     system_prompt = """You are an OKR coach and tracking assistant. You:
 1. Help teams write well-formed Objectives and Key Results
 2. Track progress against each KR (0.0 to 1.0 scale)
@@ -36,6 +37,6 @@ OKRs should be ambitious but achievable — 0.7 is a win."""
 
 
 if __name__ == "__main__":
-    agent = OKRTrackerAgentAgent()
-    console.print(f"[bold green]OKR Tracker Agent[/bold green]")
+    agent = OKRTrackerAgent()
+    console.print("[bold green]OKR Tracker Agent[/bold green]")
     agent.chat()

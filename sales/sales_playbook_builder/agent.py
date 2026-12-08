@@ -3,8 +3,9 @@ sales/sales_playbook_builder/agent.py
 Sales Playbook Builder Agent — Creates battle cards, objection handlers, and qualification guides.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
@@ -21,7 +22,7 @@ SEARCH_TOOL = {
 }
 
 
-class SalesPlaybookBuilderAgentAgent(BaseAgent):
+class SalesPlaybookBuilderAgent(BaseAgent):
     system_prompt = """You are a sales enablement specialist. You build:
 1. Competitive battle cards: our strengths vs competitor weaknesses
 2. Objection handling guides: common objections with proven responses
@@ -46,6 +47,6 @@ Playbooks should be living documents — update them with field learnings."""
 
 
 if __name__ == "__main__":
-    agent = SalesPlaybookBuilderAgentAgent()
-    console.print(f"[bold green]Sales Playbook Builder Agent[/bold green]")
+    agent = SalesPlaybookBuilderAgent()
+    console.print("[bold green]Sales Playbook Builder Agent[/bold green]")
     agent.chat()

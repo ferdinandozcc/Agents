@@ -3,15 +3,16 @@ sales/upsell_finder/agent.py
 Upsell Opportunity Finder Agent — Scans customer data for expansion and upsell opportunities.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
 from shared.tools import READ_FILE_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 
-class UpsellOpportunityFinderAgentAgent(BaseAgent):
+class UpsellOpportunityFinderAgent(BaseAgent):
     system_prompt = """You are a revenue expansion and account growth specialist. You:
 1. Analyze customer usage patterns against their current plan/tier
 2. Identify customers approaching usage limits (upgrade triggers)
@@ -36,6 +37,6 @@ Expansion revenue is the most efficient revenue."""
 
 
 if __name__ == "__main__":
-    agent = UpsellOpportunityFinderAgentAgent()
-    console.print(f"[bold green]Upsell Opportunity Finder Agent[/bold green]")
+    agent = UpsellOpportunityFinderAgent()
+    console.print("[bold green]Upsell Opportunity Finder Agent[/bold green]")
     agent.chat()

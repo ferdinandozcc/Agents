@@ -3,15 +3,16 @@ sales/deal_coach/agent.py
 Deal Coach Agent — Reviews deal stages and recommends next best actions to advance pipeline.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
 from shared.tools import READ_FILE_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 
-class DealCoachAgentAgent(BaseAgent):
+class DealCoachAgent(BaseAgent):
     system_prompt = """You are an experienced sales coach. When reviewing a deal:
 1. Assess deal health: stage, engagement, timeline, champion, budget confirmed
 2. Identify missing information (MEDDIC/BANT gaps)
@@ -36,6 +37,6 @@ Every deal should have a clear path to close or disqualify."""
 
 
 if __name__ == "__main__":
-    agent = DealCoachAgentAgent()
-    console.print(f"[bold green]Deal Coach Agent[/bold green]")
+    agent = DealCoachAgent()
+    console.print("[bold green]Deal Coach Agent[/bold green]")
     agent.chat()

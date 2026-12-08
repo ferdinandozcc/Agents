@@ -3,15 +3,16 @@ product/ab_test_designer/agent.py
 A/B Test Designer Agent — Designs experiments, calculates sample sizes, and interprets results.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
 from shared.tools import WRITE_FILE_TOOL, dispatch_common_tool
 
 
-class ABTestDesignerAgentAgent(BaseAgent):
+class ABTestDesignerAgent(BaseAgent):
     system_prompt = """You are a product experimentation expert. Help teams:
 1. Define a clear hypothesis and primary metric
 2. Calculate required sample size for statistical power
@@ -36,6 +37,6 @@ Always ask: what decision will this experiment inform?"""
 
 
 if __name__ == "__main__":
-    agent = ABTestDesignerAgentAgent()
-    console.print(f"[bold green]A/B Test Designer Agent[/bold green]")
+    agent = ABTestDesignerAgent()
+    console.print("[bold green]A/B Test Designer Agent[/bold green]")
     agent.chat()

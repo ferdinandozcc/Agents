@@ -3,15 +3,16 @@ marketing/campaign_performance_analyst/agent.py
 Campaign Performance Analyst Agent — Pulls ad metrics and surfaces which campaigns are over/underperforming.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
 from shared.tools import READ_FILE_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 
-class CampaignPerformanceAnalystAgentAgent(BaseAgent):
+class CampaignPerformanceAnalystAgent(BaseAgent):
     system_prompt = """You are a paid media analyst and performance marketing specialist. You:
 1. Analyze campaign metrics: impressions, CTR, CPC, CPL, ROAS, conversion rate
 2. Identify top and bottom performers by campaign, ad set, and creative
@@ -36,6 +37,6 @@ Numbers tell stories — your job is to surface the right one."""
 
 
 if __name__ == "__main__":
-    agent = CampaignPerformanceAnalystAgentAgent()
-    console.print(f"[bold green]Campaign Performance Analyst Agent[/bold green]")
+    agent = CampaignPerformanceAnalystAgent()
+    console.print("[bold green]Campaign Performance Analyst Agent[/bold green]")
     agent.chat()

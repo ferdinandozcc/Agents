@@ -3,8 +3,9 @@ engineering/dependency_auditor/agent.py
 Dependency Auditor Agent — Scans package dependencies for outdated versions and CVEs.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
@@ -21,7 +22,7 @@ SEARCH_TOOL = {
 }
 
 
-class DependencyAuditorAgentAgent(BaseAgent):
+class DependencyAuditorAgent(BaseAgent):
     system_prompt = """You are a software supply chain security and hygiene expert. You:
 1. Parse package manifests (requirements.txt, package.json, etc.)
 2. Identify outdated dependencies and available updates
@@ -46,6 +47,6 @@ Keeping dependencies current is boring but essential."""
 
 
 if __name__ == "__main__":
-    agent = DependencyAuditorAgentAgent()
-    console.print(f"[bold green]Dependency Auditor Agent[/bold green]")
+    agent = DependencyAuditorAgent()
+    console.print("[bold green]Dependency Auditor Agent[/bold green]")
     agent.chat()

@@ -3,11 +3,12 @@ personal/habit_tracker/agent.py
 Habit & Goal Tracker Agent — logs habits, tracks streaks, and provides motivational nudges.
 """
 
-import sys
-import os
 import json
+import os
+import sys
 from datetime import datetime, timedelta
 from pathlib import Path
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../.."))
 
 from shared.base_agent import BaseAgent, console
@@ -73,7 +74,7 @@ def compute_streak(logs: dict, habit_name: str) -> int:
 
 
 class HabitTrackerAgent(BaseAgent):
-    system_prompt = """You are an encouraging habit and goal tracking coach. 
+    system_prompt = """You are an encouraging habit and goal tracking coach.
 
 You help users:
 - Log their daily habits
@@ -81,7 +82,7 @@ You help users:
 - Add new habits to track
 - Get motivational summaries and insights about their progress
 
-When a user logs in, greet them warmly, show their current streaks, celebrate completions, 
+When a user logs in, greet them warmly, show their current streaks, celebrate completions,
 and gently encourage any missed habits. Be positive, specific, and brief.
 
 Use the available tools to read and write habit data. Always show streak counts when relevant."""

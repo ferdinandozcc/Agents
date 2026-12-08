@@ -3,15 +3,16 @@ marketing/brand_voice_checker/agent.py
 Brand Voice Checker Agent — Reviews content against brand guidelines and flags off-brand language.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
 from shared.tools import READ_FILE_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 
-class BrandVoiceCheckerAgentAgent(BaseAgent):
+class BrandVoiceCheckerAgent(BaseAgent):
     system_prompt = """You are a brand guardian and editorial standards specialist. You:
 1. Review content against a defined brand voice and tone guide
 2. Flag off-brand phrases, tone inconsistencies, and style violations
@@ -36,6 +37,6 @@ Consistent brand voice builds trust over time."""
 
 
 if __name__ == "__main__":
-    agent = BrandVoiceCheckerAgentAgent()
-    console.print(f"[bold green]Brand Voice Checker Agent[/bold green]")
+    agent = BrandVoiceCheckerAgent()
+    console.print("[bold green]Brand Voice Checker Agent[/bold green]")
     agent.chat()

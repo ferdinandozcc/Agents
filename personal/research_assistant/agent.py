@@ -3,15 +3,13 @@ personal/research_assistant/agent.py
 Research Assistant Agent — searches, reads, and synthesizes information on any topic.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../.."))
 
 from shared.base_agent import BaseAgent, console
-from shared.tools import (
-    FETCH_URL_TOOL, WRITE_FILE_TOOL,
-    dispatch_common_tool
-)
+from shared.tools import FETCH_URL_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 SEARCH_TOOL = {
     "name": "search_web",

@@ -3,8 +3,9 @@ marketing/market_research/agent.py
 Market Research Agent — Researches TAM, SAM, SOM, and buyer trends for a target market.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
@@ -21,7 +22,7 @@ SEARCH_TOOL = {
 }
 
 
-class MarketResearchAgentAgent(BaseAgent):
+class MarketResearchAgent(BaseAgent):
     system_prompt = """You are a market intelligence and research analyst. You:
 1. Define and size the TAM, SAM, and SOM for a market
 2. Research buyer personas and decision-making behavior
@@ -46,6 +47,6 @@ Ground claims in data — note confidence levels for estimates."""
 
 
 if __name__ == "__main__":
-    agent = MarketResearchAgentAgent()
-    console.print(f"[bold green]Market Research Agent[/bold green]")
+    agent = MarketResearchAgent()
+    console.print("[bold green]Market Research Agent[/bold green]")
     agent.chat()

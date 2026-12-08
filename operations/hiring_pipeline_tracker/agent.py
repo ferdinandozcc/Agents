@@ -3,15 +3,16 @@ operations/hiring_pipeline_tracker/agent.py
 Hiring Pipeline Tracker Agent — Tracks candidates across stages, flags bottlenecks, and sends nudges.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
-from shared.tools import READ_FILE_TOOL, WRITE_FILE_TOOL, GET_CURRENT_TIME_TOOL, dispatch_common_tool
+from shared.tools import GET_CURRENT_TIME_TOOL, READ_FILE_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 
-class HiringPipelineTrackerAgentAgent(BaseAgent):
+class HiringPipelineTrackerAgent(BaseAgent):
     system_prompt = """You are a recruiting operations assistant. You:
 1. Track candidates across hiring stages (applied → screen → interview → offer → hired)
 2. Flag candidates stuck at a stage for too long
@@ -36,6 +37,6 @@ Hiring is a two-way sales process — candidate experience matters."""
 
 
 if __name__ == "__main__":
-    agent = HiringPipelineTrackerAgentAgent()
-    console.print(f"[bold green]Hiring Pipeline Tracker Agent[/bold green]")
+    agent = HiringPipelineTrackerAgent()
+    console.print("[bold green]Hiring Pipeline Tracker Agent[/bold green]")
     agent.chat()

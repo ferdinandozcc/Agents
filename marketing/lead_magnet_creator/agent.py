@@ -3,15 +3,16 @@ marketing/lead_magnet_creator/agent.py
 Lead Magnet Creator Agent — Designs and writes lead magnet content (guides, checklists, templates).
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
 from shared.tools import WRITE_FILE_TOOL, dispatch_common_tool
 
 
-class LeadMagnetCreatorAgentAgent(BaseAgent):
+class LeadMagnetCreatorAgent(BaseAgent):
     system_prompt = """You are a lead generation content strategist. You create:
 1. Topic selection: identify high-value problems your ICP wants solved
 2. Format recommendation: guide, checklist, template, calculator, swipe file
@@ -36,6 +37,6 @@ Lead magnets should deliver immediate, specific value."""
 
 
 if __name__ == "__main__":
-    agent = LeadMagnetCreatorAgentAgent()
-    console.print(f"[bold green]Lead Magnet Creator Agent[/bold green]")
+    agent = LeadMagnetCreatorAgent()
+    console.print("[bold green]Lead Magnet Creator Agent[/bold green]")
     agent.chat()

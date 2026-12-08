@@ -203,7 +203,7 @@ def grade_roadmap(output, case):
         checks.append((f"{it['name']} RICE score {s:,.0f}", any(f in r for r in rows for f in forms), ""))
     order = sorted(scores, key=lambda n: -scores[n])
     pos = {n: output.find(n) for n in scores}
-    checks.append(("ranked by score", all(pos[a] <= pos[b] for a, b in zip(order, order[1:]) if pos[a] >= 0 and pos[b] >= 0), " > ".join(order)))
+    checks.append(("ranked by score", all(pos[a] <= pos[b] for a, b in zip(order, order[1:], strict=False) if pos[a] >= 0 and pos[b] >= 0), " > ".join(order)))
     qw = _section(output, "Quick wins") or "\n".join(l for l in output.splitlines() if "quick win" in l.lower())
     checks.append((f"quick win named: {case['quick_win']}", case["quick_win"].lower() in qw.lower(), ""))
     tr = _section(output, "Traps") or "\n".join(l for l in output.splitlines() if "trap" in l.lower())

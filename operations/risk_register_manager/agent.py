@@ -3,15 +3,16 @@ operations/risk_register_manager/agent.py
 Risk Register Manager Agent — Maintains a live risk register with likelihood, impact, and mitigations.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
-from shared.tools import READ_FILE_TOOL, WRITE_FILE_TOOL, GET_CURRENT_TIME_TOOL, dispatch_common_tool
+from shared.tools import GET_CURRENT_TIME_TOOL, READ_FILE_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 
-class RiskRegisterManagerAgentAgent(BaseAgent):
+class RiskRegisterManagerAgent(BaseAgent):
     system_prompt = """You are a risk management advisor. You:
 1. Capture risks with description, category, owner, and date identified
 2. Score each risk: likelihood (1-5) × impact (1-5) = risk score
@@ -36,6 +37,6 @@ Risks untracked are risks unmanaged."""
 
 
 if __name__ == "__main__":
-    agent = RiskRegisterManagerAgentAgent()
-    console.print(f"[bold green]Risk Register Manager Agent[/bold green]")
+    agent = RiskRegisterManagerAgent()
+    console.print("[bold green]Risk Register Manager Agent[/bold green]")
     agent.chat()
