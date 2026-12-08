@@ -3,10 +3,15 @@ shared/tools.py
 Reusable tool definitions and implementations shared across agents.
 """
 
+import ipaddress
+import os
+import socket
+from datetime import datetime
+from pathlib import Path
+from urllib.parse import urlparse
+
 import httpx
 from bs4 import BeautifulSoup
-from datetime import datetime
-
 
 # ---------------------------------------------------------------------------
 # Tool definitions (passed to the Anthropic API)
@@ -75,37 +80,103 @@ GET_CURRENT_TIME_TOOL = {
 
 # ---------------------------------------------------------------------------
 # Tool implementations
+#
+# The model chooses the arguments, so every tool treats them as untrusted input:
+#   * files are confined to one workspace folder (AGENT_WORKSPACE, default: the current folder);
+#     absolute paths, "..", and symlinks that point outside it are refused
+#   * URLs must be http(s) and must not resolve to localhost or a private network (no SSRF);
+#     AGENT_FETCH_ALLOWLIST (comma-separated hosts) narrows it further
+#   * every network call has a timeout and a response size cap
 # ---------------------------------------------------------------------------
+
+MAX_FETCH_BYTES = 2_000_000
+MAX_FETCH_CHARS = 8_000
+MAX_FILE_BYTES = 1_000_000
+
+
+class ToolInputError(ValueError):
+    """Raised when a tool argument is refused. The agent loop returns it to the model as an error."""
+
+
+def workspace() -> Path:
+    return Path(os.environ.get("AGENT_WORKSPACE", ".")).resolve()
+
+
+def safe_path(path: str) -> Path:
+    """Resolve `path` inside the workspace or refuse it."""
+    root = workspace()
+    candidate = (root / path).resolve()  # resolves "..", and follows symlinks before the check
+    if candidate != root and root not in candidate.parents:
+        raise ToolInputError(f"path outside the agent workspace: {path}")
+    return candidate
+
+
+def _check_url(url: str) -> None:
+    parsed = urlparse(url)
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        raise ToolInputError(f"only http(s) URLs are allowed: {url}")
+    host = parsed.hostname
+    allow = [h.strip() for h in os.environ.get("AGENT_FETCH_ALLOWLIST", "").split(",") if h.strip()]
+    if allow and not any(host == h or host.endswith("." + h) for h in allow):
+        raise ToolInputError(f"host not in AGENT_FETCH_ALLOWLIST: {host}")
+    try:
+        infos = socket.getaddrinfo(host, None)
+    except socket.gaierror as e:
+        raise ToolInputError(f"cannot resolve host: {host}") from e
+    for info in infos:
+        ip = ipaddress.ip_address(info[4][0])
+        if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast:
+            raise ToolInputError(f"refusing to fetch a private or local address: {host}")
+
 
 def fetch_url(url: str) -> str:
     """Fetch and extract text from a URL."""
     try:
+        _check_url(url)
         headers = {"User-Agent": "Mozilla/5.0 (compatible; AgentBot/1.0)"}
-        response = httpx.get(url, headers=headers, timeout=10, follow_redirects=True)
-        soup = BeautifulSoup(response.text, "html.parser")
+        # Redirects are not followed blindly: a public URL could redirect to an internal one.
+        with httpx.Client(timeout=10, follow_redirects=False) as client:
+            response = client.get(url, headers=headers)
+            hops = 0
+            while response.is_redirect and hops < 3:
+                nxt = str(response.next_request.url) if response.next_request else ""
+                _check_url(nxt)
+                response = client.get(nxt, headers=headers)
+                hops += 1
+        body = response.content[:MAX_FETCH_BYTES].decode(response.encoding or "utf-8", errors="replace")
+        soup = BeautifulSoup(body, "html.parser")
         for tag in soup(["script", "style", "nav", "footer", "header"]):
             tag.decompose()
         text = soup.get_text(separator="\n", strip=True)
-        return text[:8000]  # Limit to avoid context overflow
+        return text[:MAX_FETCH_CHARS]  # limit to avoid context overflow
+    except ToolInputError as e:
+        return f"Refused: {e}"
     except Exception as e:
         return f"Error fetching URL: {e}"
 
 
 def read_file(path: str) -> str:
-    """Read a local file."""
+    """Read a file inside the agent workspace."""
     try:
-        with open(path, "r", encoding="utf-8") as f:
-            return f.read()
+        p = safe_path(path)
+        if p.stat().st_size > MAX_FILE_BYTES:
+            return f"Refused: file larger than {MAX_FILE_BYTES} bytes: {path}"
+        return p.read_text(encoding="utf-8")
+    except ToolInputError as e:
+        return f"Refused: {e}"
     except Exception as e:
         return f"Error reading file: {e}"
 
 
 def write_file(path: str, content: str) -> str:
-    """Write to a local file."""
+    """Write a file inside the agent workspace."""
     try:
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(content)
+        p = safe_path(path)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(content, encoding="utf-8")
         return f"File written successfully: {path}"
+    except ToolInputError as e:
+        return f"Refused: {e}"
     except Exception as e:
         return f"Error writing file: {e}"
 

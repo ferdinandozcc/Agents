@@ -69,4 +69,56 @@ def test_sends_system_prompt_and_tools():
     a = EchoAgent([[text("ok")]])
     a.run("hi")
     kw = a.client.calls[0]
-    assert kw["system"] == a.system_prompt and kw["tools"] == a.tools
+    assert kw["system"][0]["text"] == a.system_prompt
+    assert [t["name"] for t in kw["tools"]] == [t["name"] for t in a.tools]
+
+
+def test_system_prompt_and_tools_are_cached():
+    a = EchoAgent([[text("ok")]])
+    a.run("hi")
+    kw = a.client.calls[0]
+    assert kw["system"][-1]["cache_control"] == {"type": "ephemeral"}
+    assert kw["tools"][-1]["cache_control"] == {"type": "ephemeral"}
+    assert "cache_control" not in a.tools[-1], "caching must not mutate the agent's tool definitions"
+
+
+class BrokenToolAgent(EchoAgent):
+    def handle_tool_call(self, name, inp):
+        raise KeyError("missing field")
+
+
+def test_a_tool_that_raises_becomes_an_error_result_not_a_crash():
+    a = BrokenToolAgent([[tool("lookup", {})], [text("recovered")]])
+    assert a.run("go") == "recovered"
+    result = a.client.calls[1]["messages"][-1]["content"][0]
+    assert result["is_error"] is True and "KeyError" in result["content"]
+    assert a.usage.tool_errors == 1
+
+
+def test_usage_is_counted_and_cost_only_when_rates_are_set(monkeypatch):
+    u = SimpleNamespace(input_tokens=1000, output_tokens=500, cache_read_input_tokens=4000,
+                        cache_creation_input_tokens=0)
+    a = EchoAgent([[text("ok")]])
+    a.client.create = lambda **kw: SimpleNamespace(content=[text("ok")], usage=u, stop_reason="end_turn")
+    a.run("hi")
+    assert (a.usage.input_tokens, a.usage.output_tokens, a.usage.cache_read_tokens) == (1000, 500, 4000)
+    monkeypatch.delenv("AGENT_PRICE_IN", raising=False)
+    assert a.usage.cost_usd() is None            # no rates configured: no invented price
+    monkeypatch.setenv("AGENT_PRICE_IN", "3")
+    monkeypatch.setenv("AGENT_PRICE_OUT", "15")
+    assert a.usage.cost_usd() == round((1000 + 4000 * 0.1) * 3 / 1e6 + 500 * 15 / 1e6, 6)
+
+
+def test_max_tokens_stop_is_flagged():
+    a = EchoAgent([[text("half")]])
+    a.client.create = lambda **kw: SimpleNamespace(content=[text("half")], stop_reason="max_tokens")
+    assert "token limit" in a.run("long")
+
+
+def test_trace_is_written_when_enabled(tmp_path, monkeypatch):
+    monkeypatch.setenv("AGENT_TRACE_DIR", str(tmp_path))
+    a = EchoAgent([[tool("lookup", {})], [text("done")]])
+    a.run("go")
+    import json
+    events = [json.loads(line)["event"] for f in tmp_path.iterdir() for line in f.read_text().splitlines()]
+    assert events == ["model", "tool", "model", "run_end"]

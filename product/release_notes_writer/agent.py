@@ -1,14 +1,15 @@
 """
 product/release_notes_writer/agent.py
-Release Notes Writer — converts commit logs and tickets into user-facing release notes.
+Release Notes Writer — Converts commits and tickets into user-facing release notes.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../.."))
 
 from shared.base_agent import BaseAgent, console
-from shared.tools import READ_FILE_TOOL, WRITE_FILE_TOOL, GET_CURRENT_TIME_TOOL, dispatch_common_tool
+from shared.tools import GET_CURRENT_TIME_TOOL, READ_FILE_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 PARSE_COMMITS_TOOL = {
     "name": "parse_commits",
@@ -41,6 +42,8 @@ Given commit messages, ticket titles, or raw changelog data, produce polished re
 3. Write each entry as: "[What changed] — [Why it matters to the user]"
 4. Skip internal refactors, CI changes, and dependency bumps (unless security-relevant)
 5. Add a brief "What's new in [version]" summary paragraph at the top
+6. If you need to tell the editor something (what you left out, what to confirm), put it at the very end
+   under a line that starts with "Notes for the editor", never inside the notes themselves
 
 Tone: friendly, clear, benefit-focused. Avoid jargon. Write as if explaining to a smart non-technical user.
 

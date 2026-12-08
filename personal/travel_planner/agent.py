@@ -1,10 +1,11 @@
 """
 personal/travel_planner/agent.py
-Travel Planner Agent — Books trips, finds flights, hotels, and builds day-by-day itineraries.
+Travel Planner Agent — Finds flights, hotels, and builds day-by-day itineraries.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
@@ -21,7 +22,7 @@ SEARCH_TOOL = {
 }
 
 
-class TravelPlannerAgentAgent(BaseAgent):
+class TravelPlannerAgent(BaseAgent):
     system_prompt = """You are an expert travel planner. Help users plan trips by:
 1. Understanding their destination, dates, budget, and preferences
 2. Searching for flight and hotel options
@@ -46,6 +47,6 @@ Always ask about travel style (luxury / budget / adventure / cultural)."""
 
 
 if __name__ == "__main__":
-    agent = TravelPlannerAgentAgent()
-    console.print(f"[bold green]Travel Planner Agent[/bold green]")
+    agent = TravelPlannerAgent()
+    console.print("[bold green]Travel Planner Agent[/bold green]")
     agent.chat()

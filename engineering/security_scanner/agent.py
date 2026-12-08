@@ -1,17 +1,18 @@
 """
 engineering/security_scanner/agent.py
-Security Scanner Agent — Flags common security vulnerabilities in code (OWASP top 10).
+Security Scanner Agent — Flags OWASP Top 10 vulnerabilities in code.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
 from shared.tools import READ_FILE_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 
-class SecurityScannerAgentAgent(BaseAgent):
+class SecurityScannerAgent(BaseAgent):
     system_prompt = """You are an application security engineer. You scan code for:
 1. Injection vulnerabilities (SQL, command, LDAP)
 2. Broken authentication and session management
@@ -26,16 +27,10 @@ Map findings to OWASP Top 10 and provide remediation guidance."""
         result = dispatch_common_tool(tool_name, tool_input)
         if result is not None:
             return result
-        if tool_name == "search_web":
-            try:
-                from personal.research_assistant.agent import search_web
-                return search_web(tool_input["query"], tool_input.get("num_results", 5))
-            except Exception as e:
-                return f"Search unavailable: {e}"
         return f"Unknown tool: {tool_name}"
 
 
 if __name__ == "__main__":
-    agent = SecurityScannerAgentAgent()
-    console.print(f"[bold green]Security Scanner Agent[/bold green]")
+    agent = SecurityScannerAgent()
+    console.print("[bold green]Security Scanner Agent[/bold green]")
     agent.chat()

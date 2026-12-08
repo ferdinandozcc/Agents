@@ -1,17 +1,18 @@
 """
 personal/budget_tracker/agent.py
-Budget Tracker Agent — Monitors spending, categorizes transactions, and flags budget overruns.
+Budget Tracker Agent — Categorizes spending, tracks budgets, and flags overruns.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
-from shared.tools import READ_FILE_TOOL, WRITE_FILE_TOOL, GET_CURRENT_TIME_TOOL, dispatch_common_tool
+from shared.tools import GET_CURRENT_TIME_TOOL, READ_FILE_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 
-class BudgetTrackerAgentAgent(BaseAgent):
+class BudgetTrackerAgent(BaseAgent):
     system_prompt = """You are a personal finance and budget coach. Help users:
 1. Log and categorize transactions (food, transport, entertainment, etc.)
 2. Track spending against monthly budgets per category
@@ -26,16 +27,10 @@ Be encouraging and non-judgmental about spending."""
         result = dispatch_common_tool(tool_name, tool_input)
         if result is not None:
             return result
-        if tool_name == "search_web":
-            try:
-                from personal.research_assistant.agent import search_web
-                return search_web(tool_input["query"], tool_input.get("num_results", 5))
-            except Exception as e:
-                return f"Search unavailable: {e}"
         return f"Unknown tool: {tool_name}"
 
 
 if __name__ == "__main__":
-    agent = BudgetTrackerAgentAgent()
-    console.print(f"[bold green]Budget Tracker Agent[/bold green]")
+    agent = BudgetTrackerAgent()
+    console.print("[bold green]Budget Tracker Agent[/bold green]")
     agent.chat()

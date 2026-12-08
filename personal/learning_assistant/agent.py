@@ -1,10 +1,11 @@
 """
 personal/learning_assistant/agent.py
-Learning Assistant Agent — Creates personalized study plans, quizzes, and tracks learning progress.
+Learning Assistant Agent — Creates study plans, quizzes, and tracks learning progress.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
@@ -21,7 +22,7 @@ SEARCH_TOOL = {
 }
 
 
-class LearningAssistantAgentAgent(BaseAgent):
+class LearningAssistantAgent(BaseAgent):
     system_prompt = """You are a personalized learning coach and tutor. You:
 1. Assess the user's current knowledge level on a topic
 2. Create a structured study plan with milestones
@@ -46,6 +47,6 @@ Adapt explanations to the user's level — beginner to advanced."""
 
 
 if __name__ == "__main__":
-    agent = LearningAssistantAgentAgent()
-    console.print(f"[bold green]Learning Assistant Agent[/bold green]")
+    agent = LearningAssistantAgent()
+    console.print("[bold green]Learning Assistant Agent[/bold green]")
     agent.chat()

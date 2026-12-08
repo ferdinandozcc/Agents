@@ -1,17 +1,18 @@
 """
 engineering/documentation_generator/agent.py
-Documentation Generator Agent — Generates inline code comments and module-level docs from source.
+Documentation Generator Agent — Generates docstrings, READMEs, and architecture decision records.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
 from shared.tools import READ_FILE_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 
-class DocumentationGeneratorAgentAgent(BaseAgent):
+class DocumentationGeneratorAgent(BaseAgent):
     system_prompt = """You are a technical writer and documentation engineer. You:
 1. Read source code and generate docstrings / JSDoc / inline comments
 2. Write module-level READMEs explaining purpose and usage
@@ -26,16 +27,10 @@ Code without docs is a liability — especially for onboarding."""
         result = dispatch_common_tool(tool_name, tool_input)
         if result is not None:
             return result
-        if tool_name == "search_web":
-            try:
-                from personal.research_assistant.agent import search_web
-                return search_web(tool_input["query"], tool_input.get("num_results", 5))
-            except Exception as e:
-                return f"Search unavailable: {e}"
         return f"Unknown tool: {tool_name}"
 
 
 if __name__ == "__main__":
-    agent = DocumentationGeneratorAgentAgent()
-    console.print(f"[bold green]Documentation Generator Agent[/bold green]")
+    agent = DocumentationGeneratorAgent()
+    console.print("[bold green]Documentation Generator Agent[/bold green]")
     agent.chat()

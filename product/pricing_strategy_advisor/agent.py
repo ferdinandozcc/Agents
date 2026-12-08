@@ -1,10 +1,11 @@
 """
 product/pricing_strategy_advisor/agent.py
-Pricing Strategy Advisor Agent — Analyzes pricing models, competitor data, and recommends adjustments.
+Pricing Strategy Advisor Agent — Analyzes pricing models and recommends adjustments.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
@@ -21,7 +22,7 @@ SEARCH_TOOL = {
 }
 
 
-class PricingStrategyAdvisorAgentAgent(BaseAgent):
+class PricingStrategyAdvisorAgent(BaseAgent):
     system_prompt = """You are a pricing strategist and monetization advisor. You:
 1. Analyze current pricing model and competitive landscape
 2. Research competitor pricing tiers and packaging
@@ -46,6 +47,6 @@ Always tie pricing recommendations to value delivered."""
 
 
 if __name__ == "__main__":
-    agent = PricingStrategyAdvisorAgentAgent()
-    console.print(f"[bold green]Pricing Strategy Advisor Agent[/bold green]")
+    agent = PricingStrategyAdvisorAgent()
+    console.print("[bold green]Pricing Strategy Advisor Agent[/bold green]")
     agent.chat()

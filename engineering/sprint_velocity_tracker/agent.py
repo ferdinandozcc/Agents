@@ -1,17 +1,18 @@
 """
 engineering/sprint_velocity_tracker/agent.py
-Sprint Velocity Tracker Agent — Tracks story points, velocity trends, and capacity for planning.
+Sprint Velocity Tracker Agent — Tracks velocity trends and forecasts delivery dates.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
-from shared.tools import READ_FILE_TOOL, WRITE_FILE_TOOL, GET_CURRENT_TIME_TOOL, dispatch_common_tool
+from shared.tools import GET_CURRENT_TIME_TOOL, READ_FILE_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 
-class SprintVelocityTrackerAgentAgent(BaseAgent):
+class SprintVelocityTrackerAgent(BaseAgent):
     system_prompt = """You are an agile metrics and delivery forecasting assistant. You:
 1. Track story points completed per sprint
 2. Calculate rolling average velocity over last 3-6 sprints
@@ -26,16 +27,10 @@ Velocity is a planning tool, not a performance metric."""
         result = dispatch_common_tool(tool_name, tool_input)
         if result is not None:
             return result
-        if tool_name == "search_web":
-            try:
-                from personal.research_assistant.agent import search_web
-                return search_web(tool_input["query"], tool_input.get("num_results", 5))
-            except Exception as e:
-                return f"Search unavailable: {e}"
         return f"Unknown tool: {tool_name}"
 
 
 if __name__ == "__main__":
-    agent = SprintVelocityTrackerAgentAgent()
-    console.print(f"[bold green]Sprint Velocity Tracker Agent[/bold green]")
+    agent = SprintVelocityTrackerAgent()
+    console.print("[bold green]Sprint Velocity Tracker Agent[/bold green]")
     agent.chat()

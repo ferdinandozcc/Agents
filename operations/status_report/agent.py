@@ -1,16 +1,16 @@
 """
 operations/status_report/agent.py
-Status Report Agent — collects updates and drafts weekly/monthly program status reports.
+Status Report Agent — Collects team updates and drafts weekly program status reports.
 """
 
-import sys
-import os
 import json
-from pathlib import Path
+import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../.."))
 
 from shared.base_agent import BaseAgent, console
-from shared.tools import READ_FILE_TOOL, WRITE_FILE_TOOL, GET_CURRENT_TIME_TOOL, dispatch_common_tool
+from shared.tools import GET_CURRENT_TIME_TOOL, READ_FILE_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 COLLECT_UPDATES_TOOL = {
     "name": "collect_team_updates",
@@ -63,7 +63,10 @@ Collect updates from each team/workstream and produce a structured report:
 
 RAG Status: 🟢 On track | 🟡 At risk | 🔴 Off track / blocked
 
-Be concise — this report should be readable in 3 minutes."""
+Be concise — this report should be readable in 3 minutes.
+
+Numbers: quote every figure exactly as the updates give it. Don't calculate new ones (no remaining
+percentages, totals or averages) and don't add dates; if something isn't in the updates, write TBC."""
 
     tools = [COLLECT_UPDATES_TOOL, READ_FILE_TOOL, WRITE_FILE_TOOL, GET_CURRENT_TIME_TOOL]
 

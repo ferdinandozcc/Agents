@@ -1,14 +1,32 @@
 name: CI
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  test:
+  checks:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.12" }
-      - run: pip install -r requirements.txt pytest
-      - name: Agent loop and grader tests (no API key needed)
-        run: python -m pytest -q
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -e ".[dev]"
+      - name: Lint
+        run: ruff check .
+      - name: Types (shared loop, tools, MCP server, evals)
+        run: mypy
+      - name: Catalog matches the code
+        run: python -m shared.catalog --check
+      - name: Tests for all 108 agents, the loop, the tool sandbox and the MCP server (no API key)
+        run: python -m pytest --cov --cov-report=term-missing:skip-covered --cov-fail-under=80
       - name: Graders on the reference outputs
         run: python -m evals.run

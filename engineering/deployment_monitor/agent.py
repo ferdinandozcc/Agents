@@ -1,17 +1,18 @@
 """
 engineering/deployment_monitor/agent.py
-Deployment Monitor Agent — Watches deployments for errors, rollback triggers, and health checks.
+Deployment Monitor Agent — Reviews post-deploy metrics and recommends rollback or continue.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
-from shared.tools import READ_FILE_TOOL, WRITE_FILE_TOOL, GET_CURRENT_TIME_TOOL, dispatch_common_tool
+from shared.tools import GET_CURRENT_TIME_TOOL, READ_FILE_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 
-class DeploymentMonitorAgentAgent(BaseAgent):
+class DeploymentMonitorAgent(BaseAgent):
     system_prompt = """You are a site reliability engineer (SRE) monitoring deployments. You:
 1. Check error rates, latency, and health endpoint status post-deploy
 2. Compare pre/post deploy metrics for regressions
@@ -26,16 +27,10 @@ Deploy fast, detect faster, rollback fastest."""
         result = dispatch_common_tool(tool_name, tool_input)
         if result is not None:
             return result
-        if tool_name == "search_web":
-            try:
-                from personal.research_assistant.agent import search_web
-                return search_web(tool_input["query"], tool_input.get("num_results", 5))
-            except Exception as e:
-                return f"Search unavailable: {e}"
         return f"Unknown tool: {tool_name}"
 
 
 if __name__ == "__main__":
-    agent = DeploymentMonitorAgentAgent()
-    console.print(f"[bold green]Deployment Monitor Agent[/bold green]")
+    agent = DeploymentMonitorAgent()
+    console.print("[bold green]Deployment Monitor Agent[/bold green]")
     agent.chat()

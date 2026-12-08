@@ -1,10 +1,11 @@
 """
 product/user_story_generator/agent.py
-User Story Generator — breaks down epics into detailed user stories with acceptance criteria.
+User Story Generator — Breaks epics into user stories with acceptance criteria and estimates.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../.."))
 
 from shared.base_agent import BaseAgent, console
@@ -43,7 +44,7 @@ def estimate_points(story: str, ac_count: int = 0, has_api: bool = False, has_ui
 
 
 class UserStoryGeneratorAgent(BaseAgent):
-    system_prompt = """You are a product manager and agile coach specializing in writing clear, 
+    system_prompt = """You are a product manager and agile coach specializing in writing clear,
 actionable user stories.
 
 Given an epic or feature description, you will:

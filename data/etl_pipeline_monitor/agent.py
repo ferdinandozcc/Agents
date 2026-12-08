@@ -1,17 +1,18 @@
 """
 data/etl_pipeline_monitor/agent.py
-ETL Pipeline Monitor Agent — Monitors data pipelines for failures, delays, and data anomalies.
+ETL Pipeline Monitor Agent — Reviews pipeline run logs for failures, delays and anomalies.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
-from shared.tools import READ_FILE_TOOL, WRITE_FILE_TOOL, GET_CURRENT_TIME_TOOL, dispatch_common_tool
+from shared.tools import GET_CURRENT_TIME_TOOL, READ_FILE_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 
-class ETLPipelineMonitorAgentAgent(BaseAgent):
+class ETLPipelineMonitorAgent(BaseAgent):
     system_prompt = """You are a data engineering and pipeline reliability specialist. You:
 1. Check pipeline run status and detect failures
 2. Flag pipelines running late against their SLA
@@ -26,16 +27,10 @@ Data consumers depend on reliable pipelines — treat them like production servi
         result = dispatch_common_tool(tool_name, tool_input)
         if result is not None:
             return result
-        if tool_name == "search_web":
-            try:
-                from personal.research_assistant.agent import search_web
-                return search_web(tool_input["query"], tool_input.get("num_results", 5))
-            except Exception as e:
-                return f"Search unavailable: {e}"
         return f"Unknown tool: {tool_name}"
 
 
 if __name__ == "__main__":
-    agent = ETLPipelineMonitorAgentAgent()
-    console.print(f"[bold green]ETL Pipeline Monitor Agent[/bold green]")
+    agent = ETLPipelineMonitorAgent()
+    console.print("[bold green]ETL Pipeline Monitor Agent[/bold green]")
     agent.chat()

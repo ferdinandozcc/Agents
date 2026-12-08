@@ -1,11 +1,12 @@
 """
 product/roadmap_assistant/agent.py
-Roadmap Assistant — prioritizes backlog items using impact/effort scoring.
+Roadmap Assistant — Prioritizes backlog using RICE or Impact/Effort scoring.
 """
 
-import sys
-import os
 import json
+import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../.."))
 
 from shared.base_agent import BaseAgent, console

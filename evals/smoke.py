@@ -16,7 +16,6 @@ import re
 import sys
 import tempfile
 from datetime import datetime
-from pathlib import Path
 
 from evals.discover import ROOT, agent_paths, description, load
 

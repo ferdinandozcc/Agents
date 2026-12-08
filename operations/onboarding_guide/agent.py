@@ -1,16 +1,17 @@
 """
 operations/onboarding_guide/agent.py
-Onboarding Guide Agent — walks new team members through processes, docs, and tools step by step.
+Onboarding Guide Agent — Walks new hires through week-by-week onboarding tasks.
 """
 
-import sys
-import os
 import json
+import os
+import sys
 from pathlib import Path
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../.."))
 
 from shared.base_agent import BaseAgent, console
-from shared.tools import READ_FILE_TOOL, FETCH_URL_TOOL, WRITE_FILE_TOOL, GET_CURRENT_TIME_TOOL, dispatch_common_tool
+from shared.tools import FETCH_URL_TOOL, GET_CURRENT_TIME_TOOL, READ_FILE_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 GET_ONBOARDING_PLAN_TOOL = {
     "name": "get_onboarding_plan",

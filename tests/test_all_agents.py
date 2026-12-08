@@ -91,4 +91,5 @@ def test_loop_runs_and_sends_prompt_and_tools(agent):
     a.client = _Fake()
     assert a.run("hello") == "ok"
     kw = a.client.calls[0]
-    assert kw["system"] == cls.system_prompt and kw.get("tools", []) == cls.tools
+    assert kw["system"][0]["text"] == cls.system_prompt
+    assert [t["name"] for t in kw.get("tools", [])] == [t["name"] for t in cls.tools]

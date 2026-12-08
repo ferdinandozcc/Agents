@@ -1,14 +1,15 @@
 """
 personal/job_application_tracker/agent.py
-Job Application Tracker Agent — Tracks applications, deadlines, follow-ups, and interview prep notes.
+Job Application Tracker Agent — Tracks applications, deadlines, and interview prep notes.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
-from shared.tools import READ_FILE_TOOL, WRITE_FILE_TOOL, GET_CURRENT_TIME_TOOL, dispatch_common_tool
+from shared.tools import GET_CURRENT_TIME_TOOL, READ_FILE_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 SEARCH_TOOL = {
     "name": "search_web",
@@ -21,7 +22,7 @@ SEARCH_TOOL = {
 }
 
 
-class JobApplicationTrackerAgentAgent(BaseAgent):
+class JobApplicationTrackerAgent(BaseAgent):
     system_prompt = """You are a career coach and job search assistant. Help users:
 1. Log job applications with company, role, date, and status
 2. Track deadlines and follow-up reminders
@@ -46,6 +47,6 @@ Be encouraging throughout the job search process."""
 
 
 if __name__ == "__main__":
-    agent = JobApplicationTrackerAgentAgent()
-    console.print(f"[bold green]Job Application Tracker Agent[/bold green]")
+    agent = JobApplicationTrackerAgent()
+    console.print("[bold green]Job Application Tracker Agent[/bold green]")
     agent.chat()

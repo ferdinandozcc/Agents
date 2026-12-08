@@ -1,0 +1,36 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -m pytest:*)",
+      "Bash(ruff check:*)",
+      "Bash(mypy:*)",
+      "Bash(python -m shared.catalog:*)",
+      "Bash(python -m evals.run)",
+      "Bash(git diff:*)",
+      "Bash(git status)"
+    ],
+    "ask": [
+      "Bash(python -m evals.run --live:*)",
+      "Bash(python -m evals.smoke --live:*)",
+      "Bash(git push:*)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(**/*.pem)",
+      "Read(**/*secret*)",
+      "Bash(curl:*)",
+      "Bash(wget:*)",
+      "Bash(rm -rf:*)",
+      "Bash(git push --force:*)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|MultiEdit|Write",
+        "hooks": [{ "type": "command", "command": "bash .claude/hooks/verify.sh", "timeout": 120 }]
+      }
+    ]
+  }
+}

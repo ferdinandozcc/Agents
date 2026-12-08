@@ -1,14 +1,15 @@
 """
 personal/meeting_note_taker/agent.py
-Meeting Note-Taker Agent — processes transcripts into structured summaries and action items.
+Meeting Note-Taker Agent — Turns transcripts into summaries, decisions, and action items.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../.."))
 
 from shared.base_agent import BaseAgent, console
-from shared.tools import READ_FILE_TOOL, WRITE_FILE_TOOL, GET_CURRENT_TIME_TOOL, dispatch_common_tool
+from shared.tools import GET_CURRENT_TIME_TOOL, READ_FILE_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 EXTRACT_ACTION_ITEMS_TOOL = {
     "name": "extract_action_items",
@@ -24,7 +25,7 @@ EXTRACT_ACTION_ITEMS_TOOL = {
 
 
 class MeetingNoteTakerAgent(BaseAgent):
-    system_prompt = """You are a professional meeting note-taker and summarizer. 
+    system_prompt = """You are a professional meeting note-taker and summarizer.
 
 When given a meeting transcript or notes (raw or structured), produce:
 
@@ -48,7 +49,7 @@ When given a meeting transcript or notes (raw or structured), produce:
 [Date/topic if mentioned]
 
 ---
-Be specific about owners for action items. If an owner isn't named, write "TBD". 
+Be specific about owners for action items. If an owner isn't named, write "TBD".
 Extract due dates when mentioned, otherwise leave blank."""
 
     tools = [READ_FILE_TOOL, WRITE_FILE_TOOL, GET_CURRENT_TIME_TOOL, EXTRACT_ACTION_ITEMS_TOOL]

@@ -1,17 +1,18 @@
 """
 product/api_documentation_writer/agent.py
-API Documentation Writer Agent — Generates clean API docs from code, schemas, or endpoint descriptions.
+API Documentation Writer Agent — Generates clean API docs from specs or endpoint descriptions.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
 from shared.tools import READ_FILE_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 
-class APIDocumentationWriterAgentAgent(BaseAgent):
+class APIDocumentationWriterAgent(BaseAgent):
     system_prompt = """You are a technical writer specializing in API documentation. You:
 1. Parse OpenAPI specs, code, or verbal descriptions of endpoints
 2. Write clear endpoint documentation with: method, path, params, request/response examples
@@ -26,16 +27,10 @@ Output in Markdown or OpenAPI YAML format."""
         result = dispatch_common_tool(tool_name, tool_input)
         if result is not None:
             return result
-        if tool_name == "search_web":
-            try:
-                from personal.research_assistant.agent import search_web
-                return search_web(tool_input["query"], tool_input.get("num_results", 5))
-            except Exception as e:
-                return f"Search unavailable: {e}"
         return f"Unknown tool: {tool_name}"
 
 
 if __name__ == "__main__":
-    agent = APIDocumentationWriterAgentAgent()
-    console.print(f"[bold green]API Documentation Writer Agent[/bold green]")
+    agent = APIDocumentationWriterAgent()
+    console.print("[bold green]API Documentation Writer Agent[/bold green]")
     agent.chat()

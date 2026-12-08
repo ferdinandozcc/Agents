@@ -1,0 +1,63 @@
+# When a pull request changes an evaluated agent, run that agent's live evals and block the merge
+# if they regress. Prompts are code: a reworded prompt can start inventing numbers, and this is
+# where that gets caught, before a human reviewer has to spot it.
+name: Evals on prompt change
+on:
+  pull_request:
+    paths:
+      - "**/agent.py"
+      - "shared/**"
+      - "evals/**"
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  changed:
+    runs-on: ubuntu-latest
+    outputs:
+      agents: ${{ steps.pick.outputs.agents }}
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - id: pick
+        name: Which evaluated agents does this PR touch?
+        run: |
+          files=$(git diff --name-only origin/${{ github.base_ref }}...HEAD)
+          # A change to the shared loop or the evals affects every evaluated agent.
+          if echo "$files" | grep -qE '^(shared/base_agent.py|shared/tools.py|evals/)'; then
+            agents=$(python3 -c "import json;print(' '.join(r['id'] for r in json.load(open('catalog.json')) if r['tested']=='evaluated'))")
+          else
+            agents=$(python3 -c "
+          import json,sys
+          changed=set(sys.argv[1:])
+          print(' '.join(r['id'] for r in json.load(open('catalog.json')) if r['tested']=='evaluated' and r['path'] in changed))" $files)
+          fi
+          echo "agents=$agents" >> "$GITHUB_OUTPUT"
+          echo "Evaluated agents touched: ${agents:-none}" >> "$GITHUB_STEP_SUMMARY"
+
+  live-evals:
+    needs: changed
+    if: needs.changed.outputs.agents != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -e .
+      - name: Skip cleanly when the key isn't available (forks don't get secrets)
+        if: env.ANTHROPIC_API_KEY == ''
+        run: echo "No ANTHROPIC_API_KEY; live evals skipped." >> "$GITHUB_STEP_SUMMARY"
+      - name: Live evals for the changed agents (gate - 90% of checks, zero invented numbers or dates)
+        if: env.ANTHROPIC_API_KEY != ''
+        run: python -m evals.run --live --only ${{ needs.changed.outputs.agents }}
+      - name: Results in the job summary
+        if: always() && env.ANTHROPIC_API_KEY != ''
+        run: cat evals/results/latest.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with: { name: eval-results, path: evals/results/ }

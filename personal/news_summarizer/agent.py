@@ -1,17 +1,18 @@
 """
 personal/news_summarizer/agent.py
-News Summarizer Agent — Curates and summarizes news from chosen topics into a daily digest.
+News Summarizer Agent — Curates and summarizes news by topic into a daily digest.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
-from shared.tools import FETCH_URL_TOOL, WRITE_FILE_TOOL, GET_CURRENT_TIME_TOOL, dispatch_common_tool
+from shared.tools import FETCH_URL_TOOL, GET_CURRENT_TIME_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 
-class NewsSummarizerAgentAgent(BaseAgent):
+class NewsSummarizerAgent(BaseAgent):
     system_prompt = """You are a news curation and summarization assistant. You:
 1. Fetch news from configured sources and topics
 2. Filter out low-quality or clickbait content
@@ -26,16 +27,10 @@ Keep the digest scannable — readable in under 5 minutes."""
         result = dispatch_common_tool(tool_name, tool_input)
         if result is not None:
             return result
-        if tool_name == "search_web":
-            try:
-                from personal.research_assistant.agent import search_web
-                return search_web(tool_input["query"], tool_input.get("num_results", 5))
-            except Exception as e:
-                return f"Search unavailable: {e}"
         return f"Unknown tool: {tool_name}"
 
 
 if __name__ == "__main__":
-    agent = NewsSummarizerAgentAgent()
-    console.print(f"[bold green]News Summarizer Agent[/bold green]")
+    agent = NewsSummarizerAgent()
+    console.print("[bold green]News Summarizer Agent[/bold green]")
     agent.chat()

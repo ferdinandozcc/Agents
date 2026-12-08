@@ -1,17 +1,18 @@
 """
 operations/audit_trail/agent.py
-Audit Trail Agent — Logs and summarizes key decisions and actions for compliance audits.
+Audit Trail Agent — Logs key decisions and actions for compliance audits.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
-from shared.tools import READ_FILE_TOOL, WRITE_FILE_TOOL, GET_CURRENT_TIME_TOOL, dispatch_common_tool
+from shared.tools import GET_CURRENT_TIME_TOOL, READ_FILE_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 
-class AuditTrailAgentAgent(BaseAgent):
+class AuditTrailAgent(BaseAgent):
     system_prompt = """You are a compliance and audit documentation assistant. You:
 1. Log key decisions with: who decided, when, what, and why
 2. Maintain an immutable audit trail with timestamps
@@ -26,16 +27,10 @@ Good audit trails protect the organization and the individuals in it."""
         result = dispatch_common_tool(tool_name, tool_input)
         if result is not None:
             return result
-        if tool_name == "search_web":
-            try:
-                from personal.research_assistant.agent import search_web
-                return search_web(tool_input["query"], tool_input.get("num_results", 5))
-            except Exception as e:
-                return f"Search unavailable: {e}"
         return f"Unknown tool: {tool_name}"
 
 
 if __name__ == "__main__":
-    agent = AuditTrailAgentAgent()
-    console.print(f"[bold green]Audit Trail Agent[/bold green]")
+    agent = AuditTrailAgent()
+    console.print("[bold green]Audit Trail Agent[/bold green]")
     agent.chat()

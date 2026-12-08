@@ -9,6 +9,7 @@ any invented number or date, or fewer than 90% of checks passing.
 import argparse
 import importlib.util
 import json
+import re
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -19,14 +20,14 @@ ROOT = Path(__file__).resolve().parent.parent
 AGENTS = {
     "status_report": ("operations/status_report/agent.py", "StatusReportAgent"),
     "meeting_note_taker": ("personal/meeting_note_taker/agent.py", "MeetingNoteTakerAgent"),
-    "risk_register_manager": ("operations/risk_register_manager/agent.py", "RiskRegisterManagerAgentAgent"),
-    "sprint_retrospective": ("product/sprint_retrospective/agent.py", "SprintRetrospectiveAgentAgent"),
-    "sprint_velocity_tracker": ("engineering/sprint_velocity_tracker/agent.py", "SprintVelocityTrackerAgentAgent"),
+    "risk_register_manager": ("operations/risk_register_manager/agent.py", "RiskRegisterManagerAgent"),
+    "sprint_retrospective": ("product/sprint_retrospective/agent.py", "SprintRetrospectiveAgent"),
+    "sprint_velocity_tracker": ("engineering/sprint_velocity_tracker/agent.py", "SprintVelocityTrackerAgent"),
     "user_story_generator": ("product/user_story_generator/agent.py", "UserStoryGeneratorAgent"),
     "release_notes_writer": ("product/release_notes_writer/agent.py", "ReleaseNotesWriterAgent"),
     "prd_writer": ("product/prd_writer/agent.py", "PRDWriterAgent"),
     "roadmap_assistant": ("product/roadmap_assistant/agent.py", "RoadmapAssistantAgent"),
-    "change_management_planner": ("operations/change_management_planner/agent.py", "ChangeManagementPlannerAgentAgent"),
+    "change_management_planner": ("operations/change_management_planner/agent.py", "ChangeManagementPlannerAgent"),
 }
 CRITICAL = ("no invented numbers", "no invented dates")
 PASS_RATE = 0.90
@@ -40,12 +41,25 @@ def load_agent(agent):
     path, cls = AGENTS[agent]
     sys.path.insert(0, str(ROOT))
     spec = importlib.util.spec_from_file_location(f"agent_{agent}", ROOT / path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"cannot load agent from {ROOT / path}")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod, getattr(mod, cls)
 
 
 def run_live(agent, case):
+    """Run the agent in an empty workspace and grade what it said plus any document it saved."""
+    import os
+    import tempfile
+    with tempfile.TemporaryDirectory() as ws:
+        os.environ["AGENT_WORKSPACE"] = ws
+        answer = _run_live(agent, case)
+        saved = [p.read_text() for p in sorted(Path(ws).rglob("*.md"))]
+    return "\n\n".join([answer, *saved])
+
+
+def _run_live(agent, case):
     mod, cls = load_agent(agent)
     if agent == "status_report":
         mod.SAMPLE_UPDATES = case["updates"]          # the agent's collect tool returns the case's updates
@@ -56,15 +70,26 @@ def run_live(agent, case):
 
 
 def grade(agent, case, output):
+    """Numbers the agent's own prompt template asks for (e.g. "Next 2 Weeks") are not invented."""
+    mod, cls = load_agent(agent)
+    texts = [cls.system_prompt] + [v for k, v in vars(mod).items() if k.endswith("TEMPLATE") and isinstance(v, str)]
+    template = {n for t in texts for n in re.findall(r"(?<![\w.])\d+(?:[.,]\d+)?", t)}
+    case = {**case, "allowed_numbers": sorted(set(case.get("allowed_numbers", [])) | template)}
     return GRADERS[agent](output, case)
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--live", action="store_true")
+    ap.add_argument("--only", nargs="*", default=None,
+                    help="agent ids to evaluate (default: all ten); CI passes the agents a pull request changed")
     args = ap.parse_args()
+    selected = [a for a in AGENTS if args.only is None or a in args.only]
+    if args.only is not None and not selected:
+        print("No evaluated agent changed; nothing to run.")
+        sys.exit(0)
     rows, total, passed, critical_fail = [], 0, 0, []
-    for agent in AGENTS:
+    for agent in selected:
         for case in cases(agent):
             if args.live:
                 output = run_live(agent, case)
@@ -73,9 +98,14 @@ def main():
                 if not ref.exists():
                     continue
                 output = ref.read_text()
+            if args.live:   # keep every live output, so a failed check can be read, not guessed
+                out_dir = ROOT / "evals" / "results" / "outputs" / agent
+                out_dir.mkdir(parents=True, exist_ok=True)
+                (out_dir / f"{case['id']}.md").write_text(output)
             checks = grade(agent, case, output)
             ok = sum(p for _, p, _ in checks)
-            total += len(checks); passed += ok
+            total += len(checks)
+            passed += ok
             critical_fail += [f"{case['id']}: {n} ({d})" for n, p, d in checks if not p and n in CRITICAL]
             rows.append((agent, case["id"], ok, len(checks), [f"{n} {('(' + d + ')') if d else ''}".strip() for n, p, d in checks if not p]))
     rate = passed / total if total else 0
@@ -88,9 +118,19 @@ def main():
     report = "\n".join(lines)
     print(report)
     if args.live:
+        for a, c, ok, n, failed in rows:
+            if failed:
+                text = (ROOT / "evals" / "results" / "outputs" / a / f"{c}.md").read_text()
+                print(f"\n::group::{a} {c} output ({ok}/{n})\n{text}\n::endgroup::")
+    if args.live:
         out = ROOT / "evals" / "results"
         out.mkdir(exist_ok=True)
         (out / "latest.md").write_text(report + "\n")
+        summary = {"date": f"{datetime.now():%Y-%m-%d}", "agents": selected, "passed": passed, "total": total,
+                   "rate": round(rate, 4), "gate": gate, "critical_failures": critical_fail}
+        (out / "latest.json").write_text(json.dumps(summary, indent=2) + "\n")
+        with (out / "history.jsonl").open("a") as f:   # one line per live run: the trend, not just the last result
+            f.write(json.dumps(summary) + "\n")
     sys.exit(0 if gate else 1)
 
 

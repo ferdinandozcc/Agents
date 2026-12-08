@@ -1,10 +1,11 @@
 """
 marketing/influencer_researcher/agent.py
-Influencer Researcher Agent — Finds and scores influencers by niche, audience size, and engagement.
+Influencer Researcher Agent — Finds and scores influencers by niche, audience, and engagement.
 """
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../"))
 
 from shared.base_agent import BaseAgent, console
@@ -21,7 +22,7 @@ SEARCH_TOOL = {
 }
 
 
-class InfluencerResearcherAgentAgent(BaseAgent):
+class InfluencerResearcherAgent(BaseAgent):
     system_prompt = """You are an influencer marketing strategist. You:
 1. Research influencers in a given niche using web search
 2. Score by: audience size, engagement rate, content quality, brand fit
@@ -46,6 +47,6 @@ Micro-influencers often outperform mega-influencers on ROI."""
 
 
 if __name__ == "__main__":
-    agent = InfluencerResearcherAgentAgent()
-    console.print(f"[bold green]Influencer Researcher Agent[/bold green]")
+    agent = InfluencerResearcherAgent()
+    console.print("[bold green]Influencer Researcher Agent[/bold green]")
     agent.chat()

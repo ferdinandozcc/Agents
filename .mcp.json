@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "agents": {
+      "command": "python",
+      "args": ["-m", "mcp_server.server"],
+      "env": { "AGENTS_MCP_EXPOSE": "evaluated" }
+    }
+  }
+}

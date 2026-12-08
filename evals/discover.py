@@ -21,6 +21,8 @@ def load(path):
     path = Path(path).resolve()
     name = "agent_" + "_".join(path.relative_to(ROOT).parts[:-1])
     spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"cannot load agent from {path}")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     classes = [c for _, c in inspect.getmembers(mod, inspect.isclass)
