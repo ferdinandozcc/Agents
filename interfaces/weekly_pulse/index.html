@@ -411,38 +411,37 @@ const STORAGE_KEYS = {
   hubspot: "pulse_hubspot_key",
 };
 
-function saveToStorage(key, value) {
-  try { localStorage.setItem(key, value); } catch(e) {}
-}
-
-function loadFromStorage(key) {
-  try { return localStorage.getItem(key) || ""; } catch(e) { return ""; }
-}
+// Keys live in memory for this tab only and are gone on reload. Nothing is written to localStorage,
+// so a key can't be read later by another script on this origin or left behind on a shared machine.
+const MEMORY = new Map();
+function saveToStorage(key, value) { MEMORY.set(key, value); }
+function loadFromStorage(key) { return MEMORY.get(key) || ""; }
+try { Object.values(STORAGE_KEYS).forEach(k => localStorage.removeItem(k)); } catch(e) {} // clean up older versions
 
 function loadSavedKeys() {
   const ak = loadFromStorage(STORAGE_KEYS.anthropic);
   if (ak) {
     anthropicKey = ak;
-    document.getElementById("key-status").textContent = "Set (saved)";
+    document.getElementById("key-status").textContent = "Set (this tab only)";
     document.getElementById("key-status").className = "set";
-    document.getElementById("anthropic-key").placeholder = "sk-ant-•••• (saved)";
+    document.getElementById("anthropic-key").placeholder = "sk-ant-•••• (this tab only)";
     document.getElementById("run-btn").disabled = false;
     setStatus("Saved API key loaded — ready to generate", "ready");
   }
   const sk = loadFromStorage(STORAGE_KEYS.stripe);
-  if (sk) document.getElementById("stripe-key").placeholder = "sk_live_•••• (saved)";
+  if (sk) document.getElementById("stripe-key").placeholder = "sk_live_•••• (this tab only)";
   const aa = loadFromStorage(STORAGE_KEYS.amplitude_api);
-  if (aa) document.getElementById("amplitude-api-key").placeholder = "•••• (saved)";
+  if (aa) document.getElementById("amplitude-api-key").placeholder = "•••• (this tab only)";
   const as = loadFromStorage(STORAGE_KEYS.amplitude_secret);
-  if (as) document.getElementById("amplitude-secret").placeholder = "•••• (saved)";
+  if (as) document.getElementById("amplitude-secret").placeholder = "•••• (this tab only)";
   const mt = loadFromStorage(STORAGE_KEYS.mixpanel_token);
-  if (mt) document.getElementById("mixpanel-token").placeholder = "•••• (saved)";
+  if (mt) document.getElementById("mixpanel-token").placeholder = "•••• (this tab only)";
   const ms = loadFromStorage(STORAGE_KEYS.mixpanel_secret);
-  if (ms) document.getElementById("mixpanel-secret").placeholder = "•••• (saved)";
+  if (ms) document.getElementById("mixpanel-secret").placeholder = "•••• (this tab only)";
   const mp = loadFromStorage(STORAGE_KEYS.mixpanel_project);
   if (mp) { document.getElementById("mixpanel-project").value = mp; }
   const hk = loadFromStorage(STORAGE_KEYS.hubspot);
-  if (hk) document.getElementById("hubspot-key").placeholder = "•••• (saved)";
+  if (hk) document.getElementById("hubspot-key").placeholder = "•••• (this tab only)";
 }
 
 function setStatus(t, s) {
@@ -455,10 +454,10 @@ function saveKey() {
   if (!v.startsWith("sk-ant-")) { setStatus("Key must start with sk-ant-", "error"); return; }
   anthropicKey = v;
   saveToStorage(STORAGE_KEYS.anthropic, v);
-  document.getElementById("key-status").textContent = "Set (saved)";
+  document.getElementById("key-status").textContent = "Set (this tab only)";
   document.getElementById("key-status").className = "set";
   document.getElementById("anthropic-key").value = "";
-  document.getElementById("anthropic-key").placeholder = "sk-ant-•••• (saved)";
+  document.getElementById("anthropic-key").placeholder = "sk-ant-•••• (this tab only)";
   document.getElementById("run-btn").disabled = false;
   setStatus("API key saved to browser — will persist on reload", "ready");
 }
@@ -783,7 +782,7 @@ function renderReport(d) {
 
 function clearAllKeys() {
   if (!confirm("Clear all saved API keys from this browser?")) return;
-  Object.values(STORAGE_KEYS).forEach(k => { try { localStorage.removeItem(k); } catch(e) {} });
+  MEMORY.clear();
   anthropicKey = "";
   document.getElementById("key-status").textContent = "Not set";
   document.getElementById("key-status").className = "unset";
@@ -791,7 +790,7 @@ function clearAllKeys() {
   document.getElementById("run-btn").disabled = true;
   ["stripe-key","amplitude-api-key","amplitude-secret","mixpanel-token","mixpanel-secret","hubspot-key"].forEach(id => {
     const el = document.getElementById(id);
-    if (el) el.placeholder = el.getAttribute("placeholder").split(" (saved)")[0];
+    if (el) el.placeholder = el.getAttribute("placeholder").split(" (this tab only)")[0];
   });
   document.getElementById("mixpanel-project").value = "";
   setStatus("All saved keys cleared", "ready");

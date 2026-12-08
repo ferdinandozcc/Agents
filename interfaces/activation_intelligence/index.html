@@ -203,7 +203,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
   <input type="password" id="anthropic-key" placeholder="sk-ant-...">
   <button id="save-key-btn" onclick="saveKey()">Save</button>
   <span id="key-status" class="unset">Not set</span>
-  <button class="clear-btn" onclick="clearAll()">Clear saved</button>
+  <button class="clear-btn" onclick="clearAll()">Clear keys</button>
 </div>
 
 <div id="connections-panel">
@@ -388,9 +388,13 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
 <script>
 let anthropicKey="",reportText="",connOpen=false,connectedSources=[];
 const SK={ant:"act_ant",stripe:"act_stripe",amp_api:"act_amp_api",amp_sec:"act_amp_sec",mix_u:"act_mix_u",mix_s:"act_mix_s",mix_p:"act_mix_p",ph_k:"act_ph_k",ph_proj:"act_ph_proj"};
-const lsGet=k=>{try{return localStorage.getItem(k)||"";}catch(e){return"";}};
-const lsSet=(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}};
-const lsDel=k=>{try{localStorage.removeItem(k);}catch(e){}};
+// Keys live in memory for this tab only and are gone on reload. Nothing is written to localStorage,
+// so a key can't be read later by another script on this origin or left behind on a shared machine.
+const MEM=new Map();
+const lsGet=k=>MEM.get(k)||"";
+const lsSet=(k,v)=>{MEM.set(k,v);};
+const lsDel=k=>{MEM.delete(k);};
+try{Object.keys(localStorage).filter(k=>/key|secret|token/i.test(k)).forEach(k=>localStorage.removeItem(k));}catch(e){} // clean up older versions
 
 function setStatus(t,s){document.getElementById("status-text").textContent=t;document.getElementById("sdot").className="sdot"+(s==="err"?" err":s==="load"?" load":"");}
 
@@ -398,35 +402,35 @@ function saveKey(){
   const v=document.getElementById("anthropic-key").value.trim();
   if(!v.startsWith("sk-ant-")){setStatus("Key must start with sk-ant-","err");return;}
   anthropicKey=v;lsSet(SK.ant,v);
-  document.getElementById("key-status").textContent="Set (saved)";
+  document.getElementById("key-status").textContent="Set (this tab only)";
   document.getElementById("key-status").className="set";
   document.getElementById("anthropic-key").value="";
-  document.getElementById("anthropic-key").placeholder="sk-ant-•••• (saved)";
+  document.getElementById("anthropic-key").placeholder="sk-ant-•••• (this tab only)";
   document.getElementById("analyze-btn").disabled=false;
-  setStatus("Key saved — enter funnel data and analyse","ready");
+  setStatus("Key set for this tab — enter funnel data and analyse","ready");
 }
 
 function clearAll(){
-  if(!confirm("Clear all saved keys?"))return;
+  if(!confirm("Clear all keys?"))return;
   Object.values(SK).forEach(k=>lsDel(k));
   anthropicKey="";
   document.getElementById("key-status").textContent="Not set";
   document.getElementById("key-status").className="unset";
   document.getElementById("anthropic-key").placeholder="sk-ant-...";
   document.getElementById("analyze-btn").disabled=true;
-  setStatus("All saved keys cleared","ready");
+  setStatus("All keys cleared","ready");
 }
 
 function loadSavedKeys(){
   const ak=lsGet(SK.ant);
-  if(ak){anthropicKey=ak;document.getElementById("key-status").textContent="Set (saved)";document.getElementById("key-status").className="set";document.getElementById("anthropic-key").placeholder="sk-ant-•••• (saved)";document.getElementById("analyze-btn").disabled=false;setStatus("Ready to analyse","ready");}
-  if(lsGet(SK.stripe))document.getElementById("stripe-k").placeholder="sk_•••• (saved)";
-  if(lsGet(SK.amp_api))document.getElementById("amp-api").placeholder="•••• (saved)";
-  if(lsGet(SK.amp_sec))document.getElementById("amp-sec").placeholder="•••• (saved)";
-  if(lsGet(SK.mix_u))document.getElementById("mix-u").placeholder="•••• (saved)";
-  if(lsGet(SK.mix_s))document.getElementById("mix-s").placeholder="•••• (saved)";
+  if(ak){anthropicKey=ak;document.getElementById("key-status").textContent="Set (this tab only)";document.getElementById("key-status").className="set";document.getElementById("anthropic-key").placeholder="sk-ant-•••• (this tab only)";document.getElementById("analyze-btn").disabled=false;setStatus("Ready to analyse","ready");}
+  if(lsGet(SK.stripe))document.getElementById("stripe-k").placeholder="sk_•••• (this tab only)";
+  if(lsGet(SK.amp_api))document.getElementById("amp-api").placeholder="•••• (this tab only)";
+  if(lsGet(SK.amp_sec))document.getElementById("amp-sec").placeholder="•••• (this tab only)";
+  if(lsGet(SK.mix_u))document.getElementById("mix-u").placeholder="•••• (this tab only)";
+  if(lsGet(SK.mix_s))document.getElementById("mix-s").placeholder="•••• (this tab only)";
   const mp=lsGet(SK.mix_p);if(mp)document.getElementById("mix-p").value=mp;
-  if(lsGet(SK.ph_k))document.getElementById("ph-k").placeholder="•••• (saved)";
+  if(lsGet(SK.ph_k))document.getElementById("ph-k").placeholder="•••• (this tab only)";
   const pp=lsGet(SK.ph_proj);if(pp)document.getElementById("ph-proj").value=pp;
 }
 
