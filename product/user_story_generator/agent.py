@@ -1,6 +1,6 @@
 """
 product/user_story_generator/agent.py
-User Story Generator — breaks down epics into detailed user stories with acceptance criteria.
+User Story Generator — Breaks epics into user stories with acceptance criteria and estimates.
 """
 
 import os

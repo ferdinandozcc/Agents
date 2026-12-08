@@ -1,6 +1,6 @@
 """
 sales/lead_qualifier/agent.py
-Lead Qualifier Agent — Scores inbound leads against ICP criteria and routes to the right rep.
+Lead Qualifier Agent — Scores inbound leads against ICP criteria and routes to reps.
 """
 
 import os

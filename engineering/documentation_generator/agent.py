@@ -1,6 +1,6 @@
 """
 engineering/documentation_generator/agent.py
-Documentation Generator Agent — Generates inline code comments and module-level docs from source.
+Documentation Generator Agent — Generates docstrings, READMEs, and architecture decision records.
 """
 
 import os
@@ -27,12 +27,6 @@ Code without docs is a liability — especially for onboarding."""
         result = dispatch_common_tool(tool_name, tool_input)
         if result is not None:
             return result
-        if tool_name == "search_web":
-            try:
-                from personal.research_assistant.agent import search_web
-                return search_web(tool_input["query"], tool_input.get("num_results", 5))
-            except Exception as e:
-                return f"Search unavailable: {e}"
         return f"Unknown tool: {tool_name}"
 
 

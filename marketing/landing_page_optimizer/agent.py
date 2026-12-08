@@ -1,6 +1,6 @@
 """
 marketing/landing_page_optimizer/agent.py
-Landing Page Optimizer Agent — Reviews landing pages and suggests copy, layout, and CTA improvements.
+Landing Page Optimizer Agent — Reviews landing pages and suggests CRO improvements.
 """
 
 import os
@@ -27,12 +27,6 @@ Every element on a landing page should earn its place."""
         result = dispatch_common_tool(tool_name, tool_input)
         if result is not None:
             return result
-        if tool_name == "search_web":
-            try:
-                from personal.research_assistant.agent import search_web
-                return search_web(tool_input["query"], tool_input.get("num_results", 5))
-            except Exception as e:
-                return f"Search unavailable: {e}"
         return f"Unknown tool: {tool_name}"
 
 

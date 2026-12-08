@@ -1,6 +1,6 @@
 """
 personal/travel_planner/agent.py
-Travel Planner Agent — Books trips, finds flights, hotels, and builds day-by-day itineraries.
+Travel Planner Agent — Finds flights, hotels, and builds day-by-day itineraries.
 """
 
 import os

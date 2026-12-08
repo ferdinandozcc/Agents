@@ -1,6 +1,6 @@
 """
 operations/incident_responder/agent.py
-Incident Responder Agent — guides triage, assigns owners, tracks resolution, writes post-mortems.
+Incident Responder Agent — Guides triage, logs updates, and writes post-mortems.
 """
 
 import json

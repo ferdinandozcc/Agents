@@ -1,6 +1,6 @@
 """
 personal/document_summarizer/agent.py
-Document Summarizer Agent — Reads long PDFs, contracts, or reports and extracts key points.
+Document Summarizer Agent — Reads long PDFs and reports and extracts key points.
 """
 
 import os
@@ -27,12 +27,6 @@ Handle legal docs, research papers, reports, and contracts."""
         result = dispatch_common_tool(tool_name, tool_input)
         if result is not None:
             return result
-        if tool_name == "search_web":
-            try:
-                from personal.research_assistant.agent import search_web
-                return search_web(tool_input["query"], tool_input.get("num_results", 5))
-            except Exception as e:
-                return f"Search unavailable: {e}"
         return f"Unknown tool: {tool_name}"
 
 

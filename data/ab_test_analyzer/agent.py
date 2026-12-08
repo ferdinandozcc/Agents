@@ -1,6 +1,6 @@
 """
 data/ab_test_analyzer/agent.py
-A/B Test Analyzer Agent — Calculates statistical significance and interprets experiment results.
+A/B Test Analyzer Agent — Calculates significance and produces ship/no-ship recommendations.
 """
 
 import os
@@ -27,12 +27,6 @@ Statistical significance ≠ practical significance — always check both."""
         result = dispatch_common_tool(tool_name, tool_input)
         if result is not None:
             return result
-        if tool_name == "search_web":
-            try:
-                from personal.research_assistant.agent import search_web
-                return search_web(tool_input["query"], tool_input.get("num_results", 5))
-            except Exception as e:
-                return f"Search unavailable: {e}"
         return f"Unknown tool: {tool_name}"
 
 

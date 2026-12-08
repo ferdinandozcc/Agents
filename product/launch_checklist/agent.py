@@ -1,6 +1,6 @@
 """
 product/launch_checklist/agent.py
-Launch Checklist Agent — Runs pre-launch checklists and gates releases against quality criteria.
+Launch Checklist Agent — Runs pre-launch quality gates and produces a go/no-go recommendation.
 """
 
 import os
@@ -27,12 +27,6 @@ Nothing ships without passing the checklist."""
         result = dispatch_common_tool(tool_name, tool_input)
         if result is not None:
             return result
-        if tool_name == "search_web":
-            try:
-                from personal.research_assistant.agent import search_web
-                return search_web(tool_input["query"], tool_input.get("num_results", 5))
-            except Exception as e:
-                return f"Search unavailable: {e}"
         return f"Unknown tool: {tool_name}"
 
 

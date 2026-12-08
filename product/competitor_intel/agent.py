@@ -1,6 +1,6 @@
 """
 product/competitor_intel/agent.py
-Competitor Intel Agent — monitors competitor signals across web sources.
+Competitor Intel Agent — Monitors competitor sites and surfaces strategic signals.
 """
 
 import json

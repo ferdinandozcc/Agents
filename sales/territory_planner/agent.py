@@ -1,6 +1,6 @@
 """
 sales/territory_planner/agent.py
-Territory Planner Agent — Designs balanced sales territories based on revenue potential and coverage.
+Territory Planner Agent — Designs balanced territories based on revenue potential.
 """
 
 import os
@@ -27,12 +27,6 @@ Good territory design is a retention tool — reps stay when territories are fai
         result = dispatch_common_tool(tool_name, tool_input)
         if result is not None:
             return result
-        if tool_name == "search_web":
-            try:
-                from personal.research_assistant.agent import search_web
-                return search_web(tool_input["query"], tool_input.get("num_results", 5))
-            except Exception as e:
-                return f"Search unavailable: {e}"
         return f"Unknown tool: {tool_name}"
 
 

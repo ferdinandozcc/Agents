@@ -1,6 +1,6 @@
 """
 sales/outreach_writer/agent.py
-Outreach Writer Agent — Writes personalized cold emails and LinkedIn messages for prospects.
+Outreach Writer Agent — Writes personalized cold emails and LinkedIn messages.
 """
 
 import os

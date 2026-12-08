@@ -1,6 +1,6 @@
 """
 data/etl_pipeline_monitor/agent.py
-ETL Pipeline Monitor Agent — Monitors data pipelines for failures, delays, and data anomalies.
+ETL Pipeline Monitor Agent — Reviews pipeline run logs for failures, delays and anomalies.
 """
 
 import os
@@ -27,12 +27,6 @@ Data consumers depend on reliable pipelines — treat them like production servi
         result = dispatch_common_tool(tool_name, tool_input)
         if result is not None:
             return result
-        if tool_name == "search_web":
-            try:
-                from personal.research_assistant.agent import search_web
-                return search_web(tool_input["query"], tool_input.get("num_results", 5))
-            except Exception as e:
-                return f"Search unavailable: {e}"
         return f"Unknown tool: {tool_name}"
 
 

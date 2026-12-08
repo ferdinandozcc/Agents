@@ -1,6 +1,6 @@
 """
 operations/meeting_scheduler/agent.py
-Meeting Scheduler Agent — finds optimal slots across calendars and drafts agendas.
+Meeting Scheduler Agent — Proposes meeting slots and drafts agendas (sample calendar built in).
 """
 
 import json

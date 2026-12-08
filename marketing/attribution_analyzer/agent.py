@@ -1,6 +1,6 @@
 """
 marketing/attribution_analyzer/agent.py
-Attribution Analyzer Agent — Maps marketing touchpoints to revenue and scores channel contribution.
+Attribution Analyzer Agent — Maps touchpoints to revenue and scores channel contribution.
 """
 
 import os
@@ -27,12 +27,6 @@ Attribution is imperfect — present multiple models and their trade-offs."""
         result = dispatch_common_tool(tool_name, tool_input)
         if result is not None:
             return result
-        if tool_name == "search_web":
-            try:
-                from personal.research_assistant.agent import search_web
-                return search_web(tool_input["query"], tool_input.get("num_results", 5))
-            except Exception as e:
-                return f"Search unavailable: {e}"
         return f"Unknown tool: {tool_name}"
 
 

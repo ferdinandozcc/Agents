@@ -1,6 +1,6 @@
 """
 engineering/feature_branch_manager/agent.py
-Feature Branch Manager Agent — Tracks open branches, flags stale ones, and suggests merge readiness.
+Feature Branch Manager Agent — Flags stale branches and assesses merge readiness.
 """
 
 import os
@@ -27,12 +27,6 @@ Long-lived branches are merge conflict factories."""
         result = dispatch_common_tool(tool_name, tool_input)
         if result is not None:
             return result
-        if tool_name == "search_web":
-            try:
-                from personal.research_assistant.agent import search_web
-                return search_web(tool_input["query"], tool_input.get("num_results", 5))
-            except Exception as e:
-                return f"Search unavailable: {e}"
         return f"Unknown tool: {tool_name}"
 
 

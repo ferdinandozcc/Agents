@@ -1,6 +1,6 @@
 """
 personal/habit_tracker/agent.py
-Habit & Goal Tracker Agent — logs habits, tracks streaks, and provides motivational nudges.
+Habit & Goal Tracker Agent — Logs habits, tracks streaks, and provides motivational coaching.
 """
 
 import json

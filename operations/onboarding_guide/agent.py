@@ -1,6 +1,6 @@
 """
 operations/onboarding_guide/agent.py
-Onboarding Guide Agent — walks new team members through processes, docs, and tools step by step.
+Onboarding Guide Agent — Walks new hires through week-by-week onboarding tasks.
 """
 
 import json

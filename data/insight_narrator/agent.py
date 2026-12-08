@@ -1,6 +1,6 @@
 """
 data/insight_narrator/agent.py
-Insight Narrator Agent — Takes a chart or table and writes a plain-language story about the data.
+Insight Narrator Agent — Takes a chart or table and writes a plain-language business story.
 """
 
 import os
@@ -27,12 +27,6 @@ Data only creates value when humans understand it."""
         result = dispatch_common_tool(tool_name, tool_input)
         if result is not None:
             return result
-        if tool_name == "search_web":
-            try:
-                from personal.research_assistant.agent import search_web
-                return search_web(tool_input["query"], tool_input.get("num_results", 5))
-            except Exception as e:
-                return f"Search unavailable: {e}"
         return f"Unknown tool: {tool_name}"
 
 

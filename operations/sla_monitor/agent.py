@@ -1,6 +1,6 @@
 """
 operations/sla_monitor/agent.py
-SLA Monitor Agent — Tracks SLA compliance across teams and alerts on approaching breaches.
+SLA Monitor Agent — Tracks SLA compliance and alerts on approaching breaches.
 """
 
 import os
@@ -27,12 +27,6 @@ SLA breaches should never come as a surprise."""
         result = dispatch_common_tool(tool_name, tool_input)
         if result is not None:
             return result
-        if tool_name == "search_web":
-            try:
-                from personal.research_assistant.agent import search_web
-                return search_web(tool_input["query"], tool_input.get("num_results", 5))
-            except Exception as e:
-                return f"Search unavailable: {e}"
         return f"Unknown tool: {tool_name}"
 
 

@@ -1,6 +1,6 @@
 """
 sales/crm_hygiene/agent.py
-CRM Hygiene Agent — Audits CRM records for missing fields, duplicates, and stale data.
+CRM Hygiene Agent — Audits a CRM export for missing fields, duplicates and stale records.
 """
 
 import os
@@ -27,12 +27,6 @@ Bad CRM data = bad forecasts = bad decisions."""
         result = dispatch_common_tool(tool_name, tool_input)
         if result is not None:
             return result
-        if tool_name == "search_web":
-            try:
-                from personal.research_assistant.agent import search_web
-                return search_web(tool_input["query"], tool_input.get("num_results", 5))
-            except Exception as e:
-                return f"Search unavailable: {e}"
         return f"Unknown tool: {tool_name}"
 
 

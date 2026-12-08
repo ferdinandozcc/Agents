@@ -1,6 +1,6 @@
 """
 sales/upsell_finder/agent.py
-Upsell Opportunity Finder Agent — Scans customer data for expansion and upsell opportunities.
+Upsell Opportunity Finder Agent — Finds expansion and upsell opportunities in customer data you provide.
 """
 
 import os
@@ -27,12 +27,6 @@ Expansion revenue is the most efficient revenue."""
         result = dispatch_common_tool(tool_name, tool_input)
         if result is not None:
             return result
-        if tool_name == "search_web":
-            try:
-                from personal.research_assistant.agent import search_web
-                return search_web(tool_input["query"], tool_input.get("num_results", 5))
-            except Exception as e:
-                return f"Search unavailable: {e}"
         return f"Unknown tool: {tool_name}"
 
 

@@ -1,6 +1,6 @@
 """
 engineering/architecture_advisor/agent.py
-Architecture Advisor Agent — Reviews system designs and suggests improvements for scalability.
+Architecture Advisor Agent — Reviews system designs for scalability and reliability.
 """
 
 import os
@@ -27,12 +27,6 @@ Good architecture enables the business — don't over-engineer."""
         result = dispatch_common_tool(tool_name, tool_input)
         if result is not None:
             return result
-        if tool_name == "search_web":
-            try:
-                from personal.research_assistant.agent import search_web
-                return search_web(tool_input["query"], tool_input.get("num_results", 5))
-            except Exception as e:
-                return f"Search unavailable: {e}"
         return f"Unknown tool: {tool_name}"
 
 

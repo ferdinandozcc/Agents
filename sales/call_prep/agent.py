@@ -1,6 +1,6 @@
 """
 sales/call_prep/agent.py
-Call Prep Agent — Researches prospects and preps talking points before sales calls.
+Call Prep Agent — Researches prospects and preps talking points before calls.
 """
 
 import os

@@ -1,6 +1,6 @@
 """
 operations/status_report/agent.py
-Status Report Agent — collects updates and drafts weekly/monthly program status reports.
+Status Report Agent — Collects team updates and drafts weekly program status reports.
 """
 
 import json

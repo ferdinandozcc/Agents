@@ -1,6 +1,6 @@
 """
 product/release_notes_writer/agent.py
-Release Notes Writer — converts commit logs and tickets into user-facing release notes.
+Release Notes Writer — Converts commits and tickets into user-facing release notes.
 """
 
 import os

@@ -1,6 +1,6 @@
 """
 personal/research_assistant/agent.py
-Research Assistant Agent — searches, reads, and synthesizes information on any topic.
+Research Assistant Agent — Searches the web and synthesizes structured research reports.
 """
 
 import os

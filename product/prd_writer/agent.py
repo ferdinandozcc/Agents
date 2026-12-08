@@ -1,6 +1,6 @@
 """
 product/prd_writer/agent.py
-PRD Writer Agent — conducts an interview and produces a structured Product Requirements Document.
+PRD Writer Agent — Conducts an interview and produces a full Product Requirements Doc.
 """
 
 import os

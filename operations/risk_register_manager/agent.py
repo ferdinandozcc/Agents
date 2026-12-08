@@ -1,6 +1,6 @@
 """
 operations/risk_register_manager/agent.py
-Risk Register Manager Agent — Maintains a live risk register with likelihood, impact, and mitigations.
+Risk Register Manager Agent — Maintains a live risk register with scoring and mitigations.
 """
 
 import os
@@ -27,12 +27,6 @@ Risks untracked are risks unmanaged."""
         result = dispatch_common_tool(tool_name, tool_input)
         if result is not None:
             return result
-        if tool_name == "search_web":
-            try:
-                from personal.research_assistant.agent import search_web
-                return search_web(tool_input["query"], tool_input.get("num_results", 5))
-            except Exception as e:
-                return f"Search unavailable: {e}"
         return f"Unknown tool: {tool_name}"
 
 

@@ -1,6 +1,6 @@
 """
 personal/daily_brief/agent.py
-Daily Brief Agent — compiles a morning digest from calendar, tasks, and news.
+Daily Brief Agent — Compiles calendar, tasks, and news into a morning digest.
 """
 
 import os

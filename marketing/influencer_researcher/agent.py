@@ -1,6 +1,6 @@
 """
 marketing/influencer_researcher/agent.py
-Influencer Researcher Agent — Finds and scores influencers by niche, audience size, and engagement.
+Influencer Researcher Agent — Finds and scores influencers by niche, audience, and engagement.
 """
 
 import os

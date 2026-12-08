@@ -1,6 +1,6 @@
 """
 marketing/content_repurposer/agent.py
-Content Repurposer Agent — Turns a blog post into LinkedIn posts, tweets, email, and video scripts.
+Content Repurposer Agent — Turns one blog post into LinkedIn, tweets, email, and video script.
 """
 
 import os
@@ -27,12 +27,6 @@ Adapt tone per platform — same message, different voice."""
         result = dispatch_common_tool(tool_name, tool_input)
         if result is not None:
             return result
-        if tool_name == "search_web":
-            try:
-                from personal.research_assistant.agent import search_web
-                return search_web(tool_input["query"], tool_input.get("num_results", 5))
-            except Exception as e:
-                return f"Search unavailable: {e}"
         return f"Unknown tool: {tool_name}"
 
 

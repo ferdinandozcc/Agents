@@ -1,6 +1,6 @@
 """
 personal/job_application_tracker/agent.py
-Job Application Tracker Agent — Tracks applications, deadlines, follow-ups, and interview prep notes.
+Job Application Tracker Agent — Tracks applications, deadlines, and interview prep notes.
 """
 
 import os

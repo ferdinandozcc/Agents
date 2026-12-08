@@ -1,6 +1,6 @@
 """
 product/design_critique/agent.py
-Design Critique Agent — Reviews UI designs against UX best practices and accessibility standards.
+Design Critique Agent — Reviews UI designs against UX heuristics and accessibility standards.
 """
 
 import os
@@ -27,12 +27,6 @@ Be constructive — explain the why behind each critique."""
         result = dispatch_common_tool(tool_name, tool_input)
         if result is not None:
             return result
-        if tool_name == "search_web":
-            try:
-                from personal.research_assistant.agent import search_web
-                return search_web(tool_input["query"], tool_input.get("num_results", 5))
-            except Exception as e:
-                return f"Search unavailable: {e}"
         return f"Unknown tool: {tool_name}"
 
 

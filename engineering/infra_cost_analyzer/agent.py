@@ -1,6 +1,6 @@
 """
 engineering/infra_cost_analyzer/agent.py
-Infrastructure Cost Analyzer Agent — Reviews cloud spend and recommends rightsizing and cost optimizations.
+Infrastructure Cost Analyzer Agent — Reviews cloud spend and recommends rightsizing and savings.
 """
 
 import os
@@ -27,12 +27,6 @@ Cloud bills grow silently — shine a light on them."""
         result = dispatch_common_tool(tool_name, tool_input)
         if result is not None:
             return result
-        if tool_name == "search_web":
-            try:
-                from personal.research_assistant.agent import search_web
-                return search_web(tool_input["query"], tool_input.get("num_results", 5))
-            except Exception as e:
-                return f"Search unavailable: {e}"
         return f"Unknown tool: {tool_name}"
 
 

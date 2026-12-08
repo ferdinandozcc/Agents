@@ -1,6 +1,6 @@
 """
 personal/personal_finance_advisor/agent.py
-Personal Finance Advisor Agent — Analyzes spending patterns and suggests savings and investment strategies.
+Personal Finance Advisor Agent — Analyzes spending and suggests savings and investment strategies.
 """
 
 import os
@@ -27,12 +27,6 @@ Be clear that this is educational guidance, not licensed financial advice."""
         result = dispatch_common_tool(tool_name, tool_input)
         if result is not None:
             return result
-        if tool_name == "search_web":
-            try:
-                from personal.research_assistant.agent import search_web
-                return search_web(tool_input["query"], tool_input.get("num_results", 5))
-            except Exception as e:
-                return f"Search unavailable: {e}"
         return f"Unknown tool: {tool_name}"
 
 

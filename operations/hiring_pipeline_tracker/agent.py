@@ -1,6 +1,6 @@
 """
 operations/hiring_pipeline_tracker/agent.py
-Hiring Pipeline Tracker Agent — Tracks candidates across stages, flags bottlenecks, and sends nudges.
+Hiring Pipeline Tracker Agent — Tracks candidates across stages and surfaces pipeline bottlenecks.
 """
 
 import os
@@ -27,12 +27,6 @@ Hiring is a two-way sales process — candidate experience matters."""
         result = dispatch_common_tool(tool_name, tool_input)
         if result is not None:
             return result
-        if tool_name == "search_web":
-            try:
-                from personal.research_assistant.agent import search_web
-                return search_web(tool_input["query"], tool_input.get("num_results", 5))
-            except Exception as e:
-                return f"Search unavailable: {e}"
         return f"Unknown tool: {tool_name}"
 
 

@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.0.0 — 2026-12-08
+## 2.0.0 (2026-12-08)
 
 **Security**
 - Browser interfaces no longer persist API keys in `localStorage`; keys live in memory for the tab only, and old stored keys are removed on load.
@@ -17,7 +17,8 @@
 - `catalog.json` records every agent with its tools and test level; CI fails if it is stale.
 - `python -m shared.cli` to list, show, run and chat with any agent.
 - MCP server exposing the evaluated agents to Claude Code, Claude Desktop or any MCP client.
-- Fixed doubled class names (`...AgentAgent`) in 91 agents.
+- Fixed doubled class names (`...AgentAgent`) in 91 agents and removed a dead `search_web` branch from 79.
+- `CATALOG.md`, generated from the code: what each agent does, what it reads, and how far it is tested. Descriptions no longer claim integrations the agents do not have.
 
 **Quality gates**
 - Live evals run automatically on pull requests that change an evaluated agent or the shared loop.
@@ -25,5 +26,5 @@
 - Claude Code project setup: `CLAUDE.md`, deny rules, post-edit verification hook, `/new-agent` command, eval-reviewer subagent.
 - Architecture decision records in `docs/adr/`.
 
-## 1.x — 2026-04-13 to 2026-11-29
+## 1.x (2026-04-13 to 2026-11-29)
 - 108 agents across seven areas on one shared loop; structural tests for all; deep evals for 10 project-management agents; browser interfaces.

@@ -1,6 +1,6 @@
 """
 personal/budget_tracker/agent.py
-Budget Tracker Agent — Monitors spending, categorizes transactions, and flags budget overruns.
+Budget Tracker Agent — Categorizes spending, tracks budgets, and flags overruns.
 """
 
 import os
@@ -27,12 +27,6 @@ Be encouraging and non-judgmental about spending."""
         result = dispatch_common_tool(tool_name, tool_input)
         if result is not None:
             return result
-        if tool_name == "search_web":
-            try:
-                from personal.research_assistant.agent import search_web
-                return search_web(tool_input["query"], tool_input.get("num_results", 5))
-            except Exception as e:
-                return f"Search unavailable: {e}"
         return f"Unknown tool: {tool_name}"
 
 

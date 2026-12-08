@@ -1,6 +1,6 @@
 """
 product/tech_debt_tracker/agent.py
-Tech Debt Tracker Agent — Catalogs technical debt, estimates impact, and prioritizes paydown.
+Tech Debt Tracker Agent — Catalogs debt, estimates impact, and prioritizes paydown.
 """
 
 import os
@@ -27,12 +27,6 @@ Help teams make debt visible and manageable, not shameful."""
         result = dispatch_common_tool(tool_name, tool_input)
         if result is not None:
             return result
-        if tool_name == "search_web":
-            try:
-                from personal.research_assistant.agent import search_web
-                return search_web(tool_input["query"], tool_input.get("num_results", 5))
-            except Exception as e:
-                return f"Search unavailable: {e}"
         return f"Unknown tool: {tool_name}"
 
 

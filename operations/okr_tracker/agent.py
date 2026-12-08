@@ -1,6 +1,6 @@
 """
 operations/okr_tracker/agent.py
-OKR Tracker Agent — Tracks OKR progress, scores key results, and flags at-risk objectives.
+OKR Tracker Agent — Tracks OKR progress and flags at-risk objectives mid-quarter.
 """
 
 import os
@@ -27,12 +27,6 @@ OKRs should be ambitious but achievable — 0.7 is a win."""
         result = dispatch_common_tool(tool_name, tool_input)
         if result is not None:
             return result
-        if tool_name == "search_web":
-            try:
-                from personal.research_assistant.agent import search_web
-                return search_web(tool_input["query"], tool_input.get("num_results", 5))
-            except Exception as e:
-                return f"Search unavailable: {e}"
         return f"Unknown tool: {tool_name}"
 
 

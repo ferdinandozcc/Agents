@@ -1,6 +1,6 @@
 """
 sales/contract_redline_reviewer/agent.py
-Contract Redline Reviewer Agent — Reviews contract markups and flags non-standard clauses for legal.
+Contract Redline Reviewer Agent — Flags non-standard clauses and summarizes redline deltas.
 """
 
 import os
@@ -27,12 +27,6 @@ Speed up legal review, don't replace it."""
         result = dispatch_common_tool(tool_name, tool_input)
         if result is not None:
             return result
-        if tool_name == "search_web":
-            try:
-                from personal.research_assistant.agent import search_web
-                return search_web(tool_input["query"], tool_input.get("num_results", 5))
-            except Exception as e:
-                return f"Search unavailable: {e}"
         return f"Unknown tool: {tool_name}"
 
 

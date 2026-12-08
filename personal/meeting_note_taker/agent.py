@@ -1,6 +1,6 @@
 """
 personal/meeting_note_taker/agent.py
-Meeting Note-Taker Agent — processes transcripts into structured summaries and action items.
+Meeting Note-Taker Agent — Turns transcripts into summaries, decisions, and action items.
 """
 
 import os

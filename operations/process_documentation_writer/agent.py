@@ -1,6 +1,6 @@
 """
 operations/process_documentation_writer/agent.py
-Process Documentation Writer Agent — Interviews team members and produces SOPs and process docs.
+Process Documentation Writer Agent — Interviews teams and produces SOPs and process docs.
 """
 
 import os
@@ -27,12 +27,6 @@ Good documentation is the foundation of scalable operations."""
         result = dispatch_common_tool(tool_name, tool_input)
         if result is not None:
             return result
-        if tool_name == "search_web":
-            try:
-                from personal.research_assistant.agent import search_web
-                return search_web(tool_input["query"], tool_input.get("num_results", 5))
-            except Exception as e:
-                return f"Search unavailable: {e}"
         return f"Unknown tool: {tool_name}"
 
 

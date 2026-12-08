@@ -1,6 +1,6 @@
 """
 operations/vendor_tracker/agent.py
-Vendor & Contract Tracker — monitors renewals, SLAs, and vendor deliverables with proactive alerts.
+Vendor & Contract Tracker — Keeps a local vendor list and flags upcoming renewals and SLA risks.
 """
 
 import json

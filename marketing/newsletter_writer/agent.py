@@ -1,6 +1,6 @@
 """
 marketing/newsletter_writer/agent.py
-Newsletter Writer Agent — Writes weekly newsletters from a brief, with subject line variants.
+Newsletter Writer Agent — Writes weekly newsletters with subject line variants.
 """
 
 import os
@@ -27,12 +27,6 @@ Newsletter voice should feel like a smart friend, not a press release."""
         result = dispatch_common_tool(tool_name, tool_input)
         if result is not None:
             return result
-        if tool_name == "search_web":
-            try:
-                from personal.research_assistant.agent import search_web
-                return search_web(tool_input["query"], tool_input.get("num_results", 5))
-            except Exception as e:
-                return f"Search unavailable: {e}"
         return f"Unknown tool: {tool_name}"
 
 

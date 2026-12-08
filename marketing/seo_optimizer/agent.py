@@ -1,6 +1,6 @@
 """
 marketing/seo_optimizer/agent.py
-SEO Optimizer Agent — Audits pages for SEO issues, suggests keywords, and improves meta copy.
+SEO Optimizer Agent — Audits pages for SEO issues and improves meta copy and keywords.
 """
 
 import os

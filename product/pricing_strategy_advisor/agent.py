@@ -1,6 +1,6 @@
 """
 product/pricing_strategy_advisor/agent.py
-Pricing Strategy Advisor Agent — Analyzes pricing models, competitor data, and recommends adjustments.
+Pricing Strategy Advisor Agent — Analyzes pricing models and recommends adjustments.
 """
 
 import os

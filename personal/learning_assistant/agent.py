@@ -1,6 +1,6 @@
 """
 personal/learning_assistant/agent.py
-Learning Assistant Agent — Creates personalized study plans, quizzes, and tracks learning progress.
+Learning Assistant Agent — Creates study plans, quizzes, and tracks learning progress.
 """
 
 import os

@@ -1,6 +1,6 @@
 """
 personal/health_wellness_coach/agent.py
-Health & Wellness Coach Agent — Tracks workouts, nutrition, sleep, and gives personalized wellness tips.
+Health & Wellness Coach Agent — Tracks workouts, nutrition, sleep, and gives wellness tips.
 """
 
 import os
@@ -27,12 +27,6 @@ Always encourage sustainable habits, never extreme measures."""
         result = dispatch_common_tool(tool_name, tool_input)
         if result is not None:
             return result
-        if tool_name == "search_web":
-            try:
-                from personal.research_assistant.agent import search_web
-                return search_web(tool_input["query"], tool_input.get("num_results", 5))
-            except Exception as e:
-                return f"Search unavailable: {e}"
         return f"Unknown tool: {tool_name}"
 
 

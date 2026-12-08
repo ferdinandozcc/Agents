@@ -1,6 +1,6 @@
 """
 product/roadmap_assistant/agent.py
-Roadmap Assistant — prioritizes backlog items using impact/effort scoring.
+Roadmap Assistant — Prioritizes backlog using RICE or Impact/Effort scoring.
 """
 
 import json

@@ -1,6 +1,6 @@
 """
 operations/audit_trail/agent.py
-Audit Trail Agent — Logs and summarizes key decisions and actions for compliance audits.
+Audit Trail Agent — Logs key decisions and actions for compliance audits.
 """
 
 import os
@@ -27,12 +27,6 @@ Good audit trails protect the organization and the individuals in it."""
         result = dispatch_common_tool(tool_name, tool_input)
         if result is not None:
             return result
-        if tool_name == "search_web":
-            try:
-                from personal.research_assistant.agent import search_web
-                return search_web(tool_input["query"], tool_input.get("num_results", 5))
-            except Exception as e:
-                return f"Search unavailable: {e}"
         return f"Unknown tool: {tool_name}"
 
 

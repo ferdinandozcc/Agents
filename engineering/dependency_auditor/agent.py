@@ -1,6 +1,6 @@
 """
 engineering/dependency_auditor/agent.py
-Dependency Auditor Agent — Scans package dependencies for outdated versions and CVEs.
+Dependency Auditor Agent — Scans packages for outdated versions and known CVEs.
 """
 
 import os

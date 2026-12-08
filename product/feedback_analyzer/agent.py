@@ -1,6 +1,6 @@
 """
 product/feedback_analyzer/agent.py
-Feedback Analyzer Agent — clusters user feedback and surfaces top themes and pain points.
+Feedback Analyzer Agent — Clusters user feedback and surfaces top themes and pain points.
 """
 
 import os

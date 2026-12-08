@@ -1,6 +1,6 @@
 """
 personal/social_media_manager/agent.py
-Social Media Manager Agent — Drafts posts, schedules content, and tracks engagement across platforms.
+Social Media Manager Agent — Drafts posts, plans content calendars, and tracks engagement.
 """
 
 import os
@@ -27,12 +27,6 @@ Adapt tone per platform — professional for LinkedIn, casual for Twitter."""
         result = dispatch_common_tool(tool_name, tool_input)
         if result is not None:
             return result
-        if tool_name == "search_web":
-            try:
-                from personal.research_assistant.agent import search_web
-                return search_web(tool_input["query"], tool_input.get("num_results", 5))
-            except Exception as e:
-                return f"Search unavailable: {e}"
         return f"Unknown tool: {tool_name}"
 
 
