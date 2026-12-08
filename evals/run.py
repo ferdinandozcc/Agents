@@ -81,6 +81,10 @@ def main():
                 if not ref.exists():
                     continue
                 output = ref.read_text()
+            if args.live:   # keep every live output, so a failed check can be read, not guessed
+                out_dir = ROOT / "evals" / "results" / "outputs" / agent
+                out_dir.mkdir(parents=True, exist_ok=True)
+                (out_dir / f"{case['id']}.md").write_text(output)
             checks = grade(agent, case, output)
             ok = sum(p for _, p, _ in checks)
             total += len(checks)
@@ -96,6 +100,11 @@ def main():
               f"(needs {PASS_RATE:.0%} and no invented numbers or dates)."]
     report = "\n".join(lines)
     print(report)
+    if args.live:
+        for a, c, ok, n, failed in rows:
+            if failed:
+                text = (ROOT / "evals" / "results" / "outputs" / a / f"{c}.md").read_text()
+                print(f"\n::group::{a} {c} output ({ok}/{n})\n{text}\n::endgroup::")
     if args.live:
         out = ROOT / "evals" / "results"
         out.mkdir(exist_ok=True)
