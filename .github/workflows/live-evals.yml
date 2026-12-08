@@ -23,7 +23,7 @@ jobs:
       - name: Smoke test (every agent)
         if: always() && inputs.suite != 'evals'
         run: python -m evals.smoke --live
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: eval-results
