@@ -71,8 +71,9 @@ def _run_live(agent, case):
 
 def grade(agent, case, output):
     """Numbers the agent's own prompt template asks for (e.g. "Next 2 Weeks") are not invented."""
-    _, cls = load_agent(agent)
-    template = set(re.findall(r"(?<![\w.])\d+(?:[.,]\d+)?", cls.system_prompt))
+    mod, cls = load_agent(agent)
+    texts = [cls.system_prompt] + [v for k, v in vars(mod).items() if k.endswith("TEMPLATE") and isinstance(v, str)]
+    template = {n for t in texts for n in re.findall(r"(?<![\w.])\d+(?:[.,]\d+)?", t)}
     case = {**case, "allowed_numbers": sorted(set(case.get("allowed_numbers", [])) | template)}
     return GRADERS[agent](output, case)
 

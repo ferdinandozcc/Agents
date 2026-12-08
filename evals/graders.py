@@ -13,7 +13,7 @@ _RAG_RED = re.compile(r"🔴|\bred\b|off[ -]track|blocked", re.I)
 
 
 _EMPHASIS = re.compile(r"\*\*|__|`")
-_LIST_MARKER = re.compile(r"^(\s*(?:[-*|]\s*)?)(?:\d+\.)+\d*[.)]?\s", re.M)   # "1. ", "1.2 ", "| 1 |" row numbers
+_LIST_MARKER = re.compile(r"^(\s*(?:[-*|]\s*|#+\s*)?)(?:\d+\.)+\d*[.)]?\s", re.M)   # "1. ", "1.2 ", "| 1 |" row numbers
 _MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
 
 
@@ -201,6 +201,8 @@ def grade_user_stories(output, case):
 
 
 def grade_release_notes(output, case):
+    # Questions for the person editing the notes are allowed after an "editor" note; only the notes are graded.
+    output = re.split(r"^\W*notes? for the editor", output, maxsplit=1, flags=re.I | re.M)[0]
     checks = [(f"version {case['version']} named", case["version"] in output, "")]
     brk = _section(output, "Breaking") or "\n".join(l for l in output.splitlines() if "breaking" in l.lower() or "⚠" in l)
     checks.append(("breaking change called out", _has_any(output.split("Breaking", 1)[-1] if "Breaking" in output else brk, case["breaking"]), ""))

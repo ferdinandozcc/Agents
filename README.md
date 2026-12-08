@@ -48,7 +48,7 @@ In Claude Code, the repo's [`.mcp.json`](.mcp.json) registers the MCP server, so
 | Smoke | 108 | Answers a realistic task without hitting the iteration limit | On demand |
 
 ```bash
-python -m pytest                                  # 478 tests, no API key needed
+python -m pytest                                  # 482 tests, no API key needed
 python -m evals.run                               # graders on the reference outputs
 python -m evals.run --live --only status_report   # live, one agent
 ```

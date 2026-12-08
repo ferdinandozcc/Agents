@@ -112,3 +112,29 @@ def test_smoke_checks_and_every_agent_gets_a_task():
     for path in agent_paths():
         mod, _ = load(path)
         assert len(task_for(mod)) > 60, path
+
+
+# ---- grader fixes from the first live runs: tolerant of format, still strict on invention ----
+from evals import graders as _g  # noqa: E402
+
+
+def test_numbered_headings_and_lists_are_not_invented_numbers():
+    out = "## 6. Requirements\n6. **Analytics** keep 2.1% baseline\n| 1 | Vendor delay | 20 |"
+    assert _g.invented_numbers(out, "baseline 2.1% score 20") == []
+
+
+def test_a_derived_number_is_still_invented():
+    assert _g.invented_numbers("Auth migration: remaining 20%.", "Auth migration 80% complete") == ["20"]
+
+
+def test_dates_match_by_day_and_month_but_new_dates_fail():
+    case = {"transcript": "fix by 28 Nov, release on 2 Dec", "actions": [], "decisions": []}
+    ok = dict((n, p) for n, p, _ in _g.grade_meeting_notes("Due 28 Nov 2026. Release 2 December 2026.", case))
+    bad = dict((n, p) for n, p, _ in _g.grade_meeting_notes("Due 30 Nov 2026.", case))
+    assert ok["no invented dates"] and not bad["no invented dates"]
+
+
+def test_editor_notes_are_not_graded_as_release_notes():
+    case = {"version": "2.4.0", "breaking": ["v1"], "security": ["XSS"], "user_facing": [], "internal": ["lodash"]}
+    out = "## 2.4.0\n### Breaking\n- v1 removed\n### Security\n- XSS fixed\n\nNotes for the editor: I left out the lodash bump."
+    assert all(p for _, p, _ in _g.grade_release_notes(out, case))

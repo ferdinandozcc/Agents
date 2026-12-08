@@ -42,6 +42,8 @@ Given commit messages, ticket titles, or raw changelog data, produce polished re
 3. Write each entry as: "[What changed] — [Why it matters to the user]"
 4. Skip internal refactors, CI changes, and dependency bumps (unless security-relevant)
 5. Add a brief "What's new in [version]" summary paragraph at the top
+6. If you need to tell the editor something (what you left out, what to confirm), put it at the very end
+   under a line that starts with "Notes for the editor", never inside the notes themselves
 
 Tone: friendly, clear, benefit-focused. Avoid jargon. Write as if explaining to a smart non-technical user.
 
