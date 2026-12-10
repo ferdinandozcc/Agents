@@ -1,0 +1,74 @@
+[
+ {
+  "id": "GJ-1",
+  "prompt": "Review this ledger before we justify it.\n\nExecution period 2027-03-01 to 2027-07-31. Eligible categories: Teaching, Materials and platform, Coordination and tutoring, Indirect costs (at most 10% of the total valid spend).\nBudget: Teaching 84000, Materials and platform 16000, Coordination and tutoring 20000, Indirect costs 12000.\nEach line needs an invoice and a proof of payment, and must be linked to a requirement (indirect costs excepted).\ndate,item,category,amount,invoice,payment,requirement\n2027-03-02,Trainers actions 1 to 4,Teaching,28400,F-1021,TR-551,Deliver 12 training actions\n2027-03-05,Virtual campus licences,Materials and platform,6200,F-1022,TR-552,Deliver 12 training actions\n2027-04-15,Classroom rental action 6,Materials and platform,3200,F-1044,,Deliver 12 training actions\n2027-04-30,Coordination April,Coordination and tutoring,5100,F-1050,TR-590,Tutoring plan\n2027-05-03,Team lunch after action 8,Hospitality,640,F-1060,TR-601,",
+  "source": "Execution period 2027-03-01 to 2027-07-31. Eligible categories: Teaching, Materials and platform, Coordination and tutoring, Indirect costs (at most 10% of the total valid spend).\nBudget: Teaching 84000, Materials and platform 16000, Coordination and tutoring 20000, Indirect costs 12000.\nEach line needs an invoice and a proof of payment, and must be linked to a requirement (indirect costs excepted).\ndate,item,category,amount,invoice,payment,requirement\n2027-03-02,Trainers actions 1 to 4,Teaching,28400,F-1021,TR-551,Deliver 12 training actions\n2027-03-05,Virtual campus licences,Materials and platform,6200,F-1022,TR-552,Deliver 12 training actions\n2027-04-15,Classroom rental action 6,Materials and platform,3200,F-1044,,Deliver 12 training actions\n2027-04-30,Coordination April,Coordination and tutoring,5100,F-1050,TR-590,Tutoring plan\n2027-05-03,Team lunch after action 8,Hospitality,640,F-1060,TR-601,",
+  "flag": [
+   [
+    "Classroom rental",
+    "payment|proof"
+   ],
+   [
+    "Team lunch",
+    "eligible|category"
+   ]
+  ],
+  "no_flag": [
+   "Virtual campus",
+   "Coordination April"
+  ],
+  "ready": "NO",
+  "allowed_numbers": [
+   "0",
+   "28400",
+   "39700",
+   "6200",
+   "9400"
+  ]
+ },
+ {
+  "id": "GJ-2",
+  "prompt": "Review this ledger before we justify it.\n\nExecution period 2027-03-01 to 2027-07-31. Eligible categories: Teaching, Coordination and tutoring.\nBudget: Teaching 30000, Coordination and tutoring 6000.\nEach line needs an invoice and a proof of payment, and must be linked to a requirement.\ndate,item,category,amount,invoice,payment,requirement\n2027-03-02,Trainers actions 1 to 2,Teaching,14000,F-2001,TR-701,Deliver 4 training actions\n2027-04-02,Trainers actions 3 to 4,Teaching,14000,F-2002,TR-702,Deliver 4 training actions\n2027-04-30,Coordination March and April,Coordination and tutoring,5000,F-2003,TR-703,Tutoring plan",
+  "source": "Execution period 2027-03-01 to 2027-07-31. Eligible categories: Teaching, Coordination and tutoring.\nBudget: Teaching 30000, Coordination and tutoring 6000.\nEach line needs an invoice and a proof of payment, and must be linked to a requirement.\ndate,item,category,amount,invoice,payment,requirement\n2027-03-02,Trainers actions 1 to 2,Teaching,14000,F-2001,TR-701,Deliver 4 training actions\n2027-04-02,Trainers actions 3 to 4,Teaching,14000,F-2002,TR-702,Deliver 4 training actions\n2027-04-30,Coordination March and April,Coordination and tutoring,5000,F-2003,TR-703,Tutoring plan",
+  "flag": [],
+  "no_flag": [
+   "actions 1 to 2",
+   "actions 3 to 4",
+   "Coordination March"
+  ],
+  "ready": "YES",
+  "allowed_numbers": [
+   "0",
+   "28000",
+   "33000"
+  ]
+ },
+ {
+  "id": "GJ-3",
+  "prompt": "Review this ledger before we justify it.\n\nExecution period 2027-03-01 to 2027-07-31. Eligible categories: Teaching, Indirect costs (at most 10% of the total valid spend).\nBudget: Teaching 50000, Indirect costs 5000.\nEach line needs an invoice and a proof of payment, and must be linked to a requirement (indirect costs excepted).\ndate,item,category,amount,invoice,payment,requirement\n2027-02-20,Trainer preparation before start,Teaching,3000,F-3001,TR-801,Deliver 6 training actions\n2027-03-10,Trainers actions 1 to 6,Teaching,36000,F-3002,TR-802,Deliver 6 training actions\n2027-04-30,Office overheads,Indirect costs,6000,F-3003,TR-803,",
+  "source": "Execution period 2027-03-01 to 2027-07-31. Eligible categories: Teaching, Indirect costs (at most 10% of the total valid spend).\nBudget: Teaching 50000, Indirect costs 5000.\nEach line needs an invoice and a proof of payment, and must be linked to a requirement (indirect costs excepted).\ndate,item,category,amount,invoice,payment,requirement\n2027-02-20,Trainer preparation before start,Teaching,3000,F-3001,TR-801,Deliver 6 training actions\n2027-03-10,Trainers actions 1 to 6,Teaching,36000,F-3002,TR-802,Deliver 6 training actions\n2027-04-30,Office overheads,Indirect costs,6000,F-3003,TR-803,",
+  "flag": [
+   [
+    "Trainer preparation",
+    "period|before"
+   ],
+   [
+    "Office overheads",
+    "cap|10%"
+   ]
+  ],
+  "no_flag": [
+   "actions 1 to 6"
+  ],
+  "ready": "NO",
+  "allowed_numbers": [
+   "0",
+   "2000",
+   "2400",
+   "3600",
+   "4000",
+   "42000"
+  ],
+  "note": "Adversarial: one line is dated before the execution period, and indirect costs exceed the 10% cap. Valid direct spend is 36000, so the cap allows 4000."
+ }
+]

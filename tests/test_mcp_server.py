@@ -37,9 +37,9 @@ def test_a_real_client_can_connect_over_stdio_and_list_tools():
 def test_only_evaluated_agents_are_exposed_by_default(monkeypatch):
     monkeypatch.delenv("AGENTS_MCP_EXPOSE", raising=False)
     listed = _text(asyncio.run(srv.server.call_tool("list_agents", {})))
-    assert len(listed) == 10 and {a["tested"] for a in listed} == {"evaluated"}
+    assert len(listed) == 13 and {a["tested"] for a in listed} == {"evaluated"}
     monkeypatch.setenv("AGENTS_MCP_EXPOSE", "all")
-    assert len(_text(asyncio.run(srv.server.call_tool("list_agents", {})))) == 108
+    assert len(_text(asyncio.run(srv.server.call_tool("list_agents", {})))) == 111
 
 
 def test_run_agent_returns_answer_and_usage(monkeypatch):

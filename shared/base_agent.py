@@ -3,7 +3,7 @@ shared/base_agent.py
 The one agent loop every agent in this repository extends.
 
 Subclasses set `system_prompt` and `tools` and override `handle_tool_call`.
-Everything that has to be right once, for 108 agents, lives here:
+Everything that has to be right once, for 111 agents, lives here:
 
 * configuration from the environment (model, token limit, iteration cap), never hardcoded
 * retries with backoff and a request timeout (the SDK's, configured, not re-implemented)

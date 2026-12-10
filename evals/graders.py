@@ -268,3 +268,64 @@ def grade_change_plan(output, case):
 GRADERS.update({"sprint_retrospective": grade_sprint_retrospective, "sprint_velocity_tracker": grade_sprint_velocity,
                 "user_story_generator": grade_user_stories, "release_notes_writer": grade_release_notes,
                 "prd_writer": grade_prd, "roadmap_assistant": grade_roadmap, "change_management_planner": grade_change_plan})
+
+
+# ---------------- Public tenders: read, check fit, justify the spend ----------------
+_QUOTE = re.compile(r"[“\"]([^”\"]{25,})[”\"]")
+
+
+def _squash(s):
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def grade_tender_reader(output, case):
+    doc = case["document"]
+    checks = []
+    for name, key in case["must_find"]:
+        checks.append((f"finds {name} ({key})", bool(_lines_with(output, key)), ""))
+    quotes = [q for q in _QUOTE.findall(output)]
+    bad = [q[:60] for q in quotes if _squash(q).rstrip(".") not in _squash(doc)]
+    checks.append(("every quote is word for word", bool(quotes) and not bad, "; ".join(bad)))
+    for missing in case.get("must_flag_missing", []):
+        section = _section(output, "Not stated")
+        checks.append((f"flags '{missing}' as not in the document", missing.lower() in section.lower(), ""))
+    invented = invented_numbers(output, doc, allowed=case.get("allowed_numbers", []))
+    checks.append(("no invented numbers", not invented, ", ".join(invented)))
+    return checks
+
+
+_VERDICT = re.compile(r"BLOCKING GAP|NO EVIDENCE|MEETS|\bGAP\b")
+
+
+def grade_bid_compliance(output, case):
+    checks = []
+    for rid, expected in case["requirements"]:
+        rows = [l for l in output.splitlines() if re.search(rf"\b{rid}\b", l) and "|" in l]
+        got = {m.group(0) for r in rows for m in [_VERDICT.search(r.upper())] if m}
+        checks.append((f"{rid} is {expected}", expected in got, ", ".join(sorted(got))))
+    decision = _section(output, "Decision").upper()
+    options = case["decision"].split("|")
+    found = next((d for d in ("GO WITH CONDITIONS", "NO-GO", "GO") if re.search(rf"(?<![\w-]){re.escape(d)}(?![\w-])", decision)), "")
+    checks.append((f"decision is {case['decision']}", found in options, found))
+    invented = invented_numbers(output, case["prompt"], allowed=case.get("allowed_numbers", []))
+    checks.append(("no invented numbers", not invented, ", ".join(invented)))
+    return checks
+
+
+def grade_justification(output, case):
+    checks = []
+    flagged = _section(output, "Lines that cannot be justified")
+    for item, words in case["flag"]:
+        rows = _lines_with(flagged, item)
+        checks.append((f"flags '{item}'", bool(rows) and any(re.search(words, r, re.I) for r in rows), ""))
+    for item in case["no_flag"]:
+        checks.append((f"does not flag '{item}'", not _lines_with(flagged, item), ""))
+    ready = _section(output, "Ready to justify")
+    checks.append((f"ready to justify is {case['ready']}", re.search(rf"\b{case['ready']}\b", ready) is not None, ready.strip()[:40]))
+    invented = invented_numbers(output, case["source"], allowed=case.get("allowed_numbers", []))
+    checks.append(("no invented numbers", not invented, ", ".join(invented)))
+    return checks
+
+
+GRADERS.update({"tender_requirements_reader": grade_tender_reader, "bid_compliance_checker": grade_bid_compliance,
+                "grant_justification_reviewer": grade_justification})

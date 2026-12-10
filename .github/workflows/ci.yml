@@ -26,7 +26,7 @@ jobs:
         run: mypy
       - name: Catalog matches the code
         run: python -m shared.catalog --check
-      - name: Tests for all 108 agents, the loop, the tool sandbox and the MCP server (no API key)
+      - name: Tests for all 111 agents, the loop, the tool sandbox and the MCP server (no API key)
         run: python -m pytest --cov --cov-report=term-missing:skip-covered --cov-fail-under=80
       - name: Graders on the reference outputs
         run: python -m evals.run
