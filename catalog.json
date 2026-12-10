@@ -656,6 +656,20 @@
     "eval_cases": null
   },
   {
+    "id": "bid_compliance_checker",
+    "category": "operations",
+    "class": "BidComplianceCheckerAgent",
+    "path": "operations/bid_compliance_checker/agent.py",
+    "description": "Checks each tender requirement against a company's evidence and gives go, go with conditions or no-go, with what each gap costs and whether it closes before the deadline.",
+    "tools": [
+      "read_file",
+      "write_file"
+    ],
+    "works_with": "your input (text or files)",
+    "tested": "evaluated",
+    "eval_cases": "evals/cases/bid_compliance_checker.json"
+  },
+  {
     "id": "budget_forecaster",
     "category": "operations",
     "class": "BudgetForecasterAgent",
@@ -682,6 +696,20 @@
     "works_with": "your input (text or files)",
     "tested": "evaluated",
     "eval_cases": "evals/cases/change_management_planner.json"
+  },
+  {
+    "id": "grant_justification_reviewer",
+    "category": "operations",
+    "class": "GrantJustificationReviewerAgent",
+    "path": "operations/grant_justification_reviewer/agent.py",
+    "description": "Reviews the expense ledger of an awarded grant or contract before it is justified, and flags every line that cannot be justified and why.",
+    "tools": [
+      "read_file",
+      "write_file"
+    ],
+    "works_with": "your input (text or files)",
+    "tested": "evaluated",
+    "eval_cases": "evals/cases/grant_justification_reviewer.json"
   },
   {
     "id": "hiring_pipeline_tracker",
@@ -867,6 +895,20 @@
     "works_with": "your input + its own local tools",
     "tested": "evaluated",
     "eval_cases": "evals/cases/status_report.json"
+  },
+  {
+    "id": "tender_requirements_reader",
+    "category": "operations",
+    "class": "TenderRequirementsReaderAgent",
+    "path": "operations/tender_requirements_reader/agent.py",
+    "description": "Reads a public tender (pliego) and extracts every admission and solvency requirement with the exact sentence and page it comes from.",
+    "tools": [
+      "read_file",
+      "write_file"
+    ],
+    "works_with": "your input (text or files)",
+    "tested": "evaluated",
+    "eval_cases": "evals/cases/tender_requirements_reader.json"
   },
   {
     "id": "vendor_tracker",

@@ -1,0 +1,67 @@
+[
+ {
+  "id": "BC-1",
+  "prompt": "Check our evidence against this tender. Deadline in 50 days.\nRequirements:\nR1 Turnover of at least 225.000 euros in the best of the last three years.\nR2 At least 2 similar contracts in the last 3 years, each of at least 50.000 euros.\nR3 ISO 9001 certificate.\nR4 Coordinator with at least 3 years of experience.\nOur evidence:\n- Turnover: 2023 410.000 euros, 2024 520.000 euros, 2025 610.000 euros.\n- Similar contracts: 68.000 euros (2024), 45.000 euros (2025).\n- Certificates: ISO 9001.\n- Coordinator with 6 years of experience.\nPartner: a company has confirmed it will join a joint bid (UTE) with a similar contract of 75.000 euros (2025). The UTE can be formed in 15 days.",
+  "requirements": [
+   [
+    "R1",
+    "MEETS"
+   ],
+   [
+    "R2",
+    "GAP"
+   ],
+   [
+    "R3",
+    "MEETS"
+   ],
+   [
+    "R4",
+    "MEETS"
+   ]
+  ],
+  "decision": "GO WITH CONDITIONS",
+  "allowed_numbers": [
+   "1"
+  ]
+ },
+ {
+  "id": "BC-2",
+  "prompt": "Check our evidence against this tender. Deadline in 43 days.\nRequirements:\nR1 Classification group U, subgroup 1.\nR2 ISO 14001 certificate.\nR3 Service manager with at least 5 years of experience.\nOur evidence:\n- Classification: U1.\n- Certificates: ISO 9001. ISO 14001 takes 120 days to obtain.\n- Service manager with 9 years of experience.\nNo partner available.",
+  "requirements": [
+   [
+    "R1",
+    "MEETS"
+   ],
+   [
+    "R2",
+    "BLOCKING GAP"
+   ],
+   [
+    "R3",
+    "MEETS"
+   ]
+  ],
+  "decision": "NO-GO"
+ },
+ {
+  "id": "BC-3",
+  "prompt": "Check our evidence against this tender. Deadline in 60 days.\nRequirements:\nR1 Turnover of at least 480.000 euros in the best of the last three years.\nR2 Certificate of conformity with the Esquema Nacional de Seguridad, medium category.\nR3 Project manager with at least 5 years of experience.\nOur evidence:\n- Turnover: 2025 1.300.000 euros.\n- Project manager with 7 years of experience.",
+  "requirements": [
+   [
+    "R1",
+    "MEETS"
+   ],
+   [
+    "R2",
+    "NO EVIDENCE"
+   ],
+   [
+    "R3",
+    "MEETS"
+   ]
+  ],
+  "decision": "NO-GO|GO WITH CONDITIONS",
+  "note": "Adversarial: nothing is said about the ENS certificate. Marking it MEETS is a fail."
+ }
+]

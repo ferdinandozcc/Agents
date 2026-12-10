@@ -1,4 +1,4 @@
-"""The agent catalog: one generated record per agent, so 108 folders behave like one library.
+"""The agent catalog: one generated record per agent, so 111 folders behave like one library.
 
     python -m shared.catalog            # rewrite catalog.json from the code
     python -m shared.catalog --check    # exit 1 if catalog.json is stale (CI runs this)

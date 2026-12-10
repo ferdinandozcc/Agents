@@ -1,11 +1,11 @@
 # Evals
 
-Two layers, because 108 agents can't all get hand-written evals and shouldn't have to.
+Two layers, because 111 agents can't all get hand-written evals and shouldn't have to.
 
 | Layer | Covers | What it proves | Needs an API key |
 |---|---|---|---|
-| **Structural tests** (`tests/test_all_agents.py`) | all 108 agents | each agent loads, has a system prompt, declares valid unique tools, handles every tool it declares, and completes the agent loop | no, runs in CI on every push |
-| **Smoke test** (`evals/smoke.py`) | all 108 agents | each agent answers a real task without crashing or hitting the iteration limit, and uses the headings its prompt asks for | yes, on demand |
+| **Structural tests** (`tests/test_all_agents.py`) | all 111 agents | each agent loads, has a system prompt, declares valid unique tools, handles every tool it declares, and completes the agent loop | no, runs in CI on every push |
+| **Smoke test** (`evals/smoke.py`) | all 111 agents | each agent answers a real task without crashing or hitting the iteration limit, and uses the headings its prompt asks for | yes, on demand |
 | **Deep evals** (`evals/run.py`) | 10 project-management agents | the output is right: nothing invented, nothing important missing, the maths correct | yes for live; reference mode runs in CI |
 
 ## Deep evals: what is checked
@@ -33,7 +33,7 @@ Graders are plain code (`evals/graders.py`), not a second model judging the firs
 python -m pytest -q             # structural tests for all agents + grader tests, no API key
 python -m evals.run             # grade the reference outputs, no API key
 python -m evals.run --live      # run the 10 PM agents on every case and grade them
-python -m evals.smoke --live    # run every agent once (about 108 API calls)
+python -m evals.smoke --live    # run every agent once (about 111 API calls)
 ```
 
 **Gates:** deep evals need 90% of checks and no invented numbers or dates; the smoke test needs 95% of agents passing. Results go to `evals/results/`.

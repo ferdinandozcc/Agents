@@ -6,7 +6,7 @@
 Each agent gets one short task built from its own description. The checks are deliberately light:
 the agent answers, does not hit the iteration limit, and uses the section headings its prompt asks for.
 This catches broken agents and prompt regressions; it does not judge quality. Quality is what
-evals/run.py checks for the ten project-management agents.
+evals/run.py checks for the thirteen evaluated agents.
 
 Writes evals/results/smoke.md. Exits with an error if fewer than 95% of agents pass.
 """

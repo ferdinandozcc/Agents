@@ -1,4 +1,4 @@
-"""CLI, catalog and helpers: the parts that turn 108 folders into one library."""
+"""CLI, catalog and helpers: the parts that turn 111 folders into one library."""
 import json
 import os
 import sys
@@ -17,14 +17,14 @@ from shared import catalog, cli, tools, utils  # noqa: E402
 def test_catalog_is_current_and_complete():
     assert catalog.main(["--check"]) == 0
     records = json.loads(catalog.CATALOG.read_text())
-    assert len(records) == 108 and len({r["id"] for r in records}) == 108
-    assert sum(r["tested"] == "evaluated" for r in records) == 10
+    assert len(records) == 111 and len({r["id"] for r in records}) == 111
+    assert sum(r["tested"] == "evaluated" for r in records) == 13
     assert all(r["description"] and r["class"] for r in records)
 
 
 def test_cli_list_filters(capsys):
     cli.main(["list", "--tested", "evaluated"])
-    assert len(capsys.readouterr().out.strip().splitlines()) == 10
+    assert len(capsys.readouterr().out.strip().splitlines()) == 13
 
 
 def test_cli_show_and_unknown(capsys):

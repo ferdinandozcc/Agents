@@ -50,7 +50,7 @@ def test_risk_register_catches_wrong_score_order_and_missing_flag():
 
 
 def test_every_good_reference_passes_and_every_bad_one_fails():
-    """Covers all ten agents: each good reference passes every check, each bad one fails at least two."""
+    """Covers every evaluated agent: each good reference passes every check, each bad one fails at least two."""
     for f in sorted((ROOT / "evals" / "cases").glob("*.json")):
         agent = f.stem
         for c in json.loads(f.read_text()):

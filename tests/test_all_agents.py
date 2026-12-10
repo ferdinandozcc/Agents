@@ -16,7 +16,7 @@ IDS = [str(p.relative_to(ROOT).parent) for p in PATHS]
 
 
 def test_finds_all_agents():
-    assert len(PATHS) == 108
+    assert len(PATHS) == 111
 
 
 @pytest.fixture(params=PATHS, ids=IDS)

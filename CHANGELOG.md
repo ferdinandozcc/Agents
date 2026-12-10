@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-10
+
+- Three evaluated agents for public tenders in `operations/`: `tender_requirements_reader`, `bid_compliance_checker` and `grant_justification_reviewer`. Each has three eval cases, one of them adversarial, plus graders and reference outputs. The library is now 111 agents, 13 of them evaluated.
+
 ## 2.0.0 (2026-12-08)
 
 **Security**

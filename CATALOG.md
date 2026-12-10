@@ -29,13 +29,16 @@ Every agent works on what you give it: pasted text or files in its workspace. So
 | [pricing_strategy_advisor](product/pricing_strategy_advisor/) | Analyzes pricing models and recommends adjustments | your input + the public web | structural |
 | [tech_debt_tracker](product/tech_debt_tracker/) | Catalogs debt, estimates impact, and prioritizes paydown | your input (text or files) | structural |
 
-## Operations and programme management (16)
+## Operations and programme management (19)
 
 | Agent | What it does | Works with | Tested |
 |---|---|---|---|
+| [bid_compliance_checker](operations/bid_compliance_checker/) | Checks each tender requirement against a company's evidence and gives go, go with conditions or no-go, with what each gap costs and whether it closes before the deadline | your input (text or files) | evaluated |
 | [change_management_planner](operations/change_management_planner/) | Plans org change with stakeholder comms and training plans | your input (text or files) | evaluated |
+| [grant_justification_reviewer](operations/grant_justification_reviewer/) | Reviews the expense ledger of an awarded grant or contract before it is justified, and flags every line that cannot be justified and why | your input (text or files) | evaluated |
 | [risk_register_manager](operations/risk_register_manager/) | Maintains a live risk register with scoring and mitigations | your input (text or files) | evaluated |
 | [status_report](operations/status_report/) | Collects team updates and drafts weekly program status reports | your input + its own local tools | evaluated |
+| [tender_requirements_reader](operations/tender_requirements_reader/) | Reads a public tender (pliego) and extracts every admission and solvency requirement with the exact sentence and page it comes from | your input (text or files) | evaluated |
 | [audit_trail](operations/audit_trail/) | Logs key decisions and actions for compliance audits | your input (text or files) | structural |
 | [budget_forecaster](operations/budget_forecaster/) | Projects spend vs budget and flags department variances | your input (text or files) | structural |
 | [hiring_pipeline_tracker](operations/hiring_pipeline_tracker/) | Tracks candidates across stages and surfaces pipeline bottlenecks | your input (text or files) | structural |

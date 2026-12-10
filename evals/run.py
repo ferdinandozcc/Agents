@@ -28,6 +28,9 @@ AGENTS = {
     "prd_writer": ("product/prd_writer/agent.py", "PRDWriterAgent"),
     "roadmap_assistant": ("product/roadmap_assistant/agent.py", "RoadmapAssistantAgent"),
     "change_management_planner": ("operations/change_management_planner/agent.py", "ChangeManagementPlannerAgent"),
+    "tender_requirements_reader": ("operations/tender_requirements_reader/agent.py", "TenderRequirementsReaderAgent"),
+    "bid_compliance_checker": ("operations/bid_compliance_checker/agent.py", "BidComplianceCheckerAgent"),
+    "grant_justification_reviewer": ("operations/grant_justification_reviewer/agent.py", "GrantJustificationReviewerAgent"),
 }
 CRITICAL = ("no invented numbers", "no invented dates")
 PASS_RATE = 0.90
@@ -82,7 +85,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--live", action="store_true")
     ap.add_argument("--only", nargs="*", default=None,
-                    help="agent ids to evaluate (default: all ten); CI passes the agents a pull request changed")
+                    help="agent ids to evaluate (default: all evaluated agents); CI passes the agents a pull request changed")
     args = ap.parse_args()
     selected = [a for a in AGENTS if args.only is None or a in args.only]
     if args.only is not None and not selected:

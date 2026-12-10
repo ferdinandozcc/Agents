@@ -1,6 +1,6 @@
 # Agents
 
-108 task agents for product, delivery and operations work, built on one shared and tested loop. Ten of them are evaluated for correctness on every change and can be called from any MCP client.
+111 task agents for product, delivery and operations work, built on one shared and tested loop. Thirteen of them are evaluated for correctness on every change and can be called from any MCP client.
 
 [![CI](https://github.com/ferdinandozcc/Agents/actions/workflows/ci.yml/badge.svg)](https://github.com/ferdinandozcc/Agents/actions/workflows/ci.yml)
 
@@ -8,7 +8,7 @@
 
 Each agent is a system prompt plus a set of tools, running on the same loop in [`shared/base_agent.py`](shared/base_agent.py). Agents work on what you give them: pasted text or files in their workspace. Nineteen can also read the public web, and fifteen keep local state with their own tools. None connects to company systems out of the box; that is a connector you add. The full list, with what each agent reads and how far it is tested, is in [CATALOG.md](CATALOG.md).
 
-The ten evaluated agents are the project-management ones: status report, meeting notes, risk register, sprint retrospective, sprint velocity, user stories, release notes, PRD, RICE roadmap and change plan. Their evals check that nothing is invented, nothing important is missing and the arithmetic is right.
+Ten evaluated agents are the project-management ones: status report, meeting notes, risk register, sprint retrospective, sprint velocity, user stories, release notes, PRD, RICE roadmap and change plan. Three more cover public tenders: reading a tender with word-for-word quotes, checking a company's evidence against it, and reviewing the spend before it is justified. Their evals check that nothing is invented, nothing important is missing and the arithmetic is right. Each tender agent also has an adversarial case, such as a turnover figure that sits in an annex nobody provided. The same steps run as a working product in [bid-desk](https://github.com/ferdinandozcc/bid-desk).
 
 ## If you have five minutes
 
@@ -43,9 +43,9 @@ In Claude Code, the repo's [`.mcp.json`](.mcp.json) registers the MCP server, so
 
 | Level | Agents | What it checks | When |
 |---|---|---|---|
-| Structural | 108 | Loads, has its own prompt, declares valid tools, handles every tool, completes the loop | Every push, no API key |
-| Evaluated | 10 | Nothing invented, nothing important missing, arithmetic correct | Reference outputs on every push; live on every PR that touches them |
-| Smoke | 108 | Answers a realistic task without hitting the iteration limit | On demand |
+| Structural | 111 | Loads, has its own prompt, declares valid tools, handles every tool, completes the loop | Every push, no API key |
+| Evaluated | 13 | Nothing invented, nothing important missing, arithmetic correct | Reference outputs on every push; live on every PR that touches them |
+| Smoke | 111 | Answers a realistic task without hitting the iteration limit | On demand |
 
 ```bash
 python -m pytest                                  # 482 tests, no API key needed
@@ -61,7 +61,7 @@ CI also runs ruff, mypy on the shared code, an 80% coverage floor, and fails if 
  Claude Code / Desktop ──► MCP server ──┐
  command line ──────────────────────────┤
                                         ▼
-                    catalog ── 108 agents (prompt + tools)
+                    catalog ── 111 agents (prompt + tools)
                                         │ extend
                                         ▼
                     shared/base_agent.py   config · retries · caching · tool errors · usage · traces
