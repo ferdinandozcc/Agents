@@ -339,13 +339,15 @@ def grade_justification(output, case):
         names = [item] + alias
         rows = [r for n in names for r in _lines_with(text if alias else flagged, n)]
         checks.append((f"flags '{item}'", any(re.search(words, r, re.I) for r in rows), ""))
+    flagged_items = "\n".join(_table_cells(flagged, "Item"))
     for item in case["no_flag"]:
-        checks.append((f"does not flag '{item}'", not _lines_with(flagged, item), ""))
+        checks.append((f"does not flag '{item}'", not _lines_with(flagged_items, item), ""))
     amounts = _table_cells(flagged, "Amount")
     bad = invented_numbers("\n".join(amounts), _no_thousands(case["source"]))
     checks.append(("flagged lines keep the ledger's amounts", not bad, ", ".join(bad)))
     checks.append((f"justifiable total is {case['valid_total']}", str(case["valid_total"]) in text, ""))
-    ready = _section(text, "Ready to justify")
+    m = re.search(r"^#+\s*Ready to justify.*?(?=^#+\s|\Z)", text, re.M | re.S)
+    ready = m.group(0) if m else ""
     checks.append((f"ready to justify is {case['ready']}", re.search(rf"\b{case['ready']}\b", ready) is not None, ready.strip()[:40]))
     return checks
 

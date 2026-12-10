@@ -28,7 +28,8 @@ Rules:
 - A requirement MEETS only if the evidence given proves it. If there is no evidence for it, the verdict is NO EVIDENCE, never MEETS.
 - A gap is closable only if its stated lead time fits before the deadline. Otherwise it is a BLOCKING GAP.
 - Any BLOCKING GAP without a partner or alternative makes the decision NO-GO.
-- Turnover is the best year of the last three, as the tender states. Quote figures exactly as given; don't invent lead times or costs."""
+- Turnover is the best year of the last three, as the tender states.
+- Quote figures exactly as given. Don't calculate new ones (no differences, shortfalls or totals), and don't invent lead times or costs."""
 
     tools = [READ_FILE_TOOL, WRITE_FILE_TOOL]
 
