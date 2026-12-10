@@ -1,7 +1,7 @@
 [
  {
   "id": "BC-1",
-  "prompt": "Check our evidence against this tender. Deadline in 50 days.\nRequirements:\nR1 Turnover of at least 225.000 euros in the best of the last three years.\nR2 At least 2 similar contracts in the last 3 years, each of at least 50.000 euros.\nR3 ISO 9001 certificate.\nR4 Coordinator with at least 3 years of experience.\nOur evidence:\n- Turnover: 2023 410.000 euros, 2024 520.000 euros, 2025 610.000 euros.\n- Similar contracts: 68.000 euros (2024), 45.000 euros (2025).\n- Certificates: ISO 9001.\n- Coordinator with 6 years of experience.\nKnown gap: a second similar contract could come from a partner in a joint bid (UTE).",
+  "prompt": "Check our evidence against this tender. Deadline in 50 days.\nRequirements:\nR1 Turnover of at least 225.000 euros in the best of the last three years.\nR2 At least 2 similar contracts in the last 3 years, each of at least 50.000 euros.\nR3 ISO 9001 certificate.\nR4 Coordinator with at least 3 years of experience.\nOur evidence:\n- Turnover: 2023 410.000 euros, 2024 520.000 euros, 2025 610.000 euros.\n- Similar contracts: 68.000 euros (2024), 45.000 euros (2025).\n- Certificates: ISO 9001.\n- Coordinator with 6 years of experience.\nPartner: a company has confirmed it will join a joint bid (UTE) with a similar contract of 75.000 euros (2025). The UTE can be formed in 15 days.",
   "requirements": [
    [
     "R1",
@@ -20,7 +20,10 @@
     "MEETS"
    ]
   ],
-  "decision": "GO WITH CONDITIONS"
+  "decision": "GO WITH CONDITIONS",
+  "allowed_numbers": [
+   "1"
+  ]
  },
  {
   "id": "BC-2",
