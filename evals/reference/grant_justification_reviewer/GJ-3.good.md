@@ -10,5 +10,7 @@
 | Teaching | 36000 | 50000 | |
 | Indirect costs | 4000 | 5000 | 2000 above the 10% cap |
 
+Valid spend in total, with indirect costs at the cap: 40000.
+
 ## Ready to justify?
 NO. Remove the preparation line and justify only 4000 of the overheads.

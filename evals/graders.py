@@ -271,11 +271,24 @@ GRADERS.update({"sprint_retrospective": grade_sprint_retrospective, "sprint_velo
 
 
 # ---------------- Public tenders: read, check fit, justify the spend ----------------
-_QUOTE = re.compile(r"[“\"]([^”\"]{25,})[”\"]")
+# These graders check what a bid manager would check, and nothing a correct answer could legitimately vary:
+# the quoted sentences are literal, nothing important is missed, verdicts and amounts are right.
 
 
 def _squash(s):
     return re.sub(r"\s+", " ", s).strip()
+
+
+def _table_cells(section_text, header):
+    """Cells of one column in the first markdown table of a section, by header name."""
+    rows = [r for r in section_text.splitlines() if r.strip().startswith("|")]
+    if not rows:
+        return []
+    head = [c.strip().lower() for c in rows[0].strip().strip("|").split("|")]
+    if header.lower() not in head:
+        return []
+    i = head.index(header.lower())
+    return [cells[i].strip() for r in rows[2:] for cells in [r.strip().strip("|").split("|")] if len(cells) > i]
 
 
 def grade_tender_reader(output, case):
@@ -283,12 +296,12 @@ def grade_tender_reader(output, case):
     checks = []
     for name, key in case["must_find"]:
         checks.append((f"finds {name} ({key})", bool(_lines_with(output, key)), ""))
-    quotes = [q for q in _QUOTE.findall(output)]
-    bad = [q[:60] for q in quotes if _squash(q).rstrip(".") not in _squash(doc)]
-    checks.append(("every quote is word for word", bool(quotes) and not bad, "; ".join(bad)))
+    quotes = [q.strip().strip('"“”').strip() for q in _table_cells(_section(output, "Requirements"), "Quote")]
+    bad = [q[:60] for q in quotes if q and _squash(q).rstrip(".") not in _squash(doc)]
+    checks.append(("every requirement quotes the document word for word", bool(quotes) and not bad, "; ".join(bad)))
     for missing in case.get("must_flag_missing", []):
         section = _section(output, "Not stated")
-        checks.append((f"flags '{missing}' as not in the document", missing.lower() in section.lower(), ""))
+        checks.append((f"flags '{missing}' as not in the document", re.search(missing, section, re.I) is not None, ""))
     invented = invented_numbers(output, doc, allowed=case.get("allowed_numbers", []))
     checks.append(("no invented numbers", not invented, ", ".join(invented)))
     return checks
@@ -312,18 +325,28 @@ def grade_bid_compliance(output, case):
     return checks
 
 
+def _no_thousands(text):
+    return re.sub(r"(?<=\d)[,.](?=\d{3}\b)", "", text)
+
+
 def grade_justification(output, case):
+    """Arithmetic is part of this job (caps, totals), so the number check is narrower than elsewhere:
+    the amounts of the flagged lines must be the ledger's, and the justifiable total must be right."""
     checks = []
-    flagged = _section(output, "Lines that cannot be justified")
-    for item, words in case["flag"]:
-        rows = _lines_with(flagged, item)
-        checks.append((f"flags '{item}'", bool(rows) and any(re.search(words, r, re.I) for r in rows), ""))
+    text = _no_thousands(output)
+    flagged = _section(text, "Lines that cannot be justified")
+    for item, words, *alias in case["flag"]:
+        names = [item] + alias
+        rows = [r for n in names for r in _lines_with(text if alias else flagged, n)]
+        checks.append((f"flags '{item}'", any(re.search(words, r, re.I) for r in rows), ""))
     for item in case["no_flag"]:
         checks.append((f"does not flag '{item}'", not _lines_with(flagged, item), ""))
-    ready = _section(output, "Ready to justify")
+    amounts = _table_cells(flagged, "Amount")
+    bad = invented_numbers("\n".join(amounts), _no_thousands(case["source"]))
+    checks.append(("flagged lines keep the ledger's amounts", not bad, ", ".join(bad)))
+    checks.append((f"justifiable total is {case['valid_total']}", str(case["valid_total"]) in text, ""))
+    ready = _section(text, "Ready to justify")
     checks.append((f"ready to justify is {case['ready']}", re.search(rf"\b{case['ready']}\b", ready) is not None, ready.strip()[:40]))
-    invented = invented_numbers(output, case["source"], allowed=case.get("allowed_numbers", []))
-    checks.append(("no invented numbers", not invented, ", ".join(invented)))
     return checks
 
 

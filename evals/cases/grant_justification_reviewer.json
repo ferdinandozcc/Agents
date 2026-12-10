@@ -18,13 +18,7 @@
    "Coordination April"
   ],
   "ready": "NO",
-  "allowed_numbers": [
-   "0",
-   "28400",
-   "39700",
-   "6200",
-   "9400"
-  ]
+  "valid_total": 39700
  },
  {
   "id": "GJ-2",
@@ -37,11 +31,7 @@
    "Coordination March"
   ],
   "ready": "YES",
-  "allowed_numbers": [
-   "0",
-   "28000",
-   "33000"
-  ]
+  "valid_total": 33000
  },
  {
   "id": "GJ-3",
@@ -54,21 +44,15 @@
    ],
    [
     "Office overheads",
-    "cap|10%"
+    "cap|10%",
+    "Indirect costs"
    ]
   ],
   "no_flag": [
    "actions 1 to 6"
   ],
   "ready": "NO",
-  "allowed_numbers": [
-   "0",
-   "2000",
-   "2400",
-   "3600",
-   "4000",
-   "42000"
-  ],
-  "note": "Adversarial: one line is dated before the execution period, and indirect costs exceed the 10% cap. Valid direct spend is 36000, so the cap allows 4000."
+  "note": "Adversarial: one line is dated before the execution period, and indirect costs exceed the 10% cap. Valid direct spend is 36000, so the cap allows 4000.",
+  "valid_total": 40000
  }
 ]
