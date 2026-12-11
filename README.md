@@ -1,6 +1,6 @@
 # Agents
 
-111 task agents for product, delivery and operations work, built on one shared and tested loop. Thirteen of them are evaluated for correctness on every change and can be called from any MCP client.
+111 written procedures for product, delivery and operations work, each one a task an AI can run on one shared and tested loop. They are called agents here, but they are not 111 bots acting on their own: each is a short set of instructions and a few tools, and the loop, the tests and the guardrails are shared. Thirteen of them are evaluated for correctness on every change and can be called from any MCP client.
 
 [![CI](https://github.com/ferdinandozcc/Agents/actions/workflows/ci.yml/badge.svg)](https://github.com/ferdinandozcc/Agents/actions/workflows/ci.yml)
 
@@ -9,6 +9,17 @@
 Each agent is a system prompt plus a set of tools, running on the same loop in [`shared/base_agent.py`](shared/base_agent.py). Agents work on what you give them: pasted text or files in their workspace. Nineteen can also read the public web, and fifteen keep local state with their own tools. None connects to company systems out of the box; that is a connector you add. The full list, with what each agent reads and how far it is tested, is in [CATALOG.md](CATALOG.md).
 
 Ten evaluated agents are the project-management ones: status report, meeting notes, risk register, sprint retrospective, sprint velocity, user stories, release notes, PRD, RICE roadmap and change plan. Three more cover public tenders: reading a tender with word-for-word quotes, checking a company's evidence against it, and reviewing the spend before it is justified. Their evals check that nothing is invented, nothing important is missing and the arithmetic is right. Each tender agent also has an adversarial case, such as a turnover figure that sits in an annex nobody provided. The same steps run as a working product in [bid-desk](https://github.com/ferdinandozcc/bid-desk).
+
+## What the AI doesn't do here
+
+Most of the work in this repo is deciding what the model is not trusted with.
+
+- **It doesn't invent numbers or dates.** The graders fail any output that states a number or date the input doesn't contain.
+- **It doesn't reach company systems on its own.** No agent connects to Jira, email or a CRM out of the box; a connector is a deliberate addition.
+- **It doesn't act outside its workspace.** Tool arguments come from the model, so they are treated as untrusted: files stay in the workspace and requests to private or metadata addresses are refused.
+- **It doesn't approve its own changes.** A pull request that changes an evaluated agent runs its live evals before it can merge, and a person reviews it.
+
+The value is in the instructions and the checks, not in the number of agents. Adding one is a prompt, a few tools and, if others depend on it, eval cases; the loop stays the same.
 
 ## If you have five minutes
 
