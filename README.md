@@ -76,6 +76,8 @@ A grader can be wrong in two ways, and both have happened here.
 - **Too strict.** On 10 December the first live run of the tender agents failed correct answers on form. A quote was searched across the whole text instead of its column, "annex III" wasn't accepted for "anexo III", and the arithmetic the spend review needs counted as invented. The live gate failed three times before the graders checked what matters, and the reasons are in the commit history.
 - **Too loose.** An answer that only repeats its input invents nothing and drops nothing, so it passes every check that guards against that. `python -m evals.baseline` grades that copy for every case. Overall it passes 42% of checks. The highest is 71%, for sprint retrospective, against a gate of 90%, and a test fails if any agent ever reaches it.
 
+On 12 December the real agents scored **143 of 144 checks (99%)** in a live run with the tightened graders ([run](https://github.com/ferdinandozcc/Agents/actions/runs/48974586500)), against 42% for a copy of the input. The one miss was the roadmap assistant not naming a quick win.
+
 The first baseline run found two loose checks. A status report with no overall status line passed "overall status not green", and the tender reader counted a requirement as found if it appeared anywhere. Both were tightened.
 
 | Agent | A copy of the input passes | Checks that measure the agent's work |
