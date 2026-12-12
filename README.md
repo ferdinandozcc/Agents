@@ -78,6 +78,8 @@ A grader can be wrong in two ways, and both have happened here.
 
 On 12 December the real agents scored **143 of 144 checks (99%)** in a live run with the tightened graders ([run](https://github.com/ferdinandozcc/Agents/actions/runs/48974586500)), against 42% for a copy of the input. The one miss was the roadmap assistant not naming a quick win.
 
+The first pass^3 run, the same day, ran every case three times: 427 of 432 checks (99%), but only **19 of 22 cases met the bar in all three runs (86%)**. One good run had hidden that. The roadmap assistant ranked the backlog wrongly in one run, because its scoring tool expected reach on a 1 to 10 scale and silently filled missing values with defaults. The ranking is now computed in code on the user's own scale, a missing value is returned as an error instead of a guess, and the prompt keeps the tool's order. The change planner and the spend reviewer each missed one check once.
+
 The first baseline run found two loose checks. A status report with no overall status line passed "overall status not green", and the tender reader counted a requirement as found if it appeared anywhere. Both were tightened.
 
 | Agent | A copy of the input passes | Checks that measure the agent's work |

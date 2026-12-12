@@ -2,6 +2,9 @@
 
 ## 2026-12-12
 
+- **First pass^3 run:** 19 of 22 cases met the bar in all three runs (86%), against 99% of checks overall. The roadmap assistant ranked the backlog wrongly in one run.
+- **Roadmap ranking in code.** The scoring tool takes values on the user's own scale, returns missing values as an error instead of filling defaults, and ranks in code; the prompt keeps the tool's order.
+- The manual live-evals workflow can run only some agents (`only`).
 - **Graders are tested against a copy of the input.** `python -m evals.baseline` shows what an answer that only repeats its input scores: 42% of checks overall, and never the 90% gate. A test keeps it that way, and requires every agent to have at least two checks the copy fails.
 - Two loose checks found by the baseline and tightened: the status report now needs an overall status line, and the tender reader must list each requirement, not only mention it. With them, a copy of the input went from 50% to 42% of checks.
 - **A planted number must be caught.** A mutation test adds an invented number to every good reference that has a number check, and the grader must fail it.
