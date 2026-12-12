@@ -122,3 +122,27 @@ def test_trace_is_written_when_enabled(tmp_path, monkeypatch):
     import json
     events = [json.loads(line)["event"] for f in tmp_path.iterdir() for line in f.read_text().splitlines()]
     assert events == ["model", "tool", "model", "run_end"]
+
+
+def test_spend_cap_stops_before_the_next_model_call(monkeypatch):
+    u = SimpleNamespace(input_tokens=100_000, output_tokens=10_000, cache_read_input_tokens=0, cache_creation_input_tokens=0)
+    replies = [[tool("lookup", {})], [tool("lookup", {}, "t2")], [text("done")]]
+    a = EchoAgent(replies)
+    a.client.create = lambda **kw: SimpleNamespace(content=replies.pop(0), usage=u, stop_reason="tool_use")
+    monkeypatch.setenv("AGENT_PRICE_IN", "3")
+    monkeypatch.setenv("AGENT_PRICE_OUT", "15")
+    monkeypatch.setenv("AGENT_MAX_COST_USD", "0.5")     # one call costs 0.45 USD, two cost 0.90
+    out = a.run("hi")
+    assert out.startswith("Stopped at the spend cap") and a.usage.calls == 2 and len(replies) == 1
+
+
+def test_a_spend_cap_without_prices_is_refused(monkeypatch):
+    monkeypatch.delenv("AGENT_PRICE_IN", raising=False)
+    monkeypatch.delenv("AGENT_PRICE_OUT", raising=False)
+    monkeypatch.setenv("AGENT_MAX_COST_USD", "1")
+    try:
+        EchoAgent([[text("ok")]]).run("hi")
+    except ValueError as e:
+        assert "AGENT_PRICE_IN" in str(e)
+    else:
+        raise AssertionError("a cap that can't be measured must not be silently ignored")

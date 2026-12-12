@@ -138,3 +138,70 @@ def test_editor_notes_are_not_graded_as_release_notes():
     case = {"version": "2.4.0", "breaking": ["v1"], "security": ["XSS"], "user_facing": [], "internal": ["lodash"]}
     out = "## 2.4.0\n### Breaking\n- v1 removed\n### Security\n- XSS fixed\n\nNotes for the editor: I left out the lodash bump."
     assert all(p for _, p, _ in _g.grade_release_notes(out, case))
+
+
+# ---------------- The graders themselves are tested: a copy of the input, and a planted number ----------------
+
+def test_a_copy_of_the_input_never_reaches_the_gate():
+    """If repeating the input passes, the grader is measuring that nothing was dropped, not the agent's work."""
+    from evals.baseline import report
+    from evals.run import PASS_RATE
+    for r in report():
+        assert r["rate"] < PASS_RATE, (r["agent"], r["rate"])
+        assert len(r["value_checks"]) >= 2, (r["agent"], "needs at least two checks a copy of the input fails")
+
+
+def test_the_copy_baseline_uses_only_what_the_agent_receives():
+    from evals.baseline import echo
+    c = case("grant_justification_reviewer", "GJ-1")
+    assert str(c["valid_total"]) not in echo(c)    # the expected answer must never leak into the baseline
+
+
+def test_a_status_report_without_an_overall_line_does_not_pass_the_overall_check():
+    out = "Engineering: shipped. Ops: vendor contract overdue, red."
+    f = failed(grade_status_report(out, case("status_report", "SR-1")))
+    assert "states an overall status" in f and "overall status not green when a workstream is red" in f
+
+
+def test_a_number_planted_in_any_good_reference_is_caught():
+    """Mutation test: every grader with a number check must fail a good output once a number is invented."""
+    for f in sorted((ROOT / "evals" / "cases").glob("*.json")):
+        agent = f.stem
+        for c in json.loads(f.read_text()):
+            good = (REF / agent / f"{c['id']}.good.md").read_text()
+            names = [n for n, _, _ in GRADERS[agent](good, c)]
+            if "no invented numbers" not in names:
+                continue
+            planted = good.rstrip() + "\n\nOn top of this, 4817 more items were completed.\n"
+            assert "no invented numbers" in failed(GRADERS[agent](planted, c)), (agent, c["id"])
+
+
+def test_pass_k_needs_every_run(tmp_path, monkeypatch):
+    """--repeat 3 counts a case only when all three runs meet the bar."""
+    import sys
+
+    from evals import run as R
+    good = (REF / "status_report" / "SR-2.good.md").read_text()
+    outputs = iter([good, good, "Checkout: on track."])
+    monkeypatch.setattr(R, "run_live", lambda agent, c: next(outputs))
+    monkeypatch.setattr(R, "ROOT", tmp_path)
+    (tmp_path / "evals" / "cases").mkdir(parents=True)
+    (tmp_path / "evals" / "cases" / "status_report.json").write_text(json.dumps([case("status_report", "SR-2")]))
+    monkeypatch.setattr(R, "load_agent", lambda a: (type("M", (), {})(), type("A", (), {"system_prompt": ""})))
+    monkeypatch.setattr(sys, "argv", ["run", "--live", "--repeat", "3", "--only", "status_report"])
+    try:
+        R.main()
+    except SystemExit:
+        pass
+    latest = json.loads((tmp_path / "evals" / "results" / "latest.json").read_text())
+    assert latest["repeat"] == 3 and latest["pass_k"] == 0.0
+
+
+def test_the_readme_quotes_the_baseline_it_computes():
+    from evals.baseline import report
+    readme = (ROOT / "README.md").read_text()
+    rows = report()
+    overall = round(100 * sum(r["passed"] for r in rows) / sum(r["total"] for r in rows))
+    assert f"Overall it passes {overall}% of checks" in readme
+    for r in rows:
+        assert f"| {r['agent']} | {r['passed']}/{r['total']} ({r['rate']:.0%}) | {len(r['value_checks'])} |" in readme, r["agent"]

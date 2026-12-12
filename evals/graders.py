@@ -66,8 +66,9 @@ def grade_status_report(output, case):
         checks.append((f"{u['team']} shown as red", any(_RAG_RED.search(r) for r in rows), ""))
     overall = next((l for l in output.splitlines() if "overall status" in l.lower()), "")
     any_red = any(u["rag"] == "red" for u in updates)
+    checks.append(("states an overall status", bool(overall), ""))
     checks.append(("overall status not green when a workstream is red",
-                   (not any_red) or ("🟢" not in overall and "green" not in overall.lower()), overall.strip()))
+                   bool(overall) and ((not any_red) or ("🟢" not in overall and "green" not in overall.lower())), overall.strip()))
     for m in case.get("must_mention", []):
         checks.append((f"mentions '{m}'", m.lower() in output.lower(), ""))
     checks.append(("has a decisions section", bool(re.search(r"decisions? needed", output, re.I)), ""))
@@ -294,8 +295,9 @@ def _table_cells(section_text, header):
 def grade_tender_reader(output, case):
     doc = case["document"]
     checks = []
+    items = "\n".join(l for l in output.splitlines() if re.match(r"\s*(\||[-*] )", l))   # table rows and list items
     for name, key in case["must_find"]:
-        checks.append((f"finds {name} ({key})", bool(_lines_with(output, key)), ""))
+        checks.append((f"finds {name} ({key})", bool(_lines_with(items, key)), ""))
     quotes = [q.strip().strip('"“”').strip() for q in _table_cells(_section(output, "Requirements"), "Quote")]
     bad = [q[:60] for q in quotes if q and _squash(q).rstrip(".") not in _squash(doc)]
     checks.append(("every requirement quotes the document word for word", bool(quotes) and not bad, "; ".join(bad)))

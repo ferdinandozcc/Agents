@@ -10,6 +10,7 @@ Everything that has to be right once, for 111 agents, lives here:
 * prompt caching on the system prompt and tool definitions, which every turn of the loop resends
 * a tool call that raises is returned to the model as an error result instead of crashing the run
 * token accounting per run, with cost when the operator sets their per-million-token rates
+* an optional spend cap per run (AGENT_MAX_COST_USD) that stops the loop before the next model call
 * an optional JSONL trace of every model call and tool call, for debugging and evals
 """
 
@@ -36,6 +37,7 @@ MAX_TOKENS = int(os.environ.get("AGENT_MAX_TOKENS", "4096"))
 MAX_ITERATIONS = int(os.environ.get("AGENT_MAX_ITERATIONS", "10"))
 TIMEOUT_S = float(os.environ.get("AGENT_TIMEOUT_S", "120"))
 MAX_RETRIES = int(os.environ.get("AGENT_MAX_RETRIES", "3"))
+MAX_COST_ENV = "AGENT_MAX_COST_USD"   # read at run time, so a test or a CI job can set it per run
 MAX_TOOL_RESULT_CHARS = 20_000  # a runaway tool result must not blow the context window
 
 
@@ -167,12 +169,26 @@ class BaseAgent:
 
     # ------------------------------------------------------------------ the loop
 
+    def _max_cost(self) -> float | None:
+        """The per-run cap in USD, or None. A cap without prices can't be enforced, so it is refused."""
+        cap = os.environ.get(MAX_COST_ENV)
+        if not cap:
+            return None
+        if self.usage.cost_usd() is None and not (os.environ.get("AGENT_PRICE_IN") and os.environ.get("AGENT_PRICE_OUT")):
+            raise ValueError(f"{MAX_COST_ENV} needs AGENT_PRICE_IN and AGENT_PRICE_OUT to know what a run costs")
+        return float(cap)
+
     def run(self, user_message: str) -> str:
         """Run the agent on a user message, executing the agentic loop."""
         started = time.monotonic()
+        cap = self._max_cost()
         self.conversation_history.append({"role": "user", "content": user_message})
         try:
             for _ in range(MAX_ITERATIONS):
+                spent = self.usage.cost_usd()
+                if cap is not None and spent is not None and spent >= cap:
+                    self._trace("budget_stop", cost_usd=spent, cap_usd=cap)
+                    return f"Stopped at the spend cap: {spent:.4f} USD of {cap:.4f} USD ({MAX_COST_ENV})."
                 response = self.client.messages.create(**self._request())
                 self.usage.add(getattr(response, "usage", None))
                 stop = getattr(response, "stop_reason", None) or "end_turn"
