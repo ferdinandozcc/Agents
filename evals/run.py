@@ -2,9 +2,11 @@
 
     python -m evals.run            # grade the reference outputs (no API key needed)
     python -m evals.run --live     # run the real agents on every case and grade them (needs ANTHROPIC_API_KEY)
+    python -m evals.run --live --repeat 3   # each case three times: pass^3 counts a case only if all three runs pass
 
 Live runs write evals/results/latest.md and exit with an error when the gate fails:
-any invented number or date, or fewer than 90% of checks passing.
+any invented number or date, or fewer than 90% of checks passing. With --repeat, the report adds pass^k,
+the share of cases that met the bar in every run, because one good run doesn't show an agent is reliable.
 """
 import argparse
 import importlib.util
@@ -84,6 +86,7 @@ def grade(agent, case, output):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--live", action="store_true")
+    ap.add_argument("--repeat", type=int, default=1, help="live runs per case; pass^k needs every run to meet the bar")
     ap.add_argument("--only", nargs="*", default=None,
                     help="agent ids to evaluate (default: all evaluated agents); CI passes the agents a pull request changed")
     args = ap.parse_args()
@@ -91,26 +94,33 @@ def main():
     if args.only is not None and not selected:
         print("No evaluated agent changed; nothing to run.")
         sys.exit(0)
+    repeat = max(1, args.repeat) if args.live else 1
     rows, total, passed, critical_fail = [], 0, 0, []
+    every_run_ok: dict[str, bool] = {}
     for agent in selected:
         for case in cases(agent):
-            if args.live:
-                output = run_live(agent, case)
-            else:
-                ref = ROOT / "evals" / "reference" / agent / f"{case['id']}.good.md"
-                if not ref.exists():
-                    continue
-                output = ref.read_text()
-            if args.live:   # keep every live output, so a failed check can be read, not guessed
-                out_dir = ROOT / "evals" / "results" / "outputs" / agent
-                out_dir.mkdir(parents=True, exist_ok=True)
-                (out_dir / f"{case['id']}.md").write_text(output)
-            checks = grade(agent, case, output)
-            ok = sum(p for _, p, _ in checks)
-            total += len(checks)
-            passed += ok
-            critical_fail += [f"{case['id']}: {n} ({d})" for n, p, d in checks if not p and n in CRITICAL]
-            rows.append((agent, case["id"], ok, len(checks), [f"{n} {('(' + d + ')') if d else ''}".strip() for n, p, d in checks if not p]))
+            for run in range(1, repeat + 1):
+                label = case["id"] if repeat == 1 else f"{case['id']} run {run}"
+                if args.live:
+                    output = run_live(agent, case)
+                else:
+                    ref = ROOT / "evals" / "reference" / agent / f"{case['id']}.good.md"
+                    if not ref.exists():
+                        continue
+                    output = ref.read_text()
+                if args.live:   # keep every live output, so a failed check can be read, not guessed
+                    out_dir = ROOT / "evals" / "results" / "outputs" / agent
+                    out_dir.mkdir(parents=True, exist_ok=True)
+                    (out_dir / f"{label.replace(' ', '-')}.md").write_text(output)
+                checks = grade(agent, case, output)
+                ok = sum(p for _, p, _ in checks)
+                total += len(checks)
+                passed += ok
+                crit = [f"{label}: {n} ({d})" for n, p, d in checks if not p and n in CRITICAL]
+                critical_fail += crit
+                key = f"{agent}/{case['id']}"
+                every_run_ok[key] = every_run_ok.get(key, True) and not crit and ok >= PASS_RATE * len(checks)
+                rows.append((agent, label, ok, len(checks), [f"{n} {('(' + d + ')') if d else ''}".strip() for n, p, d in checks if not p]))
     rate = passed / total if total else 0
     lines = [f"# Eval results ({'live' if args.live else 'reference outputs'}), {datetime.now():%Y-%m-%d %H:%M}", "",
              "| Agent | Case | Checks passed | Failed checks |", "|---|---|---|---|"]
@@ -118,19 +128,25 @@ def main():
     gate = rate >= PASS_RATE and not critical_fail
     lines += ["", f"**Overall: {passed}/{total} checks ({rate:.0%}). Gate: {'PASS' if gate else 'FAIL'}** "
               f"(needs {PASS_RATE:.0%} and no invented numbers or dates)."]
+    pass_k = sum(every_run_ok.values()) / len(every_run_ok) if every_run_ok else 0
+    if repeat > 1:
+        lines += [f"pass^{repeat}: {sum(every_run_ok.values())}/{len(every_run_ok)} cases ({pass_k:.0%}) met the bar in all "
+                  f"{repeat} runs. Cases that failed at least once: "
+                  f"{', '.join(k for k, v in every_run_ok.items() if not v) or 'none'}."]
     report = "\n".join(lines)
     print(report)
     if args.live:
         for a, c, ok, n, failed in rows:
             if failed:
-                text = (ROOT / "evals" / "results" / "outputs" / a / f"{c}.md").read_text()
+                text = (ROOT / "evals" / "results" / "outputs" / a / f"{c.replace(' ', '-')}.md").read_text()
                 print(f"\n::group::{a} {c} output ({ok}/{n})\n{text}\n::endgroup::")
     if args.live:
         out = ROOT / "evals" / "results"
         out.mkdir(exist_ok=True)
         (out / "latest.md").write_text(report + "\n")
         summary = {"date": f"{datetime.now():%Y-%m-%d}", "agents": selected, "passed": passed, "total": total,
-                   "rate": round(rate, 4), "gate": gate, "critical_failures": critical_fail}
+                   "rate": round(rate, 4), "gate": gate, "critical_failures": critical_fail,
+                   "repeat": repeat, "pass_k": round(pass_k, 4)}
         (out / "latest.json").write_text(json.dumps(summary, indent=2) + "\n")
         with (out / "history.jsonl").open("a") as f:   # one line per live run: the trend, not just the last result
             f.write(json.dumps(summary) + "\n")
