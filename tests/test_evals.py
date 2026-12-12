@@ -205,3 +205,17 @@ def test_the_readme_quotes_the_baseline_it_computes():
     assert f"Overall it passes {overall}% of checks" in readme
     for r in rows:
         assert f"| {r['agent']} | {r['passed']}/{r['total']} ({r['rate']:.0%}) | {len(r['value_checks'])} |" in readme, r["agent"]
+
+
+def test_roadmap_scores_are_computed_in_code_on_the_users_scale_and_never_guessed():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("rm", ROOT / "product" / "roadmap_assistant" / "agent.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    c = case("roadmap_assistant", "RM-1")
+    items = [{**i, "confidence": round(i["confidence"] * 100)} for i in c["items"]]
+    ranked = json.loads(mod.score_items(items))
+    assert [r["name"] for r in ranked] == ["Saved carts", "AI search", "Bulk import", "SSO login"]
+    assert ranked[0]["score"] == 1600.0
+    gap = json.loads(mod.score_items([{"name": "X", "impact": 2, "effort": 1}]))
+    assert "error" in gap and gap["missing"] == ["X: reach", "X: confidence"]

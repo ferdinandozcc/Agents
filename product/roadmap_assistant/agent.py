@@ -14,7 +14,8 @@ from shared.tools import READ_FILE_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
 SCORE_ITEMS_TOOL = {
     "name": "score_backlog_items",
-    "description": "Score backlog items using RICE or Impact/Effort framework.",
+    "description": ("Score and rank backlog items with RICE or Impact/Effort. Pass every value exactly as the user gave it, "
+                    "on the user's own scale; never rescale or guess a missing value. Returns the items ranked by score."),
     "input_schema": {
         "type": "object",
         "properties": {
@@ -24,11 +25,12 @@ SCORE_ITEMS_TOOL = {
                     "type": "object",
                     "properties": {
                         "name": {"type": "string"},
-                        "reach": {"type": "integer", "description": "Users impacted (1-10)"},
-                        "impact": {"type": "integer", "description": "Impact per user (1-10)"},
-                        "confidence": {"type": "integer", "description": "Confidence % (0-100)"},
-                        "effort": {"type": "integer", "description": "Effort in weeks"},
+                        "reach": {"type": "number", "description": "Reach as the user gave it, e.g. users per quarter"},
+                        "impact": {"type": "number", "description": "Impact on the user's scale, e.g. 1 to 3"},
+                        "confidence": {"type": "number", "description": "Confidence in percent, 0 to 100"},
+                        "effort": {"type": "number", "description": "Effort in the user's unit, e.g. person-months"},
                     },
+                    "required": ["name", "impact", "effort"],
                 },
             },
             "framework": {"type": "string", "enum": ["RICE", "impact_effort"], "default": "RICE"},
@@ -39,23 +41,28 @@ SCORE_ITEMS_TOOL = {
 
 
 def score_items(items: list, framework: str = "RICE") -> str:
+    """Scores and ranks in code, so the order never depends on the model's arithmetic.
+
+    A missing value is an error returned to the model, not a default: a default would be an invented number.
+    """
+    needed = ("reach", "impact", "confidence", "effort") if framework == "RICE" else ("impact", "effort")
+    missing = [f"{i.get('name', '?')}: {k}" for i in items for k in needed if i.get(k) is None]
+    if missing:
+        return json.dumps({"error": "missing values, ask the user instead of guessing", "missing": missing})
     results = []
     for item in items:
-        name = item.get("name", "Unknown")
+        effort = max(float(item["effort"]), 0.1)
         if framework == "RICE":
-            reach = item.get("reach", 5)
-            impact = item.get("impact", 5)
-            confidence = item.get("confidence", 80) / 100
-            effort = max(item.get("effort", 1), 0.1)
-            score = (reach * impact * confidence) / effort
-            results.append({"name": name, "score": round(score, 2), "framework": "RICE"})
+            confidence = float(item["confidence"])
+            confidence = confidence / 100 if confidence > 1 else confidence
+            score = float(item["reach"]) * float(item["impact"]) * confidence / effort
+            results.append({"name": item["name"], "score": round(score, 2), "framework": "RICE", "effort": item["effort"]})
         else:
-            impact = item.get("impact", 5)
-            effort = item.get("effort", 5)
-            score = impact / max(effort, 0.1)
-            results.append({"name": name, "score": round(score, 2), "framework": "Impact/Effort"})
-
+            score = float(item["impact"]) / effort
+            results.append({"name": item["name"], "score": round(score, 2), "framework": "Impact/Effort", "effort": item["effort"]})
     results.sort(key=lambda x: x["score"], reverse=True)
+    for rank, r in enumerate(results, 1):
+        r["rank"] = rank
     return json.dumps(results, indent=2)
 
 
@@ -78,6 +85,8 @@ Also identify:
 - **Big bets** (high impact, high effort — need confidence)
 - **Traps** (low impact, high effort — cut or descope)
 
+Always score with the score_backlog_items tool and keep its order: the ranking and the scores come from the tool,
+never from your own arithmetic. Pass the values exactly as the user gave them.
 Always explain the reasoning behind prioritization, not just the scores."""
 
     tools = [SCORE_ITEMS_TOOL, READ_FILE_TOOL, WRITE_FILE_TOOL]
