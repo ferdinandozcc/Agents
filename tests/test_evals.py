@@ -272,3 +272,15 @@ def test_the_20_december_grader_fixes_stay_fixed():
     assert failed(GRADERS["grant_justification_reviewer"](alone, gj3))          # a part without its line is not the ledger's
     assert failed(GRADERS["grant_justification_reviewer"](
         (REF / "grant_justification_reviewer" / "GJ-1.bad.md").read_text(), case("grant_justification_reviewer", "GJ-1")))
+
+
+def test_a_ratio_the_reader_worked_out_is_an_invented_number():
+    """On 20 Dec the tender reader added "225.000 is 1.5 times 150.000". Right sum, but not in the tender, and the
+    gate blocked the pull request for it. The grader keeps catching it, and the reader's rules now say not to."""
+    tr1 = case("tender_requirements_reader", "TR-1")
+    good = (REF / "tender_requirements_reader" / "TR-1.good.md").read_text()
+    with_ratio = good + "\n- The turnover requirement (225.000) is 1.5 times the budget (150.000).\n"
+    checks = GRADERS["tender_requirements_reader"](with_ratio, tr1)
+    assert [n for n, ok, _ in checks if not ok] == ["no invented numbers"]
+    rules = (ROOT / "operations" / "tender_requirements_reader" / "agent.py").read_text()
+    assert "work out a ratio" in rules

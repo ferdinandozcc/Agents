@@ -37,7 +37,7 @@ Anything the document refers to but does not contain (an annex, a figure "per an
 Rules:
 - Every requirement quotes the document word for word, in its original language, with its page marker (<!-- página N -->).
 - Never fill a missing figure. If the document says a value is in an annex you were not given, list it under "Not stated in the document".
-- Quote numbers exactly as written. Don't convert, round or total them."""
+- Quote numbers exactly as written. Don't convert, round or total them, and don't compare them or work out a ratio between them ("X is 1.5 times Y"). A number that isn't written in the document doesn't go in your answer."""
 
     tools = [READ_FILE_TOOL, WRITE_FILE_TOOL]
 
