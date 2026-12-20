@@ -29,6 +29,9 @@ jobs:
       AGENT_PRICE_IN: "2"
       AGENT_PRICE_OUT: "10"
       AGENT_CACHE_READ_FACTOR: "0.05"
+      # One trace file per agent run, with tokens and cost. Uploaded with the results, so what a run cost is read
+      # from the run itself, not estimated afterwards.
+      AGENT_TRACE_DIR: evals/results/traces
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
