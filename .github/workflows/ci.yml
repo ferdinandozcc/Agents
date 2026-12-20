@@ -32,3 +32,5 @@ jobs:
         run: python -m evals.run
       - name: Demo page matches the code
         run: python tools/build_demo.py --check
+      - name: README images match the code
+        run: python tools/readme_art.py --check

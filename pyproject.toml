@@ -20,7 +20,8 @@ dependencies = [
 
 [project.optional-dependencies]
 mcp = ["mcp>=2.3,<3"]
-dev = ["pytest>=9.2.0", "pytest-cov>=7.1.0", "ruff>=0.17.7", "mypy>=2.4.1", "mcp>=2.3,<3"]
+dev = ["pytest>=9.2.0", "pytest-cov>=7.1.0", "ruff>=0.17.7", "mypy>=2.4.1", "mcp>=2.3,<3",
+       "fonttools==4.67.0", "brotli==1.2.1"]   # the last two draw the README images (tools/readme_art.py)
 
 [project.scripts]
 agents = "shared.cli:main"
