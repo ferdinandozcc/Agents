@@ -6,7 +6,7 @@ Two layers, because 111 agents can't all get hand-written evals and shouldn't ha
 |---|---|---|---|
 | **Structural tests** (`tests/test_all_agents.py`) | all 111 agents | each agent loads, has a system prompt, declares valid unique tools, handles every tool it declares, and completes the agent loop | no, runs in CI on every push |
 | **Smoke test** (`evals/smoke.py`) | all 111 agents | each agent answers a real task without crashing or hitting the iteration limit, and uses the headings its prompt asks for | yes, on demand |
-| **Deep evals** (`evals/run.py`) | 10 project-management agents | the output is right: nothing invented, nothing important missing, the maths correct | yes for live; reference mode runs in CI |
+| **Deep evals** (`evals/run.py`) | 13 agents: 10 for project management, 3 for public tenders | the output is right: nothing invented, nothing important missing, the maths correct | yes for live; reference mode runs in CI |
 
 ## Deep evals: what is checked
 
@@ -24,15 +24,20 @@ The question each eval asks is the one a manager asks before forwarding the outp
 | PRD writer | asks questions first when the brief is thin; with a full brief, all core sections, the success metric and out-of-scope kept, **no invented numbers** |
 | Roadmap (RICE) | RICE = reach × impact × confidence ÷ effort correct for every item; ranked by score; the quick win and the trap named |
 | Change plan | every stakeholder group mapped; the resistant group gets a specific action; communications, training and adoption metrics; a named framework (ADKAR or Kotter) |
+| Tender requirements | every requirement found with its key figure; each one quoted from the document word for word, in its column; what the document refers to but doesn't contain (an annex not provided) flagged; **no invented numbers** |
+| Bid compliance | the right verdict per requirement (meets, gap, blocking gap, no evidence); the right go or no-go decision; **no invented numbers** |
+| Grant justification | the lines that can't be justified flagged and the valid ones left alone; flagged lines keep the ledger's amounts; the justifiable total right; ready to justify, yes or no |
 
 Graders are plain code (`evals/graders.py`), not a second model judging the first.
+
+The live demo shows one case end to end, the copy-of-input floor and the recorded live runs: [ferdinandozcc.github.io/Agents](https://ferdinandozcc.github.io/Agents/). The runs it shows are in `evals/recorded_runs.json`, as recorded at the time.
 
 ## Running them
 
 ```bash
 python -m pytest -q             # structural tests for all agents + grader tests, no API key
 python -m evals.run             # grade the reference outputs, no API key
-python -m evals.run --live      # run the 10 PM agents on every case and grade them
+python -m evals.run --live      # run the 13 evaluated agents on every case and grade them
 python -m evals.smoke --live    # run every agent once (about 111 API calls)
 ```
 

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agents · procedures with checks that can fail them</title>
+<meta name="description" content="{{n_evaluated}} AI procedures for delivery work graded by plain code on every change. A copy of the input passes {{floor_pct}}% of the checks. Live runs shown as recorded, misses included.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Agents · procedures with checks that can fail them">
+<meta property="og:description" content="{{n_evaluated}} procedures graded by plain code on every change. A copy of the input passes {{floor_pct}}% of the checks. Live runs as recorded, misses included.">
+<meta property="og:image" content="https://ferdinandozcc.github.io/Agents/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://ferdinandozcc.github.io/Agents/">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+/*{{css}}*/
+*{box-sizing:border-box}
+body{margin:0;background:var(--fz-paper);color:var(--fz-ink);font-size:15.5px;line-height:1.5}
+a{color:var(--fz-pine2)}
+code{font-size:.92em;background:var(--fz-tint);border-radius:5px;padding:1px 5px}
+header{background:var(--fz-pine);color:#fff}
+.in{max-width:1180px;margin:0 auto;padding:0 28px}
+header .in{padding-top:30px;padding-bottom:26px}
+header .kicker{color:var(--fz-mark);font-weight:700;font-size:13.5px;letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px}
+header h1{margin:0 0 10px;font-size:34px;line-height:1.12;letter-spacing:-.015em;max-width:900px}
+header p{margin:0;max-width:860px;color:#C9DCD8;font-size:16.5px}
+header .scope{margin-top:12px;font-size:13.5px;color:#9FC0BB}
+header .links{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap}
+header .links a{color:#fff;border:1px solid #4F7A7E;border-radius:999px;padding:6px 14px;text-decoration:none;font-size:14px;font-weight:600}
+header .links a:hover{border-color:var(--fz-mark)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px}
+.stat{background:rgba(255,255,255,.07);border:1px solid #2F5B5F;border-radius:10px;padding:12px 14px}
+.stat b{display:block;font-size:26px;line-height:1.1;color:#fff}
+.stat span{color:#C9DCD8;font-size:13.5px}
+nav.steps{position:sticky;top:0;z-index:5;background:var(--fz-paper);border-bottom:1px solid var(--fz-line)}
+nav.steps .in{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px}
+nav.steps a{flex:none;text-decoration:none;color:var(--fz-ink);border:1px solid var(--fz-line);background:#fff;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600}
+nav.steps a b{color:var(--fz-pine2);margin-right:4px}
+nav.steps a.on{background:var(--fz-pine);border-color:var(--fz-pine);color:#fff}
+nav.steps a.on b{color:var(--fz-mark)}
+main .in{padding-top:22px;padding-bottom:40px}
+section{scroll-margin-top:60px}
+.card{background:var(--fz-card);border:1px solid var(--fz-line);border-radius:10px;padding:20px 22px;margin-bottom:18px}
+h2{font-size:21px;margin:0 0 4px;color:var(--fz-pine);letter-spacing:-.005em}
+h2 small{color:var(--fz-muted);font-weight:600;font-size:14px;margin-right:6px}
+h3{font-size:15.5px;margin:18px 0 8px;color:var(--fz-pine)}
+.lead{color:var(--fz-muted);margin:0 0 14px;max-width:860px}
+.note{border-left:4px solid var(--fz-mark);background:#FBFDE9;border-radius:8px;padding:10px 14px;margin:0 0 14px;font-size:14.5px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--fz-line);border-radius:999px;overflow:hidden;margin-bottom:14px}
+.seg button{border:0;background:#fff;padding:7px 15px;font-size:14px;font-weight:600;cursor:pointer;color:var(--fz-ink);font-family:inherit}
+.seg button.on{background:var(--fz-pine);color:#fff}
+pre.input{white-space:pre-wrap;background:var(--fz-paper);border:1px solid var(--fz-line);border-radius:10px;padding:12px 14px;font-size:13.5px;margin:0;max-height:230px;overflow:auto;font-family:inherit}
+table{border-collapse:collapse;width:100%}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid #E7ECEA;vertical-align:top}
+th{color:var(--fz-muted);font-weight:600;background:#EAF0EE;font-size:13.5px}
+td.num,th.num{text-align:right;white-space:nowrap}
+.ok{color:var(--fz-good);font-weight:700}.no{color:var(--fz-bad);font-weight:700}
+.why{display:block;color:var(--fz-bad);font-size:12.5px;font-weight:500;white-space:normal}
+.tw{overflow-x:auto}
+.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;white-space:nowrap}
+.k-input{background:var(--fz-info-l);color:var(--fz-info)}
+.k-key{background:var(--fz-warn-l);color:var(--fz-warn)}
+.t-evaluated{background:var(--fz-good-l);color:var(--fz-good)}
+.t-structural{background:#EEF2F1;color:var(--fz-muted)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.out{border:1px solid var(--fz-line);border-radius:10px;padding:12px 14px;font-size:14px;overflow:auto}
+.out.good{border-top:4px solid var(--fz-good)}.out.bad{border-top:4px solid var(--fz-bad)}
+.out .lab{font-size:12.5px;font-weight:700;color:var(--fz-muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.out h5{font-size:14px;margin:10px 0 4px;color:var(--fz-pine)}
+.out p,.out li{margin:3px 0}.out li{margin-left:16px}
+.out table{font-size:13px;margin:6px 0}
+.links{font-size:14px;color:var(--fz-muted);margin-top:12px}
+.links a{font-weight:600}
+.bar{height:10px;background:#EEF2F1;border-radius:5px;position:relative;min-width:120px}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--fz-pine2);border-radius:5px}
+.bar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--fz-bad)}
+.runs td{font-size:14.5px}
+.miss{color:var(--fz-muted);font-size:13.5px;margin:3px 0 0;padding-left:16px}
+.said-no{border:1px solid var(--fz-bad-l);background:#FFF9F8;border-radius:10px;padding:14px 16px;margin-top:14px}
+.said-no h3{margin-top:0;color:var(--fz-bad)}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.filters input{border:1px solid var(--fz-line);border-radius:8px;padding:7px 10px;font-size:14px;min-width:220px;font-family:inherit}
+.lib{max-height:560px;overflow:auto;border:1px solid var(--fz-line);border-radius:10px}
+.lib td{font-size:14px}.lib td.id{font-weight:700;white-space:nowrap}
+.muted{color:var(--fz-muted)}
+footer .in{padding-bottom:36px;color:var(--fz-muted);font-size:13.5px}
+@media (max-width:820px){
+ .stats{grid-template-columns:1fr 1fr}.pair{grid-template-columns:1fr}
+ header h1{font-size:26px}.in{padding:0 16px}.card{padding:16px}
+ .hide-s{display:none}
+ td.num,th.num{white-space:normal}
+ #caseChecks td:first-child{width:58%}
+ .stat b{font-size:22px}
+}
+</style>
+</head>
+<body>
+<header><div class="in">
+<p class="kicker">Agents · live demo</p>
+<h1>AI procedures for delivery work, with checks that can fail them</h1>
+<p>{{n_agents}} written procedures for delivery work run on one shared, tested loop, and {{n_evaluated}} of them are graded on every change by plain code that fails invented figures, wrong arithmetic and red workstreams shown as green. A copy of the input passes only {{floor_pct}}% of those checks, and the first recorded live run missed one in {{first_total}}, so both are here with the date, the model and what changed when the checks themselves were wrong.</p>
+<p class="scope">Short written procedures on one loop, not autonomous agents acting on their own. Cases and data are fictional. Nothing on this page calls a model.</p>
+<div class="stats">
+ <div class="stat"><b>{{n_evaluated}} of {{n_agents}}</b><span>graded on every change. The rest have structural tests</span></div>
+ <div class="stat"><b>{{floor_pct}}%</b><span>what a copy of the input passes ({{floor_passed}} of {{floor_total}} checks). The gate is {{gate_pct}}%</span></div>
+ <div class="stat"><b>{{first_passed}} of {{first_total}}</b><span>checks in one recorded live run, {{first_date}}</span></div>
+ <div class="stat"><b>{{p3_cases}} of {{p3_total}}</b><span>cases met the bar in all three runs of the same day ({{p3_pct}}%)</span></div>
+</div>
+<div class="links"><a href="https://github.com/ferdinandozcc/Agents">Repository</a><a href="https://github.com/ferdinandozcc/Agents/blob/main/evals/graders.py">The graders</a><a href="https://github.com/ferdinandozcc/Agents/blob/main/evals/README.md">How the evals work</a></div>
+</div></header>
+
+<nav class="steps"><div class="in">
+<a href="#case"><b>1</b>One case, end to end</a><a href="#floor"><b>2</b>The floor</a><a href="#runs"><b>3</b>Live runs, as recorded</a><a href="#library"><b>4</b>The library</a>
+</div></nav>
+
+<main><div class="in">
+
+<section id="case" class="card">
+<h2><small>1</small>One case, end to end</h2>
+<p class="lead">What the procedure is given, every check the grader runs on its answer, and two answers side by side. The good one passes every check. The bad one carries the mistakes a manager would miss on a busy day, and the grader catches each of them.</p>
+<p class="note"><b>Both answers are fixtures I wrote to test the grader, not model output.</b> If a grader ever stops catching its bad fixture, a test fails and the change can't merge. Live results are in step 3.</p>
+<div class="seg" id="caseTabs"></div>
+<h3>What the procedure is given</h3>
+<pre class="input" id="caseInput"></pre>
+<h3>The checks</h3>
+<p class="lead" style="margin-bottom:8px"><span class="pill k-input">From the input</span> computed from, or matched against, what the procedure was given. <span class="pill k-key">Answer key</span> a judgement written into the case, such as which item is the quick win.</p>
+<div class="tw"><table id="caseChecks"><thead><tr><th>Check</th><th class="hide-s">Measured against</th><th class="num">Good fixture</th><th class="num">Bad fixture</th></tr></thead><tbody></tbody></table></div>
+<div class="pair"><div class="out good"><div class="lab">Good fixture</div><div id="caseGood"></div></div><div class="out bad"><div class="lab">Bad fixture</div><div id="caseBad"></div></div></div>
+<p class="links" id="caseLinks"></p>
+<p class="lead" style="margin-top:12px">What the graders don't check. They compare the answer with the input and the answer key. They don't judge tone, domain judgement beyond the key, or whether a claim is true outside the input. That is what a person reviews.</p>
+</section>
+
+<section id="floor" class="card">
+<h2><small>2</small>The floor</h2>
+<p class="lead">An answer that only repeats its input invents nothing and drops nothing, so it passes every check that guards against that. Grading that copy shows which checks only real work can pass. Across the {{n_evaluated}} procedures a copy passes {{floor_passed}} of {{floor_total}} checks, and the other {{floor_work}} need the procedure's own work. The gate is {{gate_pct}}%, and a test fails if a copy ever reaches it.</p>
+<div class="tw"><table id="floorTable"><thead><tr><th>Procedure</th><th class="num">A copy passes</th><th class="hide-s" style="width:36%">Against the {{gate_pct}}% gate</th><th class="num">Checks a copy fails</th></tr></thead><tbody></tbody></table></div>
+<p class="links">One check, a due date kept, only applies once an action is found, so a copy is graded on {{floor_total}} checks and the fixtures on {{fixture_total}}. Code <a href="https://github.com/ferdinandozcc/Agents/blob/main/evals/baseline.py">evals/baseline.py</a>. Test <a href="https://github.com/ferdinandozcc/Agents/blob/main/tests/test_evals.py">test_a_copy_of_the_input_never_reaches_the_gate</a>. Reproduce with <code>python -m evals.baseline</code>, no key needed.</p>
+</section>
+
+<section id="runs" class="card">
+<h2><small>3</small>Live runs, as recorded</h2>
+<p class="lead">Every run below called the model through the shared loop and was graded by the same code. The totals are as recorded on the day, each with its run, commit and model. One good run hid a problem that three runs in a row found.</p>
+<div class="tw"><table class="runs" id="runsTable"><thead><tr><th>Date</th><th>What ran</th><th class="num">Result</th><th class="hide-s">Commit and model</th></tr></thead><tbody></tbody></table></div>
+<div class="said-no" id="saidNo"></div>
+<p class="lead" style="margin-top:14px">What isn't known yet. All the runs are from one day and one model, so there is no variance across days, and this page shows no cost per case. Both come with the next recorded runs.</p>
+</section>
+
+<section id="library" class="card">
+<h2><small>4</small>The library</h2>
+<p class="lead">{{n_agents}} procedures in {{n_categories}} categories, each a short set of instructions and a few tools on the shared loop (<a href="https://github.com/ferdinandozcc/Agents/blob/main/shared/base_agent.py">shared/base_agent.py</a>). Structural tests check that each one loads, has its own prompt, declares valid tools and completes the loop. They don't check the quality of the answer. {{n_evaluated}} have quality checks and {{n_structural}} have structural tests only.</p>
+<div class="filters"><div class="seg" id="libCats" style="margin:0"></div><input id="libSearch" type="search" placeholder="Search procedures" aria-label="Search procedures"></div>
+<div class="lib"><table id="libTable"><thead><tr><th>Procedure</th><th class="hide-s">Category</th><th>What it does</th><th class="num">Tested</th></tr></thead><tbody></tbody></table></div>
+<p class="links" id="libCount"></p>
+</section>
+
+</div></main>
+<footer><div class="in">
+<p>How it was built. I designed the procedures, the checks and the tests, and reviewed every change. Claude Code wrote code with me. This page is built by <a href="https://github.com/ferdinandozcc/Agents/blob/main/tools/build_demo.py">tools/build_demo.py</a> from the repo, and CI fails if it is out of date.</p>
+<p>Demo with fictional data · Ferdinando ZCC</p>
+</div></footer>
+
+<script>
+const D = /*{{data}}*/null;
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const mark = (ok) => ok ? '<span class="ok">Pass</span>' : '<span class="no">Fail</span>';
+const KIND = {input: ["k-input", "From the input"], key: ["k-key", "Answer key"]};
+
+function showCase(i) {
+  const c = D.cases[i];
+  document.querySelectorAll("#caseTabs button").forEach((b, j) => b.classList.toggle("on", i === j));
+  $("#caseInput").textContent = c.input;
+  $("#caseChecks tbody").innerHTML = c.checks.map((k) =>
+    `<tr><td>${esc(k.name)}</td><td class="hide-s"><span class="pill ${KIND[k.kind][0]}">${KIND[k.kind][1]}</span></td>` +
+    `<td class="num">${mark(k.good)}</td><td class="num">${mark(k.bad)}${!k.bad && k.why ? `<span class="why">${esc(k.why)}</span>` : ""}</td></tr>`).join("");
+  $("#caseGood").innerHTML = c.good;
+  $("#caseBad").innerHTML = c.bad;
+  const caught = c.checks.filter((k) => !k.bad).length;
+  $("#caseLinks").innerHTML = `The bad fixture fails ${caught} of ${c.checks.length} checks. ` +
+    `Grader <a href="${c.grader}">${esc(c.grader_name)}</a>. Test that it keeps catching them <a href="${c.test}">${esc(c.test_name)}</a>. ` +
+    `Reproduce with <code>python -m evals.run</code>, no key needed.`;
+}
+$("#caseTabs").innerHTML = D.cases.map((c, i) => `<button type="button" data-i="${i}">${esc(c.label)}</button>`).join("");
+$("#caseTabs").addEventListener("click", (e) => { if (e.target.dataset.i) showCase(+e.target.dataset.i); });
+showCase(0);
+
+const gate = D.facts.gate_pct;
+$("#floorTable tbody").innerHTML = D.floor.map((r) =>
+  `<tr><td>${esc(r.agent)}</td><td class="num">${r.passed}/${r.total} (${r.pct}%)</td>` +
+  `<td class="hide-s"><div class="bar"><i style="width:${r.pct}%"></i><u style="left:${gate}%"></u></div></td>` +
+  `<td class="num">${r.total - r.passed}</td></tr>`).join("");
+
+const fmt = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"});
+$("#runsTable tbody").innerHTML = D.runs.runs.map((r) => {
+  const res = r.checks_total ? `${r.checks_passed} of ${r.checks_total} checks` : "";
+  const cases = r.cases_total ? `${r.cases_passed_every_run} of ${r.cases_total} case${r.cases_total > 1 ? "s" : ""} in all three runs` : "";
+  const miss = r.misses.length ? `<ul class="miss">${r.misses.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>` : '<p class="miss">No miss.</p>';
+  return `<tr><td>${fmt(r.date)}</td><td>${esc(r.what)} · <a href="${r.url}">run</a>${miss}</td>` +
+    `<td class="num">${[res, cases].filter(Boolean).join("<br>")}</td><td class="hide-s"><code>${esc(r.commit)}</code><br>${esc(r.model)}</td></tr>`;
+}).join("");
+const g = D.runs.gate_said_no;
+$("#saidNo").innerHTML = `<h3>When the gate said no, ${fmt(g.date)}</h3>` +
+  `<p>${esc(g.what)} failed the live gate three times (${g.failed_runs.map((u, i) => `<a href="${u}">${i + 1}</a>`).join(", ")}) and could not merge. ` +
+  `The answers were right and the graders were wrong. ${esc(g.cause)}</p><p>${esc(g.change)} <a href="${D.blob}${g.test_path}">${esc(g.test_name)}</a> keeps them that way. The fourth <a href="${g.passed_run}">run</a> passed.</p>`;
+
+let cat = "all";
+const cats = ["all", ...new Set(D.library.map((a) => a.category))];
+$("#libCats").innerHTML = cats.map((c) => `<button type="button" data-c="${c}">${c === "all" ? "All" : c}</button>`).join("");
+function showLib() {
+  const q = $("#libSearch").value.toLowerCase();
+  const rows = D.library.filter((a) => (cat === "all" || a.category === cat) &&
+    (!q || (a.id + " " + a.description + " " + a.tools.join(" ")).toLowerCase().includes(q)));
+  document.querySelectorAll("#libCats button").forEach((b) => b.classList.toggle("on", b.dataset.c === cat));
+  $("#libTable tbody").innerHTML = rows.map((a) =>
+    `<tr><td class="id"><a href="${D.blob}${a.path}">${esc(a.id)}</a></td><td class="hide-s muted">${esc(a.category)}</td>` +
+    `<td>${esc(a.description)}</td><td class="num"><span class="pill t-${a.tested}">${a.tested}</span></td></tr>`).join("");
+  $("#libCount").textContent = `${rows.length} of ${D.library.length} shown.`;
+}
+$("#libCats").addEventListener("click", (e) => { if (e.target.dataset.c) { cat = e.target.dataset.c; showLib(); } });
+$("#libSearch").addEventListener("input", showLib);
+showLib();
+
+const links = [...document.querySelectorAll("nav.steps a")];
+const io = new IntersectionObserver((es) => es.forEach((e) => {
+  if (e.isIntersecting) links.forEach((l) => l.classList.toggle("on", l.getAttribute("href") === "#" + e.target.id));
+}), {rootMargin: "-40% 0px -55% 0px"});
+document.querySelectorAll("main section").forEach((s) => io.observe(s));
+</script>
+</body>
+</html>

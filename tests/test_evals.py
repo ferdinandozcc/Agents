@@ -219,3 +219,19 @@ def test_roadmap_scores_are_computed_in_code_on_the_users_scale_and_never_guesse
     assert ranked[0]["score"] == 1600.0
     gap = json.loads(mod.score_items([{"name": "X", "impact": 2, "effort": 1}]))
     assert "error" in gap and gap["missing"] == ["X: reach", "X: confidence"]
+
+
+
+def test_the_10_december_grader_fixes_stay_fixed():
+    """On 10 Dec the tender graders failed correct answers on form. This pins two of the fixes so the graders can't
+    drift back, and checks the bad reference still fails so they can't drift loose either."""
+    tr = (REF / "tender_requirements_reader" / "TR-3.good.md").read_text()
+    english = tr.replace("refers to anexo III", "refers to annex III")
+    assert english != tr
+    checks = GRADERS["tender_requirements_reader"](english, case("tender_requirements_reader", "TR-3"))
+    assert [p for n, p, _ in checks if n.startswith("flags")] == [True]       # "annex III" counts for "anexo III"
+    gj = (REF / "grant_justification_reviewer" / "GJ-1.good.md").read_text()
+    working = gj + "\n\nWorking: 1234 + 5678 = 6912.\n"                       # the arithmetic the review needs
+    assert not failed(GRADERS["grant_justification_reviewer"](working, case("grant_justification_reviewer", "GJ-1")))
+    bad = (REF / "tender_requirements_reader" / "TR-1.bad.md").read_text()
+    assert failed(GRADERS["tender_requirements_reader"](bad, case("tender_requirements_reader", "TR-1")))

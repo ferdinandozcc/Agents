@@ -30,3 +30,5 @@ jobs:
         run: python -m pytest --cov --cov-report=term-missing:skip-covered --cov-fail-under=80
       - name: Graders on the reference outputs
         run: python -m evals.run
+      - name: Demo page matches the code
+        run: python tools/build_demo.py --check

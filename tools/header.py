@@ -12,7 +12,7 @@ MONO = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
 BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 BG, INK, CMD, OUT, DIM = (24, 37, 67), (19, 35, 58), (152, 214, 170), (236, 241, 248), (150, 165, 190)
 STEPS = [
-    ("python -m pytest", "503 tests pass, no API key needed"),
+    ("python -m pytest", "509 tests pass, no API key needed"),
     ("python -m evals.baseline", "a copy of the input passes 42% of checks"),
     ("python -m evals.run --live", "the real agents pass 143 of 144 checks (99%)"),
     ("python -m evals.run --live --repeat 3", "19 of 22 cases pass all three runs (86%)"),

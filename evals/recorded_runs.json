@@ -1,0 +1,60 @@
+{
+  "note": "Live eval runs as recorded at the time. Totals were read from each run's summary and written into README.md the same day; every entry links to its GitHub Actions run. Nothing here is recomputed. The model is the loop's default (AGENT_MODEL unset in both workflows).",
+  "runs": [
+    {
+      "date": "2026-12-12",
+      "what": "Every case of the 13 evaluated agents, once",
+      "workflow": "Evals on prompt change",
+      "commit": "547b7f5",
+      "model": "claude-sonnet-5-5",
+      "checks_passed": 143,
+      "checks_total": 144,
+      "misses": [
+        "The roadmap assistant didn't name the quick win"
+      ],
+      "url": "https://github.com/ferdinandozcc/Agents/actions/runs/48974586500"
+    },
+    {
+      "date": "2026-12-12",
+      "what": "pass^3: every case three times",
+      "workflow": "Live evals",
+      "commit": "3a20dd6",
+      "model": "claude-sonnet-5-5",
+      "checks_passed": 427,
+      "checks_total": 432,
+      "cases_passed_every_run": 19,
+      "cases_total": 22,
+      "misses": [
+        "The roadmap assistant ranked the backlog wrongly in one run, because its scoring tool expected reach on a 1 to 10 scale and filled missing values with defaults",
+        "The change planner and the spend reviewer each missed one check once"
+      ],
+      "url": "https://github.com/ferdinandozcc/Agents/actions/runs/48975848724"
+    },
+    {
+      "date": "2026-12-12",
+      "what": "pass^3 on the roadmap case after the fix (ranking computed in code on the user's scale, a missing value returned as an error)",
+      "workflow": "Live evals",
+      "commit": "418401e",
+      "model": "claude-sonnet-5-5",
+      "cases_passed_every_run": 1,
+      "cases_total": 1,
+      "misses": [],
+      "url": "https://github.com/ferdinandozcc/Agents/actions/runs/48977587790"
+    }
+  ],
+  "gate_said_no": {
+    "date": "2026-12-10",
+    "what": "The pull request that added the three tender agents",
+    "failed_runs": [
+      "https://github.com/ferdinandozcc/Agents/actions/runs/48515027223",
+      "https://github.com/ferdinandozcc/Agents/actions/runs/48516470530",
+      "https://github.com/ferdinandozcc/Agents/actions/runs/48517674440"
+    ],
+    "passed_run": "https://github.com/ferdinandozcc/Agents/actions/runs/48518884582",
+    "cause": "A quote was searched across the whole text instead of its column, 'annex III' wasn't accepted for 'anexo III', and the arithmetic the spend review needs counted as invented.",
+    "change": "The graders now check quotes cell by cell, accept both spellings and check only the flagged amounts against the ledger.",
+    "commit": "c731151",
+    "test_name": "test_the_10_december_grader_fixes_stay_fixed",
+    "test_path": "tests/test_evals.py"
+  }
+}
