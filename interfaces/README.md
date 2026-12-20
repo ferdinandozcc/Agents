@@ -1,5 +1,7 @@
 # Browser interfaces
 
+Early prototypes, kept for local use. They are not the demo: the hosted demo is [ferdinandozcc.github.io/Agents](https://ferdinandozcc.github.io/Agents/), built from the repo by `tools/build_demo.py`, and it calls no model.
+
 Three single-file pages that run an agent in the browser: `prd_agent`, `weekly_pulse` and `activation_intelligence`.
 
 **They are for local, single-user use.** Open the file from disk or from `python -m http.server`, paste your own key, use it, close the tab.

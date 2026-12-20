@@ -8,6 +8,7 @@ on:
       - "**/agent.py"
       - "shared/**"
       - "evals/**"
+      - "!evals/**/*.md"            # a docs-only change to evals/ calls no model
 
 permissions:
   contents: read

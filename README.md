@@ -1,8 +1,10 @@
 # Agents
 
-<img src="docs/header.gif" alt="Terminal-style summary of the test and eval runs: 503 tests, a copy of the input passing 42% of checks, the real agents at 99%, and 19 of 22 cases passing three runs in a row" width="100%">
+<a href="https://ferdinandozcc.github.io/Agents/"><img src="docs/header.gif" alt="Terminal-style summary of the test and eval runs: 509 tests, a copy of the input passing 42% of checks, the real agents at 99%, and 19 of 22 cases passing three runs in a row" width="100%"></a>
 
 111 written procedures for product, delivery and operations work, each one a task an AI can run on one shared and tested loop. They are called agents here, but they are not 111 bots acting on their own: each is a short set of instructions and a few tools, and the loop, the tests and the guardrails are shared. Thirteen of them are evaluated for correctness on every change and can be called from any MCP client.
+
+**[▶ Open the live demo](https://ferdinandozcc.github.io/Agents/)** (no install, no key, nothing calls a model). One case end to end with the checks that catch a bad answer, what a copy of the input scores, the live runs as recorded with their misses, and the full library.
 
 [![CI](https://github.com/ferdinandozcc/Agents/actions/workflows/ci.yml/badge.svg)](https://github.com/ferdinandozcc/Agents/actions/workflows/ci.yml)
 
@@ -62,12 +64,13 @@ In Claude Code, the repo's [`.mcp.json`](.mcp.json) registers the MCP server, so
 | Smoke | 111 | Answers a realistic task without hitting the iteration limit | On demand |
 
 ```bash
-python -m pytest                                  # 503 tests, no API key needed
+python -m pytest                                  # 509 tests, no API key needed
 python -m evals.run                               # graders on the reference outputs
 python -m evals.baseline                          # what a copy of the input scores, per agent
 python -m evals.run --live --only status_report   # live, one agent
 python -m evals.run --live --repeat 3             # every case three times, with pass^3
 python tools/header.py                            # rebuilds the animation at the top, needs Pillow
+python tools/build_demo.py                        # rebuilds the live demo page; --check runs in CI
 ```
 
 CI also runs ruff, mypy on the shared code, an 80% coverage floor, and fails if the catalog no longer matches the code.
