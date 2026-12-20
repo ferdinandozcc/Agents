@@ -104,8 +104,8 @@ footer .in{padding-bottom:36px;color:var(--fz-muted);font-size:13.5px}
 <div class="stats">
  <div class="stat"><b>{{n_evaluated}} of {{n_agents}}</b><span>graded on every change. The rest have structural tests</span></div>
  <div class="stat"><b>{{floor_pct}}%</b><span>what a copy of the input passes ({{floor_passed}} of {{floor_total}} checks). The gate is {{gate_pct}}%</span></div>
- <div class="stat"><b>{{first_passed}} of {{first_total}}</b><span>checks in one recorded live run, {{first_date}}</span></div>
- <div class="stat"><b>{{p3_cases}} of {{p3_total}}</b><span>cases met the bar in all three runs of the same day ({{p3_pct}}%)</span></div>
+ <div class="stat"><b>{{first_passed}} and {{last_passed}} of {{last_total}}</b><span>checks in two recorded live runs, 12 and 20 Dec 2026</span></div>
+ <div class="stat"><b>{{p3_cases}} of {{p3_total}}</b><span>cases met the bar in all three runs of 12 Dec ({{p3_pct}}%)</span></div>
 </div>
 <div class="links"><a href="https://github.com/ferdinandozcc/Agents">Repository</a><a href="https://github.com/ferdinandozcc/Agents/blob/main/evals/graders.py">The graders</a><a href="https://github.com/ferdinandozcc/Agents/blob/main/evals/README.md">How the evals work</a></div>
 </div></header>
@@ -140,10 +140,10 @@ footer .in{padding-bottom:36px;color:var(--fz-muted);font-size:13.5px}
 
 <section id="runs" class="card">
 <h2><small>3</small>Live runs, as recorded</h2>
-<p class="lead">Every run below called the model through the shared loop and was graded by the same code. The totals are as recorded on the day, each with its run, commit and model. One good run hid a problem that three runs in a row found.</p>
+<p class="lead">Every run below called the model through the shared loop and was graded by the same code. The totals are as recorded on the day, each with its run, commit and model. One good run hid a problem that three runs in a row found, and a second run eight days later failed three checks where the first failed one. Reading the three answers, two were right and the grader was too strict on form, the same kind of fault as on 10 Dec, and the third is a case that doesn't say which answer it wants. They stay recorded as failed until the graders are fixed.</p>
 <div class="tw"><table class="runs" id="runsTable"><thead><tr><th>Date</th><th>What ran</th><th class="num">Result</th><th class="hide-s">Commit and model</th></tr></thead><tbody></tbody></table></div>
 <div class="said-no" id="saidNo"></div>
-<p class="lead" style="margin-top:14px">What isn't known yet. All the runs are from one day and one model, so there is no variance across days, and this page shows no cost per case. Both come with the next recorded runs.</p>
+<p class="lead" style="margin-top:14px">What it cost. The 20 Dec run made {{last_runs}} agent runs for {{last_cost}} USD in total, about {{last_cents}} cents a case, read from the trace each run leaves. What isn't known yet. The runs cover {{n_days}} days and one model, which is too few to call a trend, and the earlier runs kept no cost.</p>
 </section>
 
 <section id="library" class="card">
@@ -194,10 +194,13 @@ $("#floorTable tbody").innerHTML = D.floor.map((r) =>
 const fmt = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"});
 $("#runsTable tbody").innerHTML = D.runs.runs.map((r) => {
   const res = r.checks_total ? `${r.checks_passed} of ${r.checks_total} checks` : "";
-  const cases = r.cases_total ? `${r.cases_passed_every_run} of ${r.cases_total} case${r.cases_total > 1 ? "s" : ""} in all three runs` : "";
+  const cases = r.cases_passed_every_run !== undefined ? `${r.cases_passed_every_run} of ${r.cases_total} case${r.cases_total > 1 ? "s" : ""} in all three runs`
+    : r.cases_met_bar !== undefined ? `${r.cases_met_bar} of ${r.cases_total} cases met the bar` : "";
+  const cost = r.cost_usd !== undefined ? `${r.cost_usd.toFixed(2)} USD` : "";
+  const notes = (r.notes || []).map((n) => `<p class="miss">${esc(n)}.</p>`).join("");
   const miss = r.misses.length ? `<ul class="miss">${r.misses.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>` : '<p class="miss">No miss.</p>';
-  return `<tr><td>${fmt(r.date)}</td><td>${esc(r.what)} · <a href="${r.url}">run</a>${miss}</td>` +
-    `<td class="num">${[res, cases].filter(Boolean).join("<br>")}</td><td class="hide-s"><code>${esc(r.commit)}</code><br>${esc(r.model)}</td></tr>`;
+  return `<tr><td>${fmt(r.date)}</td><td>${esc(r.what)} · <a href="${r.url}">run</a>${miss}${notes}</td>` +
+    `<td class="num">${[res, cases, cost].filter(Boolean).join("<br>")}</td><td class="hide-s"><code>${esc(r.commit)}</code><br>${esc(r.model)}</td></tr>`;
 }).join("");
 const g = D.runs.gate_said_no;
 $("#saidNo").innerHTML = `<h3>When the gate said no, ${fmt(g.date)}</h3>` +

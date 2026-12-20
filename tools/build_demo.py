@@ -157,6 +157,7 @@ def render() -> str:
     rows, f_pass, f_total, fixture_total = floor()
     runs = json.loads(RUNS.read_text(encoding="utf-8"))
     first = runs["runs"][0]
+    last = max((r for r in runs["runs"] if "cost_usd" in r), key=lambda r: r["date"])
     p3 = next(r for r in runs["runs"] if "cases_passed_every_run" in r and r["cases_total"] > 1)
     tests = (ROOT / "tests" / "test_evals.py").read_text(encoding="utf-8")
     if f"def {runs['gate_said_no']['test_name']}(" not in tests:
@@ -170,6 +171,9 @@ def render() -> str:
         "floor_work": f_total - f_pass, "gate_pct": round(100 * PASS_RATE), "fixture_total": fixture_total,
         "first_passed": first["checks_passed"], "first_total": first["checks_total"], "first_date": "12 Dec 2026",
         "first_model": first["model"], "first_url": first["url"],
+        "last_passed": last["checks_passed"], "last_total": last["checks_total"], "last_cost": f"{last['cost_usd']:.2f}",
+        "last_runs": last["agent_runs"], "last_cents": round(100 * last["cost_usd"] / last["agent_runs"]),
+        "n_days": len({r["date"] for r in runs["runs"]}),
         "p3_cases": p3["cases_passed_every_run"], "p3_total": p3["cases_total"],
         "p3_pct": round(100 * p3["cases_passed_every_run"] / p3["cases_total"]),
     }
