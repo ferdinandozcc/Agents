@@ -54,14 +54,29 @@
       "cost_usd": 0.46,
       "agent_runs": 22,
       "misses": [
-        "The user story generator kept every story at 5 points or fewer, and the grader read its 43-point total as one estimate. The grader's miss, still open",
-        "The spend reviewer answered YES under a title in bold, and the grader only reads the answer under a markdown heading. The grader's miss, still open",
-        "The spend reviewer flagged the 2000 over a cap, where the answer key expects the line's full 6000. The case doesn't say which, so the case is unclear, still open"
+        "The user story generator kept every story at 5 points or fewer, and the grader read its 43-point total as one estimate. The grader's miss, fixed the same day",
+        "The spend reviewer answered YES under a title in bold, and the grader only reads the answer under a markdown heading. The grader's miss, fixed the same day",
+        "The spend reviewer flagged the 2000 over a cap, where the answer key expects the line's full 6000. The case doesn't say which, so the grader now accepts the part beside the line's amount"
       ],
       "notes": [
         "One run reached its 0.09 USD spend cap after it had saved its document, and the saved document passed all 9 checks"
       ],
       "url": "https://github.com/ferdinandozcc/Agents/actions/runs/50669091383"
+    },
+    {
+      "date": "2026-12-20",
+      "what": "The eval gate on the pull request that fixed those graders, every case once",
+      "workflow": "Evals on prompt change",
+      "commit": "de78a01",
+      "model": "claude-sonnet-5-5",
+      "checks_passed": 143,
+      "checks_total": 144,
+      "cases_met_bar": 21,
+      "cases_total": 22,
+      "misses": [
+        "The tender reader wrote that the turnover requirement is 1.5 times the budget. The sum is right, but 1.5 is not in the tender, and a derived number counts as invented. That one check fails the gate whatever the score, so the pull request could not merge until the reader's instructions ruled out ratios"
+      ],
+      "url": "https://github.com/ferdinandozcc/Agents/actions/runs/50673774767"
     }
   ],
   "gate_said_no": {

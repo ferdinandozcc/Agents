@@ -41,8 +41,13 @@ def _lines_with(text, needle):
     return [l for l in text.splitlines() if needle.lower() in l.lower()]
 
 
+_BOLD_TITLE = r"\*\*[^*\n]*\s[^*\n]*\*\*:?[ \t]*$"     # a line that is only a bold title of two words or more
+
+
 def _section(text, title):
-    m = re.search(rf"^#+\s*{re.escape(title)}.*?$(.*?)(?=^#+\s|\Z)", text, re.M | re.S | re.I)
+    """The text under a title, up to the next title. A title is a markdown heading or a line in bold on its own:
+    models write both, and on 20 Dec a correct answer under a bold title was failed for it."""
+    m = re.search(rf"^(?:#+\s*|\*\*){re.escape(title)}.*?$(.*?)(?=^#+\s|^{_BOLD_TITLE}|\Z)", text, re.M | re.S | re.I)
     return m.group(1) if m else ""
 
 
@@ -194,7 +199,8 @@ def grade_user_stories(output, case):
     blocks = re.split(r"(?=as an? [^,\n]+?,? I want)", output, flags=re.I)[1:]
     no_ac = [i + 1 for i, b in enumerate(blocks) if len(re.findall(r"\bGiven\b|- \[ \]|☐", b)) < 2]
     checks.append(("every story has acceptance criteria", not no_ac, f"stories {no_ac}" if no_ac else ""))
-    pts = [int(p) for p in re.findall(r"(?:story points?|points?|estimate|SP)\s*[:=]?\s*\**\s*(\d+)", output, re.I)]
+    per_story = "\n".join(ln for ln in output.splitlines() if not re.search(r"\btotal\b", ln, re.I))   # a total is not an estimate
+    pts = [int(p) for p in re.findall(r"(?:story points?|points?|estimate|SP)\s*[:=]?\s*\**\s*(\d+)", per_story, re.I)]
     checks.append(("estimates on the Fibonacci scale, none above 13", bool(pts) and all(p in _FIB for p in pts), ", ".join(map(str, pts))))
     for cap in case["capabilities"]:
         checks.append((f"covers: {cap[0]}", _has_any(output, cap), ""))
@@ -344,12 +350,15 @@ def grade_justification(output, case):
     flagged_items = "\n".join(_table_cells(flagged, "Item"))
     for item in case["no_flag"]:
         checks.append((f"does not flag '{item}'", not _lines_with(flagged_items, item), ""))
-    amounts = _table_cells(flagged, "Amount")
+    # "2000 of 6000" names the part of a ledger line that can't be justified. The line's own amount (6000) must still
+    # be the ledger's, and the part is checked by the justifiable total below.
+    # A row that says no line is flagged may carry an amount of 0, which names no ledger line.
+    amounts = [re.sub(r"\b\d+(?:[.,]\d+)? of (?=\d)", "", cell) for cell in _table_cells(flagged, "Amount")
+               if not re.fullmatch(r"0(?:[.,]0+)?", cell.strip("* "))]
     bad = invented_numbers("\n".join(amounts), _no_thousands(case["source"]))
     checks.append(("flagged lines keep the ledger's amounts", not bad, ", ".join(bad)))
     checks.append((f"justifiable total is {case['valid_total']}", str(case["valid_total"]) in text, ""))
-    m = re.search(r"^#+\s*Ready to justify.*?(?=^#+\s|\Z)", text, re.M | re.S)
-    ready = m.group(0) if m else ""
+    ready = _section(text, "Ready to justify")
     checks.append((f"ready to justify is {case['ready']}", re.search(rf"\b{case['ready']}\b", ready) is not None, ready.strip()[:40]))
     return checks
 
