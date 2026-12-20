@@ -45,6 +45,13 @@ jobs:
     timeout-minutes: 30
     env:
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      # Spend cap per agent run. The loop stops before the next model call once a run reaches it. With 22 cases the
+      # worst case for one gate run is 22 x 0.25 = 5.50 USD; a normal run costs a small fraction of that.
+      AGENT_MAX_COST_USD: "0.25"
+      # Claude Sonnet 5.5 list prices, the same as live-evals.yml (checked 12 Dec 2026).
+      AGENT_PRICE_IN: "2"
+      AGENT_PRICE_OUT: "10"
+      AGENT_CACHE_READ_FACTOR: "0.05"
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7

@@ -1,6 +1,6 @@
 # Agents
 
-<a href="https://ferdinandozcc.github.io/Agents/"><img src="docs/header.gif" alt="Terminal-style summary of the test and eval runs: 509 tests, a copy of the input passing 42% of checks, the real agents at 99%, and 19 of 22 cases passing three runs in a row" width="100%"></a>
+<a href="https://ferdinandozcc.github.io/Agents/"><img src="docs/header.gif" alt="Terminal-style summary of the test and eval runs: 516 tests, a copy of the input passing 42% of checks, the real agents at 99%, and 19 of 22 cases passing three runs in a row" width="100%"></a>
 
 111 written procedures for product, delivery and operations work, each one a task an AI can run on one shared and tested loop. They are called agents here, but they are not 111 bots acting on their own: each is a short set of instructions and a few tools, and the loop, the tests and the guardrails are shared. Thirteen of them are evaluated for correctness on every change and can be called from any MCP client.
 
@@ -22,7 +22,7 @@ Most of the work in this repo is deciding what the model is not trusted with.
 - **It doesn't reach company systems on its own.** No agent connects to Jira, email or a CRM out of the box; a connector is a deliberate addition.
 - **It doesn't act outside its workspace.** Tool arguments come from the model, so they are treated as untrusted: files stay in the workspace and requests to private or metadata addresses are refused.
 - **It doesn't approve its own changes.** A pull request that changes an evaluated agent runs its live evals before it can merge, and a person reviews it.
-- **It doesn't spend without a limit.** With `AGENT_MAX_COST_USD` set, a run stops before the next model call once it reaches the cap.
+- **It doesn't spend without a limit.** With `AGENT_MAX_COST_USD` set, a run stops before the next model call once it reaches the cap. Both workflows that call the paid model set it, and a test fails if one stops.
 
 The value is in the instructions and the checks, not in the number of agents. Adding one is a prompt, a few tools and, if others depend on it, eval cases; the loop stays the same.
 
@@ -64,7 +64,7 @@ In Claude Code, the repo's [`.mcp.json`](.mcp.json) registers the MCP server, so
 | Smoke | 111 | Answers a realistic task without hitting the iteration limit | On demand |
 
 ```bash
-python -m pytest                                  # 509 tests, no API key needed
+python -m pytest                                  # 516 tests, no API key needed
 python -m evals.run                               # graders on the reference outputs
 python -m evals.baseline                          # what a copy of the input scores, per agent
 python -m evals.run --live --only status_report   # live, one agent
