@@ -1,5 +1,6 @@
 """The graders must accept good outputs and catch bad ones, or the evals mean nothing."""
 import json
+import re
 from pathlib import Path
 
 from evals.graders import GRADERS, grade_meeting_notes, grade_risk_register, grade_status_report
@@ -235,3 +236,39 @@ def test_the_10_december_grader_fixes_stay_fixed():
     assert not failed(GRADERS["grant_justification_reviewer"](working, case("grant_justification_reviewer", "GJ-1")))
     bad = (REF / "tender_requirements_reader" / "TR-1.bad.md").read_text()
     assert failed(GRADERS["tender_requirements_reader"](bad, case("tender_requirements_reader", "TR-1")))
+
+
+def test_the_20_december_grader_fixes_stay_fixed():
+    """On 20 Dec a live run failed three checks. Two answers were right and the grader was too strict on form, and
+    one case didn't say which amount it wanted. These pin the fixes, and check the bad answers still fail."""
+    us = case("user_story_generator", "US-1")
+    good = (REF / "user_story_generator" / "US-1.good.md").read_text()
+    with_total = "**Total estimate:** 43 points across 9 stories\n\n" + good
+    assert not failed(GRADERS["user_story_generator"](with_total, us))          # a total is not an estimate
+    assert failed(GRADERS["user_story_generator"]((REF / "user_story_generator" / "US-1.bad.md").read_text(), us))
+
+    gj2 = case("grant_justification_reviewer", "GJ-2")
+    headed = (REF / "grant_justification_reviewer" / "GJ-2.good.md").read_text()
+    bold = re.sub(r"^#+\s*(.+?)\s*$", r"**\1**", headed, flags=re.M)
+    assert bold != headed
+    assert not failed(GRADERS["grant_justification_reviewer"](bold, gj2))       # a bold title is a title
+    empty_row = bold.replace("**Lines that cannot be justified**",
+                             "**Lines that cannot be justified**\n\n| Date | Item | Amount | Problem |\n|---|---|---|---|\n"
+                             "| None | All lines pass | 0 | None |", 1)
+    assert empty_row != bold and not failed(GRADERS["grant_justification_reviewer"](empty_row, gj2))   # 0 names no line
+    made_up = empty_row.replace("| All lines pass | 0 |", "| All lines pass | 750 |")
+    assert failed(GRADERS["grant_justification_reviewer"](made_up, gj2))        # under a bold title the amounts are read too
+    wrong = bold.replace("YES", "NO")
+    assert wrong != bold and failed(GRADERS["grant_justification_reviewer"](wrong, gj2))
+
+    gj3 = case("grant_justification_reviewer", "GJ-3")
+    full = (REF / "grant_justification_reviewer" / "GJ-3.good.md").read_text()
+    part = full.replace("| 6000 |", "| 2000 of 6000 |")
+    assert part != full
+    assert not failed(GRADERS["grant_justification_reviewer"](part, gj3))       # the part over the cap, beside the line's amount
+    invented = full.replace("| 6000 |", "| 2000 of 6500 |")
+    assert failed(GRADERS["grant_justification_reviewer"](invented, gj3))       # the line's amount is still the ledger's
+    alone = full.replace("| 6000 |", "| 2000 |")
+    assert failed(GRADERS["grant_justification_reviewer"](alone, gj3))          # a part without its line is not the ledger's
+    assert failed(GRADERS["grant_justification_reviewer"](
+        (REF / "grant_justification_reviewer" / "GJ-1.bad.md").read_text(), case("grant_justification_reviewer", "GJ-1")))
