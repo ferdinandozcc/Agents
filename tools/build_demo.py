@@ -4,7 +4,7 @@
     python tools/build_demo.py --check    # exit 1 if docs/index.html is out of date (CI)
 
 Every number on the page is computed here: the library from catalog.json, the checks by running the graders on the
-reference outputs, the floor by grading a copy of the input. The live runs are read from evals/recorded_runs.json,
+reference outputs, the floor by grading a copy of the input. The live runs are read from demo/recorded_runs.json,
 as recorded at the time, with their links. The prose sits in demo/template.html and is edited by hand.
 """
 from __future__ import annotations
@@ -26,7 +26,7 @@ from evals.run import AGENTS, PASS_RATE, cases, grade  # noqa: E402
 OUT = ROOT / "docs" / "index.html"
 TEMPLATE = ROOT / "demo" / "template.html"
 CSS = ROOT / "demo" / "house.css"
-RUNS = ROOT / "evals" / "recorded_runs.json"
+RUNS = ROOT / "demo" / "recorded_runs.json"
 REF = ROOT / "evals" / "reference"
 BLOB = "https://github.com/ferdinandozcc/Agents/blob/main/"
 
@@ -160,7 +160,7 @@ def render() -> str:
     p3 = next(r for r in runs["runs"] if "cases_passed_every_run" in r and r["cases_total"] > 1)
     tests = (ROOT / "tests" / "test_evals.py").read_text(encoding="utf-8")
     if f"def {runs['gate_said_no']['test_name']}(" not in tests:
-        raise SystemExit("the test named in evals/recorded_runs.json is not in tests/test_evals.py")
+        raise SystemExit("the test named in demo/recorded_runs.json is not in tests/test_evals.py")
     tested = Counter(a["tested"] for a in lib)
     _require(tested["evaluated"] == len(AGENTS), "catalog and evals disagree on how many agents are evaluated")
     facts = {

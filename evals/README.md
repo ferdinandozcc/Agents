@@ -30,7 +30,7 @@ The question each eval asks is the one a manager asks before forwarding the outp
 
 Graders are plain code (`evals/graders.py`), not a second model judging the first.
 
-The live demo shows one case end to end, the copy-of-input floor and the recorded live runs: [ferdinandozcc.github.io/Agents](https://ferdinandozcc.github.io/Agents/). The runs it shows are in `evals/recorded_runs.json`, as recorded at the time.
+The [live demo](https://ferdinandozcc.github.io/Agents/) shows one case end to end, the copy-of-input floor and the recorded live runs. The runs it shows are in `demo/recorded_runs.json`, as recorded at the time.
 
 ## Running them
 
