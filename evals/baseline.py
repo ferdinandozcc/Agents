@@ -20,18 +20,18 @@ def echo(case: dict) -> str:
 
 
 def report() -> list[dict]:
+    """A check is counted per case. The same name can be a floor check in one case and measure the work in another
+    ("overall status not green when a workstream is red" only bites when a workstream is red)."""
     rows = []
     for agent in AGENTS:
-        passed = total = 0
-        floor: set[str] = set()
-        value: set[str] = set()
+        floor: list[str] = []
+        value: list[str] = []
         for case in cases(agent):
             for name, ok, _ in grade(agent, case, echo(case)):
-                total += 1
-                passed += ok
-                (floor if ok else value).add(name)
-        rows.append({"agent": agent, "passed": passed, "total": total, "rate": passed / total,
-                     "floor_checks": sorted(floor), "value_checks": sorted(value - floor)})
+                (floor if ok else value).append(f"{case['id']}: {name}")
+        total = len(floor) + len(value)
+        rows.append({"agent": agent, "passed": len(floor), "total": total, "rate": len(floor) / total,
+                     "floor_checks": sorted(floor), "value_checks": sorted(value)})
     return rows
 
 
@@ -43,7 +43,7 @@ def main() -> None:
         print(f"| {r['agent']} | {r['passed']}/{r['total']} ({r['rate']:.0%}) | {len(r['value_checks'])} |")
     passed, total = sum(r["passed"] for r in rows), sum(r["total"] for r in rows)
     print(f"\nOverall a copy of the input passes {passed}/{total} checks ({passed / total:.0%}). "
-          f"The gate needs {PASS_RATE:.0%}, so no agent can pass by repeating its input.")
+          f"Each case needs {PASS_RATE:.0%} of its own checks, so no agent can pass by repeating its input.")
 
 
 if __name__ == "__main__":

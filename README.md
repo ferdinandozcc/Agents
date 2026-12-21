@@ -6,13 +6,13 @@ AI procedures for delivery work, with checks in code that can fail them.
 
 **[▶ Open the live demo](https://ferdinandozcc.github.io/Agents/)** · no install, no key, nothing calls a model · [![CI](https://github.com/ferdinandozcc/Agents/actions/workflows/ci.yml/badge.svg)](https://github.com/ferdinandozcc/Agents/actions/workflows/ci.yml)
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/scorecard-dark.svg"><img src="docs/readme/scorecard-light.svg" alt="111 procedures on one shared, tested loop. 13 graded on every change, 23 cases and 152 checks in code. A copy of the input scores 41%, so the checks need real work. The gate is 90% and zero invented numbers." width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/scorecard-dark.svg"><img src="docs/readme/scorecard-light.svg" alt="111 procedures on one shared, tested loop. 13 graded on every change, 23 cases and 152 checks in code. A copy of the input scores 40%, so the checks need real work. The bar for each case is 90% and zero invented numbers." width="100%"></picture>
 
 They are called agents, but they are not 111 bots acting on their own. Each one is a short set of instructions and a few tools for one task, such as a status report, a risk register or reading a tender. The loop, the tests and the limits are shared.
 
 ## How a change gets in
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/flow-dark.svg"><img src="docs/readme/flow-light.svg" alt="What happens to every change. A change to a prompt, a tool or the loop. 23 cases run on the model, with a spend cap. Code grades 152 checks, with no model judging. The gate is 90% and no invented number. A person merges, or the change is blocked." width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/flow-dark.svg"><img src="docs/readme/flow-light.svg" alt="What happens to every change. A change to a prompt, a tool or the loop. 23 cases run on the model, with a spend cap. Code grades 152 checks, with no model judging. The gate is 90% a case and no invented number. A person merges, or the change is blocked." width="100%"></picture>
 
 The gate has said no, and that is the point of it.
 
@@ -96,7 +96,7 @@ In Claude Code, the repo's [`.mcp.json`](.mcp.json) registers the MCP server, so
 
 <details><summary><b>How the agents are tested, with every result and what failed</b></summary>
 
-<a href="https://ferdinandozcc.github.io/Agents/"><img src="docs/header.gif" alt="Terminal-style summary of the test and eval runs: 523 tests, a copy of the input passing 41% of checks, the real agents at 99%, and 19 of 22 cases passing three runs in a row" width="100%"></a>
+<a href="https://ferdinandozcc.github.io/Agents/"><img src="docs/header.gif" alt="Terminal-style summary of the test and eval runs: 566 tests, a copy of the input passing 40% of checks, the real agents at 99%, and 19 of 22 cases passing three runs in a row" width="100%"></a>
 
 | Level | Agents | What it checks | When |
 |---|---|---|---|
@@ -121,7 +121,8 @@ CI also runs ruff, mypy on the shared code, an 80% coverage floor, and fails if 
 A grader can be wrong in two ways, and both have happened here.
 
 - **Too strict.** On 10 December the first live run of the tender agents failed correct answers on form. A quote was searched across the whole text instead of its column, "annex III" wasn't accepted for "anexo III", and the arithmetic the spend review needs counted as invented. The live gate failed three times before the graders checked what matters, and the reasons are in the commit history.
-- **Too loose.** An answer that only repeats its input invents nothing and drops nothing, so it passes every check that guards against that. `python -m evals.baseline` grades that copy for every case. Overall it passes 41% of checks. The highest is 71%, for sprint retrospective, against a gate of 90%, and a test fails if any agent ever reaches it.
+- **Too loose.** An answer that only repeats its input invents nothing and drops nothing, so it passes every check that guards against that. `python -m evals.baseline` grades that copy for every case. Overall it passes 40% of checks. The highest is 86%, for the sprint retrospective, where one check in seven needs real work, against a bar of 90% for each case, and a test fails if a copy ever meets the bar on any case.
+- **Wrong by design.** By 21 December, 17 of the 41 recorded failures were the grader failing a right answer. Each fix had been a patch tested against one sentence, and two of the faults tripped the rule that stops the gate by itself. Three reviews by other models named the same cause. The number check compared text and guessed what a token was from where it sat, so the label REQ-01 was the number 01 and 225,000 was not 225.000. What replaced it: one reader gives every number, label and date a type and compares by type (`evals/tokens.py`), three agents end their answer with a DATA block that the grader reads instead of their prose, and the gate is per case, so one case failing badly no longer hides behind the others. What it was measured on: 17 answers a model really gave that day are kept in `tests/corpus/` with the verdict each must get. Of those, the 5 that the old graders failed wrongly now pass and the 11 that were wrong still fail. `tests/test_grader_validity.py` also holds each of the 152 checks to an answer that fails it.
 
 On 12 December the real agents scored **143 of 144 checks (99%)** in a live run with the tightened graders ([run](https://github.com/ferdinandozcc/Agents/actions/runs/48974586500)), against 42% for a copy of the input. The one miss was the roadmap assistant not naming a quick win.
 
@@ -131,19 +132,19 @@ The first baseline run found two loose checks. A status report with no overall s
 
 | Agent | A copy of the input passes | Checks that measure the agent's work |
 |---|---|---|
-| status_report | 14/21 (67%) | 4 |
+| status_report | 14/21 (67%) | 7 |
 | meeting_note_taker | 2/9 (22%) | 7 |
 | risk_register_manager | 3/7 (43%) | 4 |
-| sprint_retrospective | 5/7 (71%) | 2 |
-| sprint_velocity_tracker | 3/5 (60%) | 2 |
+| sprint_retrospective | 6/7 (86%) | 1 |
+| sprint_velocity_tracker | 1/5 (20%) | 4 |
 | user_story_generator | 4/6 (67%) | 2 |
 | release_notes_writer | 4/8 (50%) | 4 |
 | prd_writer | 5/11 (45%) | 6 |
 | roadmap_assistant | 0/7 (0%) | 7 |
 | change_management_planner | 4/9 (44%) | 5 |
-| tender_requirements_reader | 5/26 (19%) | 18 |
-| bid_compliance_checker | 3/16 (19%) | 9 |
-| grant_justification_reviewer | 10/19 (53%) | 8 |
+| tender_requirements_reader | 5/26 (19%) | 21 |
+| bid_compliance_checker | 3/16 (19%) | 13 |
+| grant_justification_reviewer | 10/19 (53%) | 9 |
 
 </details>
 

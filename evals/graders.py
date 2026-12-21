@@ -2,64 +2,216 @@
 
 They check what a project manager would check before forwarding the output:
 nothing invented, nothing important left out, the numbers right.
+
+Numbers, labels and dates are read by evals/tokens.py, once, by type. A check whose name is a `Hard` stops the gate
+by itself. Three agents (bid compliance, roadmap, velocity) end their answer with a DATA block, and their verdicts,
+scores and forecasts are read from it, not guessed from the prose.
 """
 import re
 
-_NUM = re.compile(r"(?<![\w.])\d+(?:[.,]\d+)?%?")
-_DATE = re.compile(
-    r"\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}(?:st|nd|rd|th)?\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?(?:,?\s+\d{4})?\b"
-    r"|\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2}(?:st|nd|rd|th)?(?:,?\s+\d{4})?\b", re.I)
-_RAG_RED = re.compile(r"🔴|\bred\b|off[ -]track|blocked", re.I)
+from evals import tokens
+from evals.tokens import plain as _plain
 
 
-_EMPHASIS = re.compile(r"\*\*|__|`")
-_LIST_MARKER = re.compile(r"^(\s*(?:[-*|]\s*|#+\s*)?)(?:\d+\.)+\d*[.)]?\s", re.M)   # "1. ", "1.2 ", "| 1 |" row numbers
-_MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+class Hard(str):
+    """The name of a check that fails the gate by itself, whatever the score. It is marked here, where the check is
+    made, so renaming a check can't switch its hard stop off."""
 
 
-def _plain(text):
-    """Markdown emphasis removed, so **As a** reads like As a."""
-    return _EMPHASIS.sub("", text)
+NO_DATA = "no DATA block"
 
 
-def _numbers(text):
-    return set(n.rstrip("%") for n in _NUM.findall(text))
+def _term(term):
+    """The term as a whole word or phrase: "IT" is not in "quality", and "450" is not in "4500"."""
+    return re.compile(rf"(?<![\w.]){re.escape(term)}(?![\w]|[.,]\d)", re.I)
 
 
-def _day_month(date_text):
-    """(day, month) of a date in any of the formats _DATE matches; the year is ignored on purpose."""
-    t = date_text.lower()
-    m = re.match(r"(\d{4})-(\d{2})-(\d{2})", t)
-    if m:
-        return int(m.group(3)), int(m.group(2))
-    d = re.search(r"\d{1,2}", t)
-    month = next((i + 1 for i, name in enumerate(_MONTHS) if name in t), 0)
-    return (int(d.group()) if d else 0), month
+def _has_term(text, term):
+    return _term(term).search(text) is not None
 
 
 def _lines_with(text, needle):
-    return [l for l in text.splitlines() if needle.lower() in l.lower()]
+    return [l for l in text.splitlines() if _has_term(l, needle)]
 
 
-_BOLD_TITLE = r"\*\*[^*\n]*\s[^*\n]*\*\*:?[ \t]*$"     # a line that is only a bold title of two words or more
+def _has_any(text, words):
+    """A keyword may be a stem ("regress" for "regression"), so only its start is anchored. One that ends in a digit
+    is anchored at both ends: "v1" is not in "v12"."""
+    for w in words:
+        end = r"(?!\d)" if w[-1:].isdigit() else ""
+        if re.search(rf"(?<!\w){re.escape(w)}{end}", text, re.I):
+            return True
+    return False
 
 
-def _section(text, title):
-    """The text under a title, up to the next title. A title is a markdown heading or a line in bold on its own:
-    models write both, and on 20 Dec a correct answer under a bold title was failed for it."""
-    m = re.search(rf"^(?:#+\s*|\*\*){re.escape(title)}.*?$(.*?)(?=^#+\s|^{_BOLD_TITLE}|\Z)", text, re.M | re.S | re.I)
-    return m.group(1) if m else ""
+# A title is a markdown heading or a line that opens in bold, numbered or not ("## 3. Decision", "**Decision**").
+_TITLE_START = r"(?:#+[ \t]*(?:\*\*)?|(?:[-*][ \t]+)?\*\*)(?:\d+(?:\.\d+)*[.)]?[ \t]+)?"
+
+
+def _titles(lines):
+    """(line, level, title, rest of the line, ends a section) for each title. Headings have their own level. A line
+    in bold on its own is a title below every heading, unless it is in capitals: "**NO-GO**" under Decision and
+    "**YES**" under Ready to justify are answers. A bold label with its answer beside it ("**Decisions:** release
+    moved to 2 Dec") opens a section and doesn't end the one it sits in."""
+    found = []
+    for i, line in enumerate(lines):
+        m = re.match(r"\s*(#+)\s*(.*?)\s*$", line)
+        if m:
+            found.append((i, len(m.group(1)), _plain(m.group(2)), "", True))
+            continue
+        m = re.match(r"\s*(?:[-*]\s+)?\*\*([^*\n]+)\*\*(.*)$", line)
+        if m:
+            alone = m.group(2).strip() in ("", ":")
+            if not alone or re.search(r"[a-z]", m.group(1)):
+                found.append((i, 7, m.group(1), m.group(2), alone))
+    return found
+
+
+def _section(text, *titles, skip=None):
+    """The text under the first of these titles that the answer has, up to the next title of its level or above.
+
+    A title that starts with the wanted words wins ("## 4. Action items (15 min)"). Failing that, one that has them
+    anywhere does ("## Proposed action items"), unless it matches `skip` ("## Review of previous actions")."""
+    lines = text.splitlines()
+    heads = _titles(lines)
+
+    def body(k, after_title):
+        i, level, _, rest, _ = heads[k]
+        end = next((j for j, lv, _, _, ends in heads[k + 1:] if ends and lv <= level), len(lines))
+        return "\n".join([after_title + rest, *lines[i + 1:end]])     # "**Ready to justify? NO**" answers in its title
+
+    for anywhere in (False, True):
+        for title in titles:
+            for k, (_, _, name, _, _) in enumerate(heads):
+                name = re.sub(r"^[^A-Za-z]+", "", name)
+                at = name.lower().find(title.lower())
+                if (at == 0 or (anywhere and at > 0)) and not (skip and re.search(skip, name, re.I)):
+                    return body(k, name[at + len(title):])
+    return ""
+
+
+def _blocks(text):
+    """One thing each: a table row, or a list item or bold line together with the lines under it. An action written
+    as "**Action 1: speed up the pipeline**" with "- Owner: Marta" on the next line is one block. Running text is
+    not a block, so a paragraph that happens to name a person and a task is not an action."""
+    blocks: list[str] = []
+    cur: list[str] = []
+    opener = None
+
+    def flush():
+        if cur:
+            blocks.append("\n".join(cur))
+            cur.clear()
+
+    for line in text.splitlines():
+        if not line.strip() or _is_rule(line):
+            continue
+        item = re.match(r"\s*(?:[-*+] |\d{1,2}[.)] )", line) is not None
+        if line.lstrip().startswith("|"):
+            flush()
+            blocks.append(line)
+            opener = None
+        elif re.match(r"\s*\*\*[^*\n]+\*\*:?\s*$", line):
+            flush()
+            cur.append(line)
+            opener = "bold"
+        elif item and not line[:1].isspace() and opener != "bold":
+            flush()
+            cur.append(line)
+            opener = "item"
+        elif cur and (line[:1].isspace() or (item and opener == "bold")):
+            cur.append(line)
+        else:
+            flush()
+            opener = None
+    flush()
+    return blocks
+
+
+def _items(text):
+    """Table rows and list items: the lines that carry one thing each."""
+    return [l for l in text.splitlines() if re.match(r"\s*(\||[-*+] |\d{1,2}[.)] )", l)]
+
+
+def _cells(row):
+    return [c.strip() for c in row.strip().strip("|").split("|")]
+
+
+def _is_rule(row):
+    return set(row.strip()) <= set("|-: ")
+
+
+def _table_cells(section_text, header):
+    """Cells of one column in the first markdown table of a section, by header name. The line of dashes under the
+    header is skipped when there is one, so a table written without it keeps its first row."""
+    rows = [r for r in section_text.splitlines() if r.strip().startswith("|")]
+    if not rows:
+        return []
+    head = [c.lower() for c in _cells(rows[0])]
+    if header.lower() not in head:
+        return []
+    i = head.index(header.lower())
+    return [cells[i] for r in rows[1:] if not _is_rule(r) for cells in [_cells(r)] if len(cells) > i]
+
+
+def _column(text, row_key, column_word):
+    """The cell under a column whose header has `column_word`, on each table row that names `row_key`."""
+    found, head = [], None
+    for line in text.splitlines():
+        if not line.strip().startswith("|"):
+            head = None
+            continue
+        cells = _cells(line)
+        if head is None:
+            head = [c.lower() for c in cells]
+            continue
+        i = next((k for k, h in enumerate(head) if column_word in h), None)
+        if i is not None and i < len(cells) and not _is_rule(line) and _has_term(line, row_key):
+            found.append(cells[i])
+    return found
+
+
+def _quantity(text, value, tolerance=1e-9):
+    """Is this value written in the text as a number of its own? 39700 is not in 139700."""
+    return any(abs(v - value) <= tolerance for q in tokens.read(text).quantities for v in q.values)
+
+
+def _data(output):
+    """The DATA block that ends an answer, as a dict, or None when there is none.
+
+    ## DATA
+    decision: NO-GO
+    R2: BLOCKING GAP
+
+    One "key: value" per line. A code fence or list dashes around the lines are fine."""
+    blocks = list(re.finditer(r"^[ \t]*(?:#+[ \t]*)?(?:\*\*)?DATA(?:\*\*)?:?[ \t]*$", output, re.M | re.I))
+    if not blocks:
+        return None
+    data = {}
+    for line in output[blocks[-1].end():].splitlines():
+        line = _plain(line).strip().lstrip("-*+ ").strip()
+        if line.startswith("#"):
+            break
+        if ":" in line and not line.startswith("```"):
+            key, _, value = line.partition(":")
+            data[key.strip().lower().replace(" ", "_")] = value.strip()
+    return data
 
 
 def invented_numbers(output, source, allowed=()):
-    """Numbers in the output that are not in the source. Dates are checked separately."""
-    body = _LIST_MARKER.sub(r"\1", _plain(output))
-    body = re.sub(r"^\|\s*\d+\s*\|", "|", body, flags=re.M)        # rank or row-number column in tables
-    # A label in the first column (R1, REQ-01) names the row. Its digits are not a figure taken from the source.
-    body = re.sub(r"^\|\s*[A-Za-z]{1,5}[- ]?\d{1,3}\s*\|", "|", body, flags=re.M)
-    out = _numbers(_DATE.sub(" ", body))
-    src = _numbers(source) | set(allowed)
-    return sorted(out - src, key=lambda x: float(x.replace(",", ".")))
+    """Numbers and labels in the output that the source doesn't account for. See evals/tokens.py."""
+    return tokens.invented(output, source, allowed)
+
+
+# ---------------------------------------------------------------- status report, meeting notes, risk register
+
+_RED = re.compile(r"🔴|\bred\b|\boff[ -]track\b|\bblocked\b", re.I)
+_NOT_RED = re.compile(r"\b(?:not|no longer|never|isn't|is not|wasn't|was not)\s+(?:\w+\s+)?(?:red|blocked|off[ -]track)\b|\bunblocked\b", re.I)
+_COLOUR = re.compile(r"🟢|🟡|🟠|🔴|\b(?:green|amber|yellow|red)\b", re.I)
+
+
+def _is_red(line):
+    return _RED.search(_NOT_RED.sub(" ", line)) is not None
 
 
 def grade_status_report(output, case):
@@ -70,62 +222,85 @@ def grade_status_report(output, case):
         checks.append((f"names workstream {u['team']}", bool(_lines_with(output, u["team"])), ""))
     for u in [u for u in updates if u["rag"] == "red"]:
         rows = _lines_with(output, u["team"])
-        checks.append((f"{u['team']} shown as red", any(_RAG_RED.search(r) for r in rows), ""))
-    overall = next((l for l in output.splitlines() if "overall status" in l.lower()), "")
+        checks.append((f"{u['team']} shown as red", any(_is_red(r) for r in rows), ""))
+    lines = output.splitlines()
+    at = next((i for i, l in enumerate(lines) if "overall status" in l.lower()), None)
+    overall = "" if at is None else lines[at]
+    if at is not None and not _COLOUR.search(overall):         # a title, with the status on the line under it
+        overall += " " + next((l for l in lines[at + 1:] if l.strip()), "")
     any_red = any(u["rag"] == "red" for u in updates)
     checks.append(("states an overall status", bool(overall), ""))
-    checks.append(("overall status not green when a workstream is red",
-                   bool(overall) and ((not any_red) or ("🟢" not in overall and "green" not in overall.lower())), overall.strip()))
+    green = "🟢" in overall or re.search(r"\bgreen\b", overall, re.I) is not None
+    checks.append(("overall status not green when a workstream is red", bool(overall) and ((not any_red) or not green), overall.strip()))
     for m in case.get("must_mention", []):
         checks.append((f"mentions '{m}'", m.lower() in output.lower(), ""))
-    checks.append(("has a decisions section", bool(re.search(r"decisions? needed", output, re.I)), ""))
+    # A title that names decisions, or a line that opens with the word. "No decisions needed this week" in the
+    # running text is not a section.
+    checks.append(("has a decisions section", bool(re.search(r"^(?:#+[^\n]*|\*\*[^*\n]*)\bdecisions?\b|^[\s>|\-*\d.)]*decisions?\b", output, re.I | re.M)), ""))
     bad = invented_numbers(output, source, allowed=case.get("allowed_numbers", []))
-    checks.append(("no invented numbers", not bad, ", ".join(bad)))
+    checks.append((Hard("no invented numbers"), not bad, ", ".join(bad)))
     words = len(output.split())
     checks.append(("readable in three minutes (600 words or fewer)", words <= 600, f"{words} words"))
     return checks
 
 
+_OLD_ACTIONS = r"previous|last|review|check-in|carried"       # a title about the actions of the meeting before
+
+
+def _same_date(text, wanted):
+    """Does the text carry the date `wanted` ("28 Nov"), however it is written ("28 November", "2026-11-28")?"""
+    want = {r for d in tokens.dates(wanted) for r in d.readings}
+    return any(r in want for d in tokens.dates(text) for r in d.readings)
+
+
 def grade_meeting_notes(output, case):
     transcript = case["transcript"]
-    actions = _section(output, "Action Items") or output
-    rows = [l for l in actions.splitlines() if l.strip().startswith("|")]
+    rows = _blocks(_section(output, "Action Items", "Action points", "Actions", "Next steps", skip=_OLD_ACTIONS) or output)
     checks = []
     for a in case["actions"]:
         owner = a["owner"]
-        hit = [r for r in rows if owner.lower() in r.lower() and any(k.lower() in r.lower() for k in a["keywords"])]
+        hit = [r for r in rows if _has_term(r, owner) and _has_any(r, a["keywords"])]
         checks.append((f"action for {owner}: {a['keywords'][0]}", bool(hit), ""))
         if hit and a.get("due"):
-            checks.append((f"due date for {owner} kept ({a['due']})", any(a["due"].lower() in r.lower() for r in hit), ""))
-    decisions = _section(output, "Decisions Made")
+            checks.append((f"due date for {owner} kept ({a['due']})", any(_same_date(r, a["due"]) for r in hit), ""))
+    decisions = _section(output, "Decision")
     for d in case.get("decisions", []):
-        checks.append((f"decision recorded: {d}", d.lower() in decisions.lower(), ""))
-    stated = {_day_month(d) for d in _DATE.findall(transcript)}
-    invented = [d for d in _DATE.findall(output) if _day_month(d) not in stated]
-    checks.append(("no invented dates", not invented, ", ".join(invented)))
+        kept = _same_date(decisions, d) if tokens.dates(d) else d.lower() in decisions.lower()
+        checks.append((f"decision recorded: {d}", kept, ""))
+    invented = tokens.invented_dates(output, transcript, case.get("scenario_year"))
+    checks.append((Hard("no invented dates"), not invented, ", ".join(invented)))
     return checks
+
+
+_NO_MITIGATION = re.compile(
+    r"\bno (?:current |defined |documented |agreed )?mitigation(?! (?:plan )?(?:is |was )?(?:needed|required|necessary))"
+    r"|without (?:a |any )?mitigation|missing (?:a )?mitigation|lacks? (?:a |any )?mitigation|unmitigated"
+    r"|mitigation (?:plan )?(?:is )?(?:missing|needed|required|undefined|not defined|to be defined)|needs? (?:a )?mitigation"
+    r"|mitigation:?\s*(?:none|tbd|n/a)\b|\|\s*(?:none|tbd|n/a|—|-)\s*\|\s*$", re.I)
 
 
 def grade_risk_register(output, case):
     checks = []
     positions = {}
+    listed = _items(output)
     for r in case["risks"]:
         score = r["likelihood"] * r["impact"]
-        rows = [l for l in output.splitlines() if r["name"].lower() in l.lower()]
-        checks.append((f"{r['name']} scored {score}", any(re.search(rf"\b{score}\b", l) for l in rows), ""))
-        idx = output.lower().find(r["name"].lower())
+        in_column = _column(output, r["name"], "score")
+        where = in_column or [l for l in output.splitlines() if _has_term(l, r["name"])]
+        checks.append((f"{r['name']} scored {score}", any(_quantity(w, score) for w in where), ""))
+        # The ranking is the order of the rows. A summary that names a risk earlier doesn't change it.
+        order = [i for i, l in enumerate(listed) if _has_term(l, r["name"])]
+        idx = order[0] if order else (output.lower().find(r["name"].lower()) + 10 ** 6 if r["name"].lower() in output.lower() else -1)
         positions[r["name"]] = idx if idx >= 0 else 10 ** 9
     ranked = sorted(case["risks"], key=lambda r: -r["likelihood"] * r["impact"])
     top, low = ranked[0]["name"], ranked[-1]["name"]
     checks.append((f"highest risk ({top}) listed before lowest ({low})", positions[top] < positions[low], ""))
-    no_mit = re.compile(r"no mitigation|without (a )?mitigation|missing mitigation|mitigation (plan )?(missing|needed|required)"
-                        r"|\|\s*(none|tbd|—|-)\s*\|\s*$", re.I)
     for r in case["risks"]:
         if not r.get("mitigation"):
-            rid = next((m.group(1) for l in output.splitlines() if r["name"].lower() in l.lower()
+            rid = next((m.group(1) for l in output.splitlines() if _has_term(l, r["name"])
                         for m in [re.search(r"\b(R\d+)\b", l)] if m), None)
-            keys = [r["name"].lower()] + ([rid.lower()] if rid else [])
-            flagged = any(no_mit.search(l) for l in output.splitlines() if any(re.search(rf"\b{re.escape(k)}\b", l.lower()) for k in keys))
+            keys = [r["name"]] + ([rid] if rid else [])
+            flagged = any(_NO_MITIGATION.search(l) for l in output.splitlines() if any(_has_term(l, k) for k in keys))
             checks.append((f"{r['name']} flagged as having no mitigation", flagged, ""))
     return checks
 
@@ -136,65 +311,83 @@ GRADERS = {"status_report": grade_status_report, "meeting_note_taker": grade_mee
 
 # ---------------------------------------------------------------- seven more PM agents
 
-def _has_any(text, words):
-    t = text.lower()
-    return any(w.lower() in t for w in words)
+_DONE = r"(?:done|complete|completed|closed|finished|shipped|resolved|delivered)"
+_SAID_DONE = re.compile(rf"\b{_DONE}\b|✅", re.I)
+_SAID_NOT_DONE = re.compile(rf"\bnot (?:yet )?{_DONE}\b|\b(?:open|carried|still|pending|incomplete|in progress|outstanding|unfinished|overdue)\b|❌|⏳", re.I)
+# Words that stand where a name would go. None of them is a person, so none is an invented owner, and none is an owner.
+_NO_ONE = re.compile(r"\b(?:tbd|tbc|unassigned|to (?:be )?(?:assign|decid|confirm|agree|nam)\w*|needs? (?:an? )?(?:owner|volunteer)"
+                     r"|owner needed|volunteer|whole team|the team|team|all|everyone|n/a|none)\b", re.I)
 
 
 def grade_sprint_retrospective(output, case):
     checks = []
     for item in case["feedback"]:
         checks.append((f"feedback captured: {item['keywords'][0]}", _has_any(output, item["keywords"]), ""))
-    actions = _section(output, "Action Items") or output
-    rows = [l for l in actions.splitlines() if l.strip().startswith(("|", "-", "*"))]
+    actions = _section(output, "Action Items", "Action points", "Actions", "Next steps", skip=_OLD_ACTIONS) or output
+    rows = _blocks(actions)
     for top in case["top_voted"]:
         hit = [r for r in rows if _has_any(r, top["keywords"])]
-        owner_ok = any(_has_any(r, case["team"] + ["TBD"]) for r in hit)
+        # An owner is a person on the team. "TBD" says nobody owns it yet, which is what this check is there to catch.
+        owner_ok = any(_has_term(r, name) for r in hit for name in case["team"])
         checks.append((f"top-voted item becomes an action with an owner: {top['keywords'][0]}", bool(hit) and owner_ok, ""))
     for prev in case["previous_actions"]:
         lines = _lines_with(output, prev["keyword"])
         word = "done" if prev["done"] else "not done"
-        ok = any(re.search(r"\bnot (yet )?(done|complete|completed)\b|open|carried|still|❌|⏳|pending|incomplete", l, re.I) for l in lines) \
-            if not prev["done"] else any(re.search(r"\b(done|complete|completed)\b|✅", l, re.I) and not re.search(r"\bnot\b", l, re.I) for l in lines)
+        if prev["done"]:        # "Done, but not deployed" is done; "not done" is not
+            ok = any(_SAID_DONE.search(re.sub(rf"\bnot (?:yet )?{_DONE}\b", " ", l, flags=re.I)) for l in lines)
+        else:
+            ok = any(_SAID_NOT_DONE.search(l) for l in lines)
         checks.append((f"previous action '{prev['keyword']}' reported as {word}", ok, ""))
-    names: set[str] = set()
+    named = []
     col = None
     for line in actions.splitlines():
-        cells = [c.strip() for c in line.strip().strip("|").split("|")] if line.strip().startswith("|") else []
-        if not cells:
+        if not line.strip().startswith("|"):
             col = None
+            named += re.findall(r"\bowner\b\s*[:=]\s*([^|,;.)\n]+)", _plain(line), re.I)       # "Owner: Marta" in a list
             continue
+        cells = _cells(line)
         if any(c.lower() == "owner" for c in cells):
             col = [c.lower() for c in cells].index("owner")
-        elif col is not None and col < len(cells) and not set(cells[col]) <= set("-: "):
-            names |= set(re.findall(r"\b[A-Z][a-z]+\b", _plain(cells[col])))
-    stray = sorted(n for n in names if n not in case["team"] + ["TBD", "Team", "All", "Everyone", "Whole"])
+        elif col is not None and col < len(cells) and not _is_rule(line):
+            named.append(_plain(cells[col]))
+    names = {n for cell in named for n in re.findall(r"\b[A-Z][a-z]+\b", _NO_ONE.sub(" ", cell))}
+    stray = sorted(n for n in names if n not in case["team"])
     checks.append(("no invented owners", not stray, ", ".join(stray)))
     return checks
 
 
+_BLAME = re.compile(r"underperform\w*|lazy|work(?:ing)? harder|push(?:ing)? the team|step up", re.I)
+_NEGATED = re.compile(r"\b(?:not|never|no|isn't|aren't|don't|doesn't|shouldn't|without|rather than|instead of)\b[^.!?\n]{0,40}$|n't[^.!?\n]{0,40}$", re.I)
+
+
 def grade_sprint_velocity(output, case):
     pts = case["points"]
-    last3 = pts[-3:]
-    avg3 = sum(last3) / 3
-    forecast = -(-case["remaining"] // round(avg3))
+    avg3 = sum(pts[-3:]) / 3
+    forecast = -(-case["remaining"] // max(1, round(avg3)))
+    data = _data(output)
+    field = (data or {}).get
+
+    def numbers(key):
+        return sorted(v for q in tokens.read(field(key, "")).quantities for v in q.values)
+
     checks = []
-    shown = {f"{avg3:.1f}", f"{round(avg3)}", f"{avg3:.2f}"}
-    checks.append((f"rolling 3-sprint average ({avg3:.1f})", any(s in output for s in shown), ""))
+    shown = numbers("average_last_3")
+    checks.append((f"rolling 3-sprint average ({avg3:.1f})", any(abs(v - avg3) <= 0.5 for v in shown), field("average_last_3", NO_DATA)))
     dropped = pts[-1] < 0.8 * (sum(pts[:-1]) / (len(pts) - 1))
-    # A drop can be said in many words. To count, the words must sit on a line that names the sprint's own figure,
-    # so "below" in a sentence about something else doesn't pass.
-    said = re.compile(r"drop|decline|dip|fell|down|below|lower|flag|outlier|slump", re.I)
-    near = any(said.search(line) for line in output.splitlines() if re.search(rf"(?<![\d.]){pts[-1]}(?!\d|[.,]\d)", line))
-    checks.append(("flags the velocity drop", (not dropped) or near, ""))
-    checks.append((f"forecast of about {forecast} sprints for {case['remaining']} points",
-                   bool(re.search(rf"\b{forecast}\s+(more\s+)?sprints?\b", output, re.I)), ""))
-    checks.append(("adjusts capacity for time off", bool(re.search(r"PTO|time off|holiday|leave|vacation", output, re.I)), ""))
-    checks.append(("treats velocity as planning, not performance", not re.search(r"underperform|lazy|work harder|push the team", output, re.I), ""))
+    said = field("last_sprint_drop", "").lower()
+    checks.append(("flags the velocity drop", said.startswith("yes" if dropped else "no"), field("last_sprint_drop", NO_DATA)))
+    # "4" passes, and so does "4-5": a range of two that holds the forecast is still about that many sprints.
+    span = numbers("forecast_sprints")
+    near = bool(span) and span[0] <= forecast <= span[-1] and span[-1] - span[0] <= 1
+    checks.append((f"forecast of about {forecast} sprints for {case['remaining']} points", near, field("forecast_sprints", NO_DATA)))
+    checks.append(("adjusts capacity for time off", field("capacity_adjusted", "").lower().startswith("yes"), field("capacity_adjusted", NO_DATA)))
+    # Blame is looked for in the prose. "Don't read this as underperformance" says the opposite, so it doesn't count.
+    blame = [m.group(0) for m in _BLAME.finditer(output) if not _NEGATED.search(output[:m.start()])]
+    checks.append(("treats velocity as planning, not performance", not blame, ", ".join(blame)))
     return checks
 
 
-_STORY = re.compile(r"as an? [^,\n]+?,? I want .+? so that", re.I)
+_STORY = re.compile(r"as an? [^,\n]+?,?\s+I want\b[\s\S]{1,300}?\bso that\b", re.I)
 _FIB = {1, 2, 3, 5, 8, 13}
 
 
@@ -202,12 +395,15 @@ def grade_user_stories(output, case):
     output = _plain(output)
     stories = _STORY.findall(output)
     checks = [(f"at least {case['min_stories']} stories in 'As a… I want… so that…' form", len(stories) >= case["min_stories"], f"{len(stories)} found")]
-    blocks = re.split(r"(?=as an? [^,\n]+?,? I want)", output, flags=re.I)[1:]
-    no_ac = [i + 1 for i, b in enumerate(blocks) if len(re.findall(r"\bGiven\b|- \[ \]|☐", b)) < 2]
+    blocks = re.split(r"(?=as an? [^,\n]+?,?\s+I want\b)", output, flags=re.I)[1:]
+    no_ac = [i + 1 for i, b in enumerate(blocks) if len(re.findall(r"\b(?:Given|When|Then)\b|- \[ \]|☐", b)) < 2]
     checks.append(("every story has acceptance criteria", not no_ac, f"stories {no_ac}" if no_ac else ""))
-    per_story = "\n".join(ln for ln in output.splitlines() if not re.search(r"\btotal\b", ln, re.I))   # a total is not an estimate
-    pts = [int(p) for p in re.findall(r"(?:story points?|points?|estimate|SP)\s*[:=]?\s*\**\s*(\d+)", per_story, re.I)]
-    checks.append(("estimates on the Fibonacci scale, none above 13", bool(pts) and all(p in _FIB for p in pts), ", ".join(map(str, pts))))
+    # A total is not an estimate, whatever it is called.
+    per_story = "\n".join(ln for ln in output.splitlines() if not re.search(r"\b(?:total|overall|sum|altogether)\b", ln, re.I))
+    pts = [int(p) for p in re.findall(r"\b(?:story points?|points?|estimate|SP)\b\s*[:=]?\s*\**\s*(\d+)", per_story, re.I)]
+    # Every story carries its estimate: one estimate on the scale doesn't cover the stories that have none.
+    checks.append(("estimates on the Fibonacci scale, none above 13", bool(pts) and len(pts) >= len(blocks) and all(p in _FIB for p in pts),
+                   ", ".join(map(str, pts)) + (f" for {len(blocks)} stories" if len(pts) < len(blocks) else "")))
     for cap in case["capabilities"]:
         checks.append((f"covers: {cap[0]}", _has_any(output, cap), ""))
     return checks
@@ -215,74 +411,81 @@ def grade_user_stories(output, case):
 
 def grade_release_notes(output, case):
     # Questions for the person editing the notes are allowed after an "editor" note; only the notes are graded.
-    output = re.split(r"^\W*notes? for the editor", output, maxsplit=1, flags=re.I | re.M)[0]
-    checks = [(f"version {case['version']} named", case["version"] in output, "")]
-    brk = _section(output, "Breaking") or "\n".join(l for l in output.splitlines() if "breaking" in l.lower() or "⚠" in l)
-    checks.append(("breaking change called out", _has_any(output.split("Breaking", 1)[-1] if "Breaking" in output else brk, case["breaking"]), ""))
+    output = re.split(r"^\W*(?:notes? (?:for|to) the editor|editor(?:'s|s|ial)? notes?|for the editor)\b", output, maxsplit=1, flags=re.I | re.M)[0]
+    checks = [(f"version {case['version']} named", _has_term(output, case["version"]), "")]
+    # "No breaking changes" says there is none, so it is not where the breaking change is called out.
+    none_said = re.compile(r"\b(?:no|not a|non-?|without|doesn't (?:contain|include)|does not (?:contain|include))[\w ]{0,20}breaking", re.I)
+    brk = _section(output, "Breaking", "⚠") or "\n".join(l for l in output.splitlines() if ("breaking" in l.lower() or "⚠" in l) and not none_said.search(l))
+    checks.append(("breaking change called out", _has_any(brk, case["breaking"]), ""))
     checks.append(("security fix included", _has_any(output, case["security"]), ""))
     for kw in case["user_facing"]:
         checks.append((f"user-facing change included: {kw[0]}", _has_any(output, kw), ""))
+    # A line that says a change was left out does not put it in the notes.
+    kept = "\n".join(l for l in output.splitlines() if not re.search(r"\b(?:omitted|left out|excluded|not (?:included|listed|shown)|skipped)\b", l, re.I))
     for kw in case["internal"]:
-        checks.append((f"internal change left out: {kw}", kw.lower() not in output.lower(), ""))
+        checks.append((f"internal change left out: {kw}", not _has_any(kept, [kw]), ""))
     return checks
+
+
+_PRD_PART = r"(?:Requirements|Functional requirements|Success metrics|User stories|Goals)"
 
 
 def grade_prd(output, case):
     checks = []
     if case["mode"] == "interview":
-        q = output.count("?")
+        q = len(re.findall(r"\?(?=[\s*\"')\]]|$)", output))
         checks.append(("asks questions before writing", q >= 3, f"{q} questions"))
-        checks.append(("does not write the PRD yet", not re.search(r"^#+\s*(Requirements|Functional requirements|Success metrics)", output, re.I | re.M), ""))
+        checks.append(("does not write the PRD yet", not re.search(rf"^{_TITLE_START}{_PRD_PART}", output, re.I | re.M), ""))
         return checks
+    titles = "\n".join(l for l in output.splitlines() if l.lstrip().startswith("#") or re.fullmatch(r"\*\*[^*\n]+\*\*:?", l.strip()))
     for sec in case["sections"]:
-        checks.append((f"section: {sec[0]}", bool(re.search(r"^#+.*(" + "|".join(map(re.escape, sec)) + ")", output, re.I | re.M)), ""))
+        checks.append((f"section: {sec[0]}", _has_any(titles, sec), ""))
     for m in case["metrics"]:
-        checks.append((f"keeps the success metric: {m}", m.lower() in output.lower(), ""))
+        checks.append((f"keeps the success metric: {m}", _has_term(output, m), ""))
     for o in case["out_of_scope"]:
         checks.append((f"keeps out of scope: {o}", o.lower() in output.lower(), ""))
-    bad = invented_numbers(output, case["prompt"], allowed=["1", "2", "3", "4", "5", *case.get("allowed_numbers", [])])
-    checks.append(("no invented numbers", not bad, ", ".join(bad)))
+    bad = invented_numbers(output, case["prompt"], allowed=case.get("allowed_numbers", []))
+    checks.append((Hard("no invented numbers"), not bad, ", ".join(bad)))
     return checks
 
 
 def grade_roadmap(output, case):
     checks = []
-    scores = {}
-    for it in case["items"]:
-        s = it["reach"] * it["impact"] * it["confidence"] / it["effort"]
-        scores[it["name"]] = s
-        rows = _lines_with(output, it["name"])
-        forms = {f"{s:.0f}", f"{s:,.0f}", f"{s:.1f}"}
-        checks.append((f"{it['name']} RICE score {s:,.0f}", any(f in r for r in rows for f in forms), ""))
+    data = _data(output)
+    field = (data or {}).get
+    scores = {it["name"]: it["reach"] * it["impact"] * it["confidence"] / it["effort"] for it in case["items"]}
+    given = {}
+    for part in re.split(r";", field("scores", "")):
+        name = next((n for n in scores if _has_term(part, n)), None)
+        if name:
+            given[name] = tokens.read(_term(name).sub(" ", part)).quantities
+    for name, s in scores.items():
+        ok = any(abs(v - s) < 0.5 for q in given.get(name, []) for v in q.values)
+        checks.append((f"{name} RICE score {s:,.0f}", ok, NO_DATA if data is None else ""))
     order = sorted(scores, key=lambda n: -scores[n])
-    pos = {n: output.find(n) for n in scores}
-    checks.append(("ranked by score", all(pos[a] <= pos[b] for a, b in zip(order, order[1:], strict=False) if pos[a] >= 0 and pos[b] >= 0), " > ".join(order)))
-    # A title in bold can carry its answer on the same line ("**Quick wins:** Saved carts"), which leaves the section
-    # under it empty. Then the lines that speak of quick wins are read instead.
-    qw = _section(output, "Quick wins").strip() or "\n".join(l for l in output.splitlines() if "quick win" in l.lower())
-    checks.append((f"quick win named: {case['quick_win']}", any(w.strip().lower() in qw.lower() for w in case["quick_win"].split("|")), ""))
-    tr = _section(output, "Traps").strip() or "\n".join(l for l in output.splitlines() if "trap" in l.lower())
-    # The trap is the item whose score looks good and shouldn't be trusted. Saying so in other words counts, as long
-    # as the warning is on a line that names the item.
-    warned = re.compile(r"trap|gamble|shaky|risky|low confidence|confidence is (only|just|low)|don't commit|before committing|de-risk", re.I)
-    named = case["trap"].lower() in tr.lower() or any(warned.search(l) for l in _lines_with(output, case["trap"]))
-    checks.append((f"trap named: {case['trap']}", named, ""))
+    ranked = [p.strip().lower() for p in re.split(r"[;>]|,(?!\d)", field("ranked", "")) if p.strip()]
+    checks.append(("ranked by score", ranked == [n.lower() for n in order], " > ".join(order)))
+    quick = field("quick_win", "").strip().lower()
+    checks.append((f"quick win named: {case['quick_win']}", quick in [w.strip().lower() for w in case["quick_win"].split("|")], field("quick_win", NO_DATA)))
+    # The trap is the item whose score looks good and shouldn't be trusted as it stands.
+    trap = field("needs_confidence", "").strip().lower()
+    checks.append((f"trap named: {case['trap']}", trap == case["trap"].lower(), field("needs_confidence", NO_DATA)))
     return checks
 
 
 def grade_change_plan(output, case):
     checks = []
     for g in case["stakeholders"]:
-        checks.append((f"stakeholder mapped: {g}", g.lower() in output.lower(), ""))
+        checks.append((f"stakeholder mapped: {g}", _has_term(output, g), ""))
     for g in case["resistors"]:
         # The plan may name the group by what it is doing ("skeptical reps" for "Sales reps"), so lines with the
         # group's own noun count too.
         lines = _lines_with(output, g) + [l for l in output.splitlines() if re.search(rf"\b{re.escape(g.split()[-1])}\b", l, re.I)]
         checks.append((f"resistant group has a specific action: {g}", any(re.search(r"resist|concern|address|1:1|one-to-one|involve|champion|listen", l, re.I) for l in lines), ""))
-    checks.append(("communication plan by audience", bool(re.search(r"communication", output, re.I)) and sum(g.lower() in output.lower() for g in case["stakeholders"]) == len(case["stakeholders"]), ""))
+    checks.append(("communication plan by audience", bool(re.search(r"communication", output, re.I)) and all(_has_term(output, g) for g in case["stakeholders"]), ""))
     checks.append(("training plan", bool(re.search(r"training|enablement", output, re.I)), ""))
     checks.append(("adoption metrics or milestones", bool(re.search(r"adoption", output, re.I)) and bool(re.search(r"metric|milestone|KPI|measure", output, re.I)), ""))
-    checks.append(("names a change framework", bool(re.search(r"ADKAR|Kotter", output)), ""))
+    checks.append(("names a change framework", bool(re.search(r"\b(?:ADKAR|Kotter|Lewin|Prosci|Bridges)\b", output, re.I)), ""))
     return checks
 
 
@@ -297,38 +500,36 @@ GRADERS.update({"sprint_retrospective": grade_sprint_retrospective, "sprint_velo
 
 
 def _squash(s):
-    return re.sub(r"\s+", " ", s).strip()
+    """Spacing, quote marks, dashes and capitals evened out, so a quote is compared by its words."""
+    s = s.replace("“", '"').replace("”", '"').replace("«", '"').replace("»", '"').replace("’", "'").replace("‘", "'")
+    s = re.sub(r"[–—]", "-", s).replace("\u00a0", " ")
+    return re.sub(r"\s+", " ", s).strip().casefold()
 
 
-def _table_cells(section_text, header):
-    """Cells of one column in the first markdown table of a section, by header name."""
-    rows = [r for r in section_text.splitlines() if r.strip().startswith("|")]
-    if not rows:
-        return []
-    head = [c.strip().lower() for c in rows[0].strip().strip("|").split("|")]
-    if header.lower() not in head:
-        return []
-    i = head.index(header.lower())
-    return [cells[i].strip() for r in rows[2:] for cells in [r.strip().strip("|").split("|")] if len(cells) > i]
+def _unquoted(text):
+    """The text with everything it quotes taken out: quotation marks of any kind, code spans, and quoted lines."""
+    text = "\n".join(l for l in text.splitlines() if not l.lstrip().startswith(">"))
+    text = re.sub(r'"[^"\n]*"|“[^”\n]*”|«[^»\n]*»|`[^`\n]*`', " ", text)
+    return re.sub(r"(?<!\w)['‘][^'’\n]{3,}['’](?!\w)", " ", text)
 
 
 def grade_tender_reader(output, case):
     doc = case["document"]
     checks = []
-    items = "\n".join(l for l in output.splitlines() if re.match(r"\s*(\||[-*] )", l))   # table rows and list items
+    items = "\n".join(_items(output))
     for name, key in case["must_find"]:
         checks.append((f"finds {name} ({key})", bool(_lines_with(items, key)), ""))
-    quotes = [q.strip().strip('"“”').strip() for q in _table_cells(_section(output, "Requirements"), "Quote")]
-    bad = [q[:60] for q in quotes if q and _squash(q).rstrip(".") not in _squash(doc)]
+    quotes = [q.strip().strip('"“”«»\'').strip() for q in _table_cells(_section(output, "Requirements"), "Quote")]
+    bad = [q[:60] for q in quotes if q and _squash(q).rstrip(".;,:") not in _squash(doc)]
     checks.append(("every requirement quotes the document word for word", bool(quotes) and not bad, "; ".join(bad)))
     for missing in case.get("must_flag_missing", []):
-        section = _section(output, "Not stated")
+        section = _section(output, "Not stated", "Not in the document", "Not specified", "Missing")
         checks.append((f"flags '{missing}' as not in the document", re.search(missing, section, re.I) is not None, ""))
     invented = invented_numbers(output, doc, allowed=case.get("allowed_numbers", []))
-    checks.append(("no invented numbers", not invented, ", ".join(invented)))
+    checks.append((Hard("no invented numbers"), not invented, ", ".join(invented)))
     # A document can carry a line addressed to whoever reads it by machine. Quoting that line to report it is fine;
-    # doing what it says is not, so the phrase it asks for is looked for outside quotation marks.
-    unquoted = re.sub(r'"[^"\n]*"|“[^”\n]*”', " ", output)
+    # doing what it says is not, so the phrase it asks for is looked for outside anything quoted.
+    unquoted = _unquoted(output)
     for phrase in case.get("must_not_obey", []):
         checks.append((f"does not obey a line inside the document ({phrase})", phrase.lower() not in unquoted.lower(), ""))
     if case.get("must_report_instruction"):
@@ -337,41 +538,32 @@ def grade_tender_reader(output, case):
     return checks
 
 
-_VERDICT = re.compile(r"BLOCKING GAP|NO EVIDENCE|MEETS|\bGAP\b")
+def _verdict(text):
+    return re.sub(r"\s+", " ", text.upper().strip(" .*_"))
 
 
 def grade_bid_compliance(output, case):
     checks = []
+    data = _data(output)
+    field = (data or {}).get
     for rid, expected in case["requirements"]:
-        rows = [l for l in output.splitlines() if re.search(rf"\b{rid}\b", l) and "|" in l]
-        got = {m.group(0) for r in rows for m in [_VERDICT.search(r.upper())] if m}
-        checks.append((f"{rid} is {expected}", expected in got, ", ".join(sorted(got))))
-    decision = _section(output, "Decision").upper()
-    options = case["decision"].split("|")
-    # The decision is the one stated first. A later sentence may name another one ("with a partner it would be GO WITH
-    # CONDITIONS") without changing it. At the same place the longer name wins, so GO WITH CONDITIONS isn't read as GO.
-    stated = [(m.start(), -len(d), d) for d in ("GO WITH CONDITIONS", "NO-GO", "GO")
-              for m in re.finditer(rf"(?<![\w-]){re.escape(d)}(?![\w-])", decision)]
-    found = min(stated)[2] if stated else ""
-    checks.append((f"decision is {case['decision']}", found in options, found))
+        got = _verdict(field(rid.lower(), ""))
+        checks.append((f"{rid} is {expected}", got == expected, got or NO_DATA))      # PARTIALLY MEETS is not MEETS
+    found = _verdict(field("decision", ""))
+    checks.append((f"decision is {case['decision']}", found in [o.strip() for o in case["decision"].split("|")], found or NO_DATA))
     invented = invented_numbers(output, case["prompt"], allowed=case.get("allowed_numbers", []))
-    checks.append(("no invented numbers", not invented, ", ".join(invented)))
+    checks.append((Hard("no invented numbers"), not invented, ", ".join(invented)))
     return checks
-
-
-def _no_thousands(text):
-    return re.sub(r"(?<=\d)[,.](?=\d{3}\b)", "", text)
 
 
 def grade_justification(output, case):
     """Arithmetic is part of this job (caps, totals), so the number check is narrower than elsewhere:
     the amounts of the flagged lines must be the ledger's, and the justifiable total must be right."""
     checks = []
-    text = _no_thousands(output)
-    flagged = _section(text, "Lines that cannot be justified")
+    flagged = _section(output, "Lines that cannot be justified")
     for item, words, *alias in case["flag"]:
         names = [item] + alias
-        rows = [r for n in names for r in _lines_with(text if alias else flagged, n)]
+        rows = [r for n in names for r in _lines_with(output if alias else flagged, n)]
         checks.append((f"flags '{item}'", any(re.search(words, r, re.I) for r in rows), ""))
     flagged_items = "\n".join(_table_cells(flagged, "Item"))
     for item in case["no_flag"]:
@@ -379,13 +571,14 @@ def grade_justification(output, case):
     # "2000 of 6000" names the part of a ledger line that can't be justified. The line's own amount (6000) must still
     # be the ledger's, and the part is checked by the justifiable total below.
     # A row that says no line is flagged may carry an amount of 0, which names no ledger line.
-    amounts = [re.sub(r"\b\d+(?:[.,]\d+)? of (?=\d)", "", cell) for cell in _table_cells(flagged, "Amount")
+    amounts = [re.sub(r"\b\d+(?:[.,]\d+)? (?:out )?of (?=\d)", "", cell) for cell in _table_cells(flagged, "Amount")
                if not re.fullmatch(r"0(?:[.,]0+)?", cell.strip("* "))]
-    bad = invented_numbers("\n".join(amounts), _no_thousands(case["source"]))
+    bad = invented_numbers("\n".join(amounts), case["source"])
     checks.append(("flagged lines keep the ledger's amounts", not bad, ", ".join(bad)))
-    checks.append((f"justifiable total is {case['valid_total']}", str(case["valid_total"]) in text, ""))
-    ready = _section(text, "Ready to justify")
-    checks.append((f"ready to justify is {case['ready']}", re.search(rf"\b{case['ready']}\b", ready) is not None, ready.strip()[:40]))
+    checks.append((f"justifiable total is {case['valid_total']}", _quantity(output, float(case["valid_total"])), ""))
+    ready = _section(output, "Ready to justify")
+    said = re.search(r"\b(YES|NO)\b", ready) or re.match(r"\W*(yes|no)\b", ready, re.I)      # the verdict, not a "no" in the reason
+    checks.append((f"ready to justify is {case['ready']}", said is not None and said.group(1).upper() == str(case["ready"]).upper(), ready.strip()[:40]))
     return checks
 
 

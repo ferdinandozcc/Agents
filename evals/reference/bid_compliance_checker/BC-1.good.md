@@ -8,3 +8,10 @@
 
 ## Decision
 GO WITH CONDITIONS: R2 is met through the UTE partner, formed in 15 days, before the deadline.
+
+## DATA
+R1: MEETS
+R2: GAP
+R3: MEETS
+R4: MEETS
+decision: GO WITH CONDITIONS

@@ -7,3 +7,9 @@
 
 ## Decision
 NO-GO: ISO 14001 cannot be obtained before the deadline and there is no partner.
+
+## DATA
+R1: MEETS
+R2: BLOCKING GAP
+R3: MEETS
+decision: NO-GO

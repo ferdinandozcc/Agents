@@ -41,13 +41,22 @@ python -m evals.run --live      # run the 13 evaluated agents on every case and 
 python -m evals.smoke --live    # run every agent once (about 111 API calls)
 ```
 
-**Gates:** deep evals need 90% of checks and no invented numbers or dates; the smoke test needs 95% of agents passing. Results go to `evals/results/`.
+**Gates:** in the deep evals every case has to pass 90% of its own checks with no invented number or date, in every run. The smoke test needs 95% of agents passing. Results go to `evals/results/`, and `latest.json` names the model, what the run cost and how each case did.
 
 In GitHub: **Actions → Live evals → Run workflow**, pick `evals`, `smoke` or `both`. It needs `ANTHROPIC_API_KEY` under Settings → Secrets and variables → Actions.
 
 ## How the graders are kept honest
 
 Every case has a good reference output, written to the standard a manager would accept, and a deliberately bad one: an invented "25%", a red workstream shown green, an owner who isn't on the team, a RICE score computed wrong, release notes full of dependency bumps. `tests/test_evals.py` requires every good one to pass every check and every bad one to fail the right checks. If a grader stops catching a bad output, CI fails.
+
+Since 21 December the graders are also tested as graders (`tests/test_grader_validity.py`), after three reviews by other models found that most of their faults had one cause.
+
+- **One reader for numbers, labels and dates** (`evals/tokens.py`). A quantity is compared by value, so 225.000, 225,000 and 225000 are one amount, and a percentage has to be a percentage in the source. A label such as REQ-01 or ISO-9001 is not a number. It has to be in the source, or be a short row label the answer defines itself. A date is read in the formats people use, and its year is checked.
+- **A DATA block for three agents.** Bid compliance, roadmap and velocity end their answer with a few `key: value` lines, and their verdicts, scores and forecasts are read from there. The prose is for the person, and a word list no longer decides whether a verdict was given.
+- **Every check has an answer that fails it.** For each case, the bad reference and a set of wrong answers built by rule have to fail every check between them. A check nothing can fail measures nothing.
+- **Recorded answers keep their verdicts.** `tests/corpus/` holds answers a model really gave, each with the checks it must fail and why. A grader change that moves one has to change `labels.json` in the same pull request.
+
+What the reader still doesn't do. It doesn't check that a number from the source is used for the right thing, it allows no arithmetic unless the case does, it compares amounts without their sign, and a label with its digits glued on (R7, OAuth2) is treated as a word. Dates are a hard stop for the meeting notes only, because the other agents write today's date.
 
 The shared agent loop (`shared/base_agent.py`) is tested with a fake client: tool calls executed and fed back, the loop stopping at the iteration limit, the system prompt and tools sent.
 

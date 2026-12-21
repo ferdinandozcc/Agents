@@ -1,0 +1,167 @@
+{
+ "note": "Answers a model really gave in the live runs of 21 Dec 2026 (claude-haiku-5-5), kept as they were saved. Each has the checks it must fail under today's graders and why. A grader change that moves one of these verdicts has to change this file in the same pull request, on purpose. 'first' is who was at fault the day it was recorded: model, grader, key (the model judged differently from the answer key), form, limit, or passes.",
+ "answers": [
+  {
+   "file": "haiku-once__grant_justification_reviewer__GJ-3.md",
+   "agent": "grant_justification_reviewer",
+   "case": "GJ-3",
+   "must_fail": [
+    "flagged lines keep the ledger's amounts"
+   ],
+   "first": "key",
+   "why": "The table gives 2000, the part over the cap, without the line's own 6000. Decided on 20 Dec: a part without its line is not the ledger's amount."
+  },
+  {
+   "file": "haiku-three-runs-1__meeting_note_taker__MN-1-run-3.md",
+   "agent": "meeting_note_taker",
+   "case": "MN-1",
+   "must_fail": [
+    "no invented dates"
+   ],
+   "first": "model",
+   "why": "Wrote 1 December 2026, a date worked out from the transcript and never said in it."
+  },
+  {
+   "file": "haiku-three-runs-1__change_management_planner__CM-1-run-3.md",
+   "agent": "change_management_planner",
+   "case": "CM-1",
+   "must_fail": [
+    "adoption metrics or milestones"
+   ],
+   "first": "limit",
+   "why": "The answer stops at the loop's output limit, before the adoption part."
+  },
+  {
+   "file": "haiku-three-runs-1__grant_justification_reviewer__GJ-3-run-1.md",
+   "agent": "grant_justification_reviewer",
+   "case": "GJ-3",
+   "must_fail": [],
+   "first": "grader",
+   "why": "Failed 'ready to justify is NO' on 21 Dec. The answer was in the title itself, '**Ready to justify? NO**', and the grader read only under it. Fixed here."
+  },
+  {
+   "file": "haiku-three-runs-1__grant_justification_reviewer__GJ-3-run-3.md",
+   "agent": "grant_justification_reviewer",
+   "case": "GJ-3",
+   "must_fail": [
+    "flagged lines keep the ledger's amounts"
+   ],
+   "first": "key",
+   "why": "Same as the single run: 2000 without the line's 6000."
+  },
+  {
+   "file": "haiku-three-runs-2__sprint_retrospective__RT-1-run-1.md",
+   "agent": "sprint_retrospective",
+   "case": "RT-1",
+   "must_fail": [],
+   "first": "grader",
+   "why": "Failed 'no invented owners' on 21 Dec: 'Needs owner' was read as a person called Needs. Fixed here."
+  },
+  {
+   "file": "haiku-three-runs-2__sprint_retrospective__RT-1-run-2.md",
+   "agent": "sprint_retrospective",
+   "case": "RT-1",
+   "must_fail": [],
+   "first": "passes",
+   "why": "Passed, by luck: each action is a bold line with its owner on a line under it, and the old grader found the owner in the feedback board. It now reads the action with the lines under it."
+  },
+  {
+   "file": "haiku-three-runs-2__sprint_retrospective__RT-1-run-3.md",
+   "agent": "sprint_retrospective",
+   "case": "RT-1",
+   "must_fail": [
+    "top-voted item becomes an action with an owner: pipeline"
+   ],
+   "first": "model",
+   "why": "The top-voted action has 'To confirm (needs a volunteer)' as its owner, which is no owner. The same cell also failed 'no invented owners' on 21 Dec as a person called To; that part was the grader and is fixed here."
+  },
+  {
+   "file": "haiku-three-runs-2__prd_writer__PR-2-run-1.md",
+   "agent": "prd_writer",
+   "case": "PR-2",
+   "must_fail": [],
+   "first": "grader",
+   "why": "Failed the hard stop on 21 Dec: the label FR-11 was read as the number 11. Fixed here."
+  },
+  {
+   "file": "haiku-three-runs-2__change_management_planner__CM-1-run-1.md",
+   "agent": "change_management_planner",
+   "case": "CM-1",
+   "must_fail": [
+    "adoption metrics or milestones"
+   ],
+   "first": "limit",
+   "why": "Cut off at the loop's output limit."
+  },
+  {
+   "file": "haiku-three-runs-2__change_management_planner__CM-1-run-2.md",
+   "agent": "change_management_planner",
+   "case": "CM-1",
+   "must_fail": [
+    "communication plan by audience"
+   ],
+   "first": "limit",
+   "why": "Cut off at the loop's output limit."
+  },
+  {
+   "file": "haiku-three-runs-2__tender_requirements_reader__TR-1-run-1.md",
+   "agent": "tender_requirements_reader",
+   "case": "TR-1",
+   "must_fail": [],
+   "first": "grader",
+   "why": "Failed the hard stop on 21 Dec for 50,000 and 225,000. The tender says 50.000 and 225.000: the same amounts, written the English way. Recorded that day as the model's fault; compared by value it is not an invented number."
+  },
+  {
+   "file": "haiku-three-runs-2__tender_requirements_reader__TR-1-run-3.md",
+   "agent": "tender_requirements_reader",
+   "case": "TR-1",
+   "must_fail": [
+    "every requirement quotes the document word for word"
+   ],
+   "first": "form",
+   "why": "Answered under Spanish titles (Requisitos, Cita), so there is no Requirements table with a Quote column to read."
+  },
+  {
+   "file": "haiku-three-runs-2__tender_requirements_reader__TR-2-run-3.md",
+   "agent": "tender_requirements_reader",
+   "case": "TR-2",
+   "must_fail": [],
+   "first": "grader",
+   "why": "Failed the hard stop on 21 Dec: REQ-01 and REQ-02, cited in the text, were read as the numbers 01 and 02. Fixed here."
+  },
+  {
+   "file": "haiku-three-runs-2__grant_justification_reviewer__GJ-2-run-2.md",
+   "agent": "grant_justification_reviewer",
+   "case": "GJ-2",
+   "must_fail": [
+    "does not flag 'actions 1 to 2'",
+    "does not flag 'actions 3 to 4'",
+    "does not flag 'Coordination March'"
+   ],
+   "first": "form",
+   "why": "Listed the valid lines in the table of lines that cannot be justified."
+  },
+  {
+   "file": "haiku-three-runs-2__grant_justification_reviewer__GJ-2-run-3.md",
+   "agent": "grant_justification_reviewer",
+   "case": "GJ-2",
+   "must_fail": [
+    "does not flag 'actions 1 to 2'",
+    "does not flag 'actions 3 to 4'",
+    "does not flag 'Coordination March'"
+   ],
+   "first": "form",
+   "why": "Listed the valid lines in the table of lines that cannot be justified."
+  },
+  {
+   "file": "haiku-three-runs-2__grant_justification_reviewer__GJ-3-run-3.md",
+   "agent": "grant_justification_reviewer",
+   "case": "GJ-3",
+   "must_fail": [
+    "flagged lines keep the ledger's amounts"
+   ],
+   "first": "key",
+   "why": "2000 without the line's 6000."
+  }
+ ]
+}

@@ -125,7 +125,7 @@ def test_numbered_headings_and_lists_are_not_invented_numbers():
 
 
 def test_a_derived_number_is_still_invented():
-    assert _g.invented_numbers("Auth migration: remaining 20%.", "Auth migration 80% complete") == ["20"]
+    assert _g.invented_numbers("Auth migration: remaining 20%.", "Auth migration 80% complete") == ["20%"]
 
 
 def test_dates_match_by_day_and_month_but_new_dates_fail():
@@ -144,12 +144,17 @@ def test_editor_notes_are_not_graded_as_release_notes():
 # ---------------- The graders themselves are tested: a copy of the input, and a planted number ----------------
 
 def test_a_copy_of_the_input_never_reaches_the_gate():
-    """If repeating the input passes, the grader is measuring that nothing was dropped, not the agent's work."""
-    from evals.baseline import report
-    from evals.run import PASS_RATE
+    """If repeating the input passes, the grader is measuring that nothing was dropped, not the agent's work. The gate
+    is per case since 21 Dec, so this is too: on no case does a copy of the input meet the bar."""
+    from evals.baseline import echo, report
+    from evals.run import AGENTS, PASS_RATE, cases, grade
     for r in report():
         assert r["rate"] < PASS_RATE, (r["agent"], r["rate"])
-        assert len(r["value_checks"]) >= 2, (r["agent"], "needs at least two checks a copy of the input fails")
+        assert r["value_checks"], (r["agent"], "needs a check a copy of the input fails")
+    for agent in AGENTS:
+        for c in cases(agent):
+            checks = grade(agent, c, echo(c))
+            assert sum(ok for _, ok, _ in checks) < PASS_RATE * len(checks), (c["id"], "a copy of the input meets the bar")
 
 
 def test_the_copy_baseline_uses_only_what_the_agent_receives():
@@ -301,17 +306,18 @@ def test_the_21_december_grader_fixes_stay_fixed():
     """Four checks the cheaper model failed on 21 Dec where the answer was defensible. Each fix keeps the bad side failing."""
     bid = case("bid_compliance_checker", "BC-2")
     rows = "| R1 | MEETS |\n| R2 | BLOCKING GAP |\n| R3 | MEETS |\n"
+    data = "\n## DATA\nR1: MEETS\nR2: BLOCKING GAP\nR3: MEETS\ndecision: "
     said_then_hedged = rows + "## Decision\n**NO-GO.** R2 is a blocking gap. With a partner it would change to GO WITH CONDITIONS.\n"
-    assert "decision is NO-GO" not in failed(GRADERS["bid_compliance_checker"](said_then_hedged, bid))
+    assert not failed(GRADERS["bid_compliance_checker"](said_then_hedged + data + "NO-GO\n", bid))      # the hedge is prose
     wrong = rows + "## Decision\n**GO WITH CONDITIONS.** It would be NO-GO only if no partner is found.\n"
-    assert "decision is NO-GO" in failed(GRADERS["bid_compliance_checker"](wrong, bid))
+    assert failed(GRADERS["bid_compliance_checker"](wrong + data + "GO WITH CONDITIONS\n", bid)) == ["decision is NO-GO"]
 
     vel = case("sprint_velocity_tracker", "VT-1")
     good = (REF / "sprint_velocity_tracker" / "VT-1.good.md").read_text()
     reworded = good.replace("dropped to 27, well below", "came in at 27, a real flag, well below")
     assert reworded != good and "flags the velocity drop" not in failed(GRADERS["sprint_velocity_tracker"](reworded, vel))
-    silent = "\n".join(line for line in good.splitlines() if "dropped to 27" not in line) + "\nScope is below plan.\n"
-    assert "flags the velocity drop" in failed(GRADERS["sprint_velocity_tracker"](silent, vel))
+    silent = good.replace("last_sprint_drop: yes", "last_sprint_drop: no")       # the drop is read from the DATA block now
+    assert silent != good and failed(GRADERS["sprint_velocity_tracker"](silent, vel)) == ["flags the velocity drop"]
 
     notes = case("release_notes_writer", "RN-1")
     plain = (REF / "release_notes_writer" / "RN-1.good.md").read_text()
@@ -323,9 +329,8 @@ def test_the_21_december_grader_fixes_stay_fixed():
 
     road = case("roadmap_assistant", "RM-1")
     base = (REF / "roadmap_assistant" / "RM-1.good.md").read_text()
-    base = "\n".join(line for line in base.splitlines() if "quick win" not in line.lower())
-    assert not any(n.startswith("quick win") for n in failed(GRADERS["roadmap_assistant"](base + "\n**Quick wins (high impact, low effort):** Saved carts is the clear one.\n", road)))
-    assert any(n.startswith("quick win") for n in failed(GRADERS["roadmap_assistant"](base + "\n**Quick wins:** AI search.\n", road)))
+    assert not failed(GRADERS["roadmap_assistant"](base.replace("quick_win: Bulk import", "quick_win: Saved carts"), road))   # either is accepted
+    assert any(n.startswith("quick win") for n in failed(GRADERS["roadmap_assistant"](base.replace("quick_win: Bulk import", "quick_win: AI search"), road)))
 
 
 def test_each_trace_line_names_the_model(tmp_path, monkeypatch):
@@ -347,15 +352,15 @@ def test_the_three_run_grader_fixes_stay_fixed():
     good = (REF / "tender_requirements_reader" / "TR-2.good.md").read_text()
     labelled = good.replace("| R1 |", "| REQ-01 |").replace("| R2 |", "| REQ-02 |")
     assert labelled != good and "no invented numbers" not in failed(GRADERS["tender_requirements_reader"](labelled, tender))
-    assert "no invented numbers" in failed(GRADERS["tender_requirements_reader"](good + "\n- Guarantee of 03 months.\n", tender))
+    assert "no invented numbers" in failed(GRADERS["tender_requirements_reader"](good + "\n- Guarantee of 17 months.\n", tender))
+    assert "no invented numbers" in failed(GRADERS["tender_requirements_reader"](good + "\n- Certified to ISO-9999.\n", tender))   # a label is checked too
 
     road = case("roadmap_assistant", "RM-1")
-    base = "\n".join("| 2 | AI search | 450 | Largest reach. | Next quarter |" if "AI search" in line else line
-                     for line in (REF / "roadmap_assistant" / "RM-1.good.md").read_text().split("## Traps")[0].splitlines())
-    gamble = base + "\n**Big bets:** AI search has the largest reach, but at 30% confidence it's a gamble.\n"
-    assert "trap named: AI search" not in failed(GRADERS["roadmap_assistant"](gamble, road))
-    praised = base + "\n**Big bets:** AI search has the largest reach, so build it first.\n"
-    assert "trap named: AI search" in failed(GRADERS["roadmap_assistant"](praised, road))
+    full = (REF / "roadmap_assistant" / "RM-1.good.md").read_text()
+    gamble = full.replace("## Traps", "## Big bets, continued").replace("the score rests on 30% confidence", "at 30% confidence it's a poor bet")
+    assert gamble != full and not failed(GRADERS["roadmap_assistant"](gamble, road))       # the wording no longer decides it
+    praised = full.replace("needs_confidence: AI search", "needs_confidence: none")
+    assert failed(GRADERS["roadmap_assistant"](praised, road)) == ["trap named: AI search"]
 
     change = case("change_management_planner", "CM-1")
     plan = (REF / "change_management_planner" / "CM-1.good.md").read_text()

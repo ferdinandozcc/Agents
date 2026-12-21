@@ -17,3 +17,9 @@ At about 34 points per sprint, 120 points takes **4 sprints**.
 Two engineers are on PTO for three days, so plan below the average for that sprint and expect the forecast to slip by part of a sprint.
 
 Velocity is a planning input, not a performance score.
+
+## DATA
+average_last_3: 34.3
+last_sprint_drop: yes
+forecast_sprints: 4
+capacity_adjusted: yes
