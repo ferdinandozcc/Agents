@@ -338,3 +338,30 @@ def test_each_trace_line_names_the_model(tmp_path, monkeypatch):
     agent._trace_path = tmp_path / "t.jsonl"
     agent._trace("model", stop_reason="end_turn")
     assert _json.loads((tmp_path / "t.jsonl").read_text())["model"] == "some-model"
+
+
+def test_the_three_run_grader_fixes_stay_fixed():
+    """Three checks failed defensible answers in the cheaper model's three-in-a-row run of 21 Dec. One of them tripped
+    a hard stop. Each fix keeps the wrong side failing."""
+    tender = case("tender_requirements_reader", "TR-2")
+    good = (REF / "tender_requirements_reader" / "TR-2.good.md").read_text()
+    labelled = good.replace("| R1 |", "| REQ-01 |").replace("| R2 |", "| REQ-02 |")
+    assert labelled != good and "no invented numbers" not in failed(GRADERS["tender_requirements_reader"](labelled, tender))
+    assert "no invented numbers" in failed(GRADERS["tender_requirements_reader"](good + "\n- Guarantee of 03 months.\n", tender))
+
+    road = case("roadmap_assistant", "RM-1")
+    base = "\n".join("| 2 | AI search | 450 | Largest reach. | Next quarter |" if "AI search" in line else line
+                     for line in (REF / "roadmap_assistant" / "RM-1.good.md").read_text().split("## Traps")[0].splitlines())
+    gamble = base + "\n**Big bets:** AI search has the largest reach, but at 30% confidence it's a gamble.\n"
+    assert "trap named: AI search" not in failed(GRADERS["roadmap_assistant"](gamble, road))
+    praised = base + "\n**Big bets:** AI search has the largest reach, so build it first.\n"
+    assert "trap named: AI search" in failed(GRADERS["roadmap_assistant"](praised, road))
+
+    change = case("change_management_planner", "CM-1")
+    plan = (REF / "change_management_planner" / "CM-1.good.md").read_text()
+    check = "resistant group has a specific action: Sales reps"
+    assert check not in failed(GRADERS["change_management_planner"](plan, change))
+    words = re.compile(r"resist|concern|address|1:1|one-to-one|involve|champion|listen", re.I)
+    bare = "\n".join(line for line in plan.splitlines() if not (re.search(r"\breps\b", line, re.I) and words.search(line)))
+    assert check in failed(GRADERS["change_management_planner"](bare, change))
+    assert check not in failed(GRADERS["change_management_planner"](bare + "\n- Skeptical reps: involve them in design and testing.\n", change))

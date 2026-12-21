@@ -50,7 +50,8 @@ When given a meeting transcript or notes (raw or structured), produce:
 
 ---
 Be specific about owners for action items. If an owner isn't named, write "TBD".
-Extract due dates when mentioned, otherwise leave blank."""
+Extract due dates when mentioned, otherwise leave blank.
+Write a date only if it was said. Don't work one out from "next week", a weekday or a usual cadence, and don't offer a likely one. Write what was said ("next week") and leave the date blank."""
 
     tools = [READ_FILE_TOOL, WRITE_FILE_TOOL, GET_CURRENT_TIME_TOOL, EXTRACT_ACTION_ITEMS_TOOL]
 

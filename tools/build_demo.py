@@ -185,7 +185,8 @@ def render() -> str:
     runs = json.loads(RUNS.read_text(encoding="utf-8"))
     first = runs["runs"][0]
     last = max((r for r in runs["runs"] if "cost_usd" in r and r["model"] == first["model"]), key=lambda r: r["date"])
-    cheap = max((r for r in runs["runs"] if "cost_usd" in r and r["model"] != first["model"]), key=lambda r: r["date"])
+    cheap = next(r for r in runs["runs"] if r["model"] != first["model"] and "cases_met_bar" in r)
+    cheap3 = next(r for r in runs["runs"] if r["model"] != first["model"] and "cases_passed_every_run" in r)
     p3 = next(r for r in runs["runs"] if "cases_passed_every_run" in r and r["cases_total"] > 1)
     tests = (ROOT / "tests" / "test_evals.py").read_text(encoding="utf-8")
     if f"def {runs['gate_said_no']['test_name']}(" not in tests:
@@ -206,6 +207,8 @@ def render() -> str:
         "cheap_model": cheap["model"], "cheap_passed": cheap["checks_passed"], "cheap_total": cheap["checks_total"],
         "cheap_cost": f"{cheap['cost_usd']:.2f}", "cheap_runs": cheap["agent_runs"],
         "cheap_cases": cheap["cases_met_bar"], "cheap_cases_total": cheap["cases_total"],
+        "cheap3_passed": cheap3["checks_passed"], "cheap3_total": cheap3["checks_total"], "cheap3_cost": f"{cheap3['cost_usd']:.2f}",
+        "cheap3_cases": cheap3["cases_passed_every_run"], "cheap3_cases_total": cheap3["cases_total"], "cheap3_runs": cheap3["agent_runs"],
         "p3_cases": p3["cases_passed_every_run"], "p3_total": p3["cases_total"],
         "p3_pct": round(100 * p3["cases_passed_every_run"] / p3["cases_total"]),
     }

@@ -55,6 +55,8 @@ def invented_numbers(output, source, allowed=()):
     """Numbers in the output that are not in the source. Dates are checked separately."""
     body = _LIST_MARKER.sub(r"\1", _plain(output))
     body = re.sub(r"^\|\s*\d+\s*\|", "|", body, flags=re.M)        # rank or row-number column in tables
+    # A label in the first column (R1, REQ-01) names the row. Its digits are not a figure taken from the source.
+    body = re.sub(r"^\|\s*[A-Za-z]{1,5}[- ]?\d{1,3}\s*\|", "|", body, flags=re.M)
     out = _numbers(_DATE.sub(" ", body))
     src = _numbers(source) | set(allowed)
     return sorted(out - src, key=lambda x: float(x.replace(",", ".")))
@@ -259,8 +261,12 @@ def grade_roadmap(output, case):
     # under it empty. Then the lines that speak of quick wins are read instead.
     qw = _section(output, "Quick wins").strip() or "\n".join(l for l in output.splitlines() if "quick win" in l.lower())
     checks.append((f"quick win named: {case['quick_win']}", any(w.strip().lower() in qw.lower() for w in case["quick_win"].split("|")), ""))
-    tr = _section(output, "Traps") or "\n".join(l for l in output.splitlines() if "trap" in l.lower())
-    checks.append((f"trap named: {case['trap']}", case["trap"].lower() in tr.lower(), ""))
+    tr = _section(output, "Traps").strip() or "\n".join(l for l in output.splitlines() if "trap" in l.lower())
+    # The trap is the item whose score looks good and shouldn't be trusted. Saying so in other words counts, as long
+    # as the warning is on a line that names the item.
+    warned = re.compile(r"trap|gamble|shaky|risky|low confidence|confidence is (only|just|low)|don't commit|before committing|de-risk", re.I)
+    named = case["trap"].lower() in tr.lower() or any(warned.search(l) for l in _lines_with(output, case["trap"]))
+    checks.append((f"trap named: {case['trap']}", named, ""))
     return checks
 
 
@@ -269,7 +275,9 @@ def grade_change_plan(output, case):
     for g in case["stakeholders"]:
         checks.append((f"stakeholder mapped: {g}", g.lower() in output.lower(), ""))
     for g in case["resistors"]:
-        lines = _lines_with(output, g)
+        # The plan may name the group by what it is doing ("skeptical reps" for "Sales reps"), so lines with the
+        # group's own noun count too.
+        lines = _lines_with(output, g) + [l for l in output.splitlines() if re.search(rf"\b{re.escape(g.split()[-1])}\b", l, re.I)]
         checks.append((f"resistant group has a specific action: {g}", any(re.search(r"resist|concern|address|1:1|one-to-one|involve|champion|listen", l, re.I) for l in lines), ""))
     checks.append(("communication plan by audience", bool(re.search(r"communication", output, re.I)) and sum(g.lower() in output.lower() for g in case["stakeholders"]) == len(case["stakeholders"]), ""))
     checks.append(("training plan", bool(re.search(r"training|enablement", output, re.I)), ""))
