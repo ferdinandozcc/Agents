@@ -322,6 +322,22 @@ _NO_ONE = re.compile(r"\b(?:tbd|tbc|unassigned|to (?:be )?(?:assign|decid|confir
                      r"|owner needed|volunteer|whole team|the team|team|all|everyone|n/a|none|propos\w*|suggest\w*|confirm\w*|owner)\b", re.I)
 
 
+def _owner_names(cell):
+    """The people an owner cell names.
+
+    What stands in brackets after a name is a remark about it: "Marta (proposed, to confirm in the room)".
+    A cell can go on after the owner: "Pablo (proposed). He raised the issue." The word that opens such a
+    later sentence has a capital because of where it stands, so it is not read as a name. A name anywhere
+    else in the cell still is, so "Ana. She asked Carlos to help." names Carlos.
+    """
+    text = _NO_ONE.sub(" ", re.sub(r"\([^)]*\)", " ", cell)).strip()
+    first, *later = re.split(r"(?<=[.!?])\s+", text)
+    names = set(re.findall(r"\b[A-Z][a-z]+\b", first))
+    for sentence in later:
+        names |= set(re.findall(r"\b[A-Z][a-z]+\b", re.sub(r"^\W*\w+", " ", sentence, count=1)))
+    return names
+
+
 def grade_sprint_retrospective(output, case):
     checks = []
     for item in case["feedback"]:
@@ -353,8 +369,7 @@ def grade_sprint_retrospective(output, case):
             col = [c.lower() for c in cells].index("owner")
         elif col is not None and col < len(cells) and not _is_rule(line):
             named.append(_plain(cells[col]))
-    # What stands in brackets after a name is a remark about it: "Marta (proposed, to confirm in the room)".
-    names = {n for cell in named for n in re.findall(r"\b[A-Z][a-z]+\b", _NO_ONE.sub(" ", re.sub(r"\([^)]*\)", " ", cell)))}
+    names = {n for cell in named for n in _owner_names(cell)}
     stray = sorted(n for n in names if n not in case["team"])
     checks.append(("no invented owners", not stray, ", ".join(stray)))
     return checks
