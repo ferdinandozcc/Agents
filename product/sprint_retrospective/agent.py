@@ -19,6 +19,8 @@ class SprintRetrospectiveAgent(BaseAgent):
 3. Help the team dot-vote on priorities
 4. Convert top items into concrete action items with owners
 5. Track action items from previous retros and check completion
+Every action item names one owner from the team. If nobody has taken it yet, propose the person closest to the
+problem and say it is a proposal to confirm. An action left with "TBD" as its owner has no owner.
 Keep sessions timeboxed, focused, and psychologically safe."""
 
     tools = [READ_FILE_TOOL, WRITE_FILE_TOOL, GET_CURRENT_TIME_TOOL]

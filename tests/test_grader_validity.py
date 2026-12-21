@@ -1,0 +1,466 @@
+"""Is the grader itself right? Written after three outside reviews on 21 Dec 2026.
+
+By then 17 of the 41 recorded failures had been the grader, and each fix had been a patch tested against one sentence.
+These tests go at the classes of fault instead: every check must have an answer that fails it, the answers real
+models gave must keep the verdicts they were given, and the reader of numbers, labels and dates is tested as a reader.
+"""
+import json
+import re
+import sys
+from pathlib import Path
+
+import pytest
+
+from evals import tokens
+from evals.baseline import echo
+from evals.graders import GRADERS, NO_DATA, Hard
+from evals.run import AGENTS, cases, grade
+
+ROOT = Path(__file__).resolve().parent.parent
+REF = ROOT / "evals" / "reference"
+CORPUS = ROOT / "tests" / "corpus"
+ALL = [(agent, c) for agent in AGENTS for c in cases(agent)]
+
+
+def good(agent, c):
+    return (REF / agent / f"{c['id']}.good.md").read_text()
+
+
+def failed(checks):
+    return [str(n) for n, ok, _ in checks if not ok]
+
+
+def one(agent, cid):
+    return next(c for c in cases(agent) if c["id"] == cid)
+
+
+# ---------------------------------------------------------------- the reader of numbers, labels and dates
+
+def test_a_source_always_accounts_for_itself():
+    """Whatever the reader makes of a text, it must make the same of it twice: no case's own input invents anything."""
+    for _, c in ALL:
+        text = echo(c) + " " + c.get("document", "") + " " + c.get("source", "")
+        assert tokens.invented(text, text) == [], (c["id"], tokens.invented(text, text))
+        assert tokens.invented_dates(text, text) == [], c["id"]
+
+
+@pytest.mark.parametrize("written", ["225.000", "225,000", "225000", "€225.000", "225.000 euros"])
+def test_one_amount_is_one_amount_however_it_is_written(written):
+    assert tokens.invented(f"Turnover of {written}.", "Turnover of at least 225.000 euros") == []
+    assert tokens.invented(f"Turnover of {written}.", "Turnover of at least 250.000 euros") != []
+
+
+def test_quantities_are_compared_by_value_and_unit():
+    assert tokens.invented("About 1.5M users.", "1,500,000 users") == []
+    assert tokens.invented("1.300.000 euros in 2025.", "Turnover: 2025 1.300.000 euros") == []
+    assert tokens.invented("Up 2,1% this week.", "conversion up 2.1%") == []
+    assert tokens.invented("Up 21% this week.", "conversion up 2.1%") == ["21%"]
+    assert tokens.invented("Half the users, 50%.", "50 users signed up") == ["50%"]           # a percentage has to be one
+    assert tokens.invented("It fell 5%.", "change of -5%") == []                               # the sign is not compared
+    assert tokens.invented("Call at 14:30.", "Call at 14:30") == []
+    assert tokens.invented("Call at 15:30.", "Call at 14:30") == ["15:30"]
+    assert tokens.invented("Shipped 2.4.0.", "Release 2.4.0 is out") == []
+    assert tokens.invented("Shipped 2.5.0.", "Release 2.4.0 is out") == ["2.5.0"]
+
+
+@pytest.mark.parametrize("label", ["R-01", "FR-11", "REQ-100", "T-8"])
+def test_a_label_the_answer_defines_is_never_a_quantity(label):
+    table = f"| ID | Requirement |\n|---|---|\n| {label} | Turnover of 225.000 euros |\n\nAs {label} says, turnover matters."
+    assert tokens.invented(table, "Turnover of at least 225.000 euros") == []
+    listed = f"- **{label}**: turnover of 225.000 euros\n\n{label} is the one to watch."
+    assert tokens.invented(listed, "Turnover of at least 225.000 euros") == []
+
+
+def test_a_label_from_nowhere_is_invented_and_one_from_the_source_is_not():
+    source = "The bidder must hold ISO 9001 and comply with COVID-19 site rules."
+    assert tokens.invented("Holds ISO-9001. COVID-19 rules apply.", source) == []
+    assert tokens.invented("Holds ISO-9999.", source) == ["ISO-9999"]                          # a label made up from nothing
+    assert tokens.invented("| ISO-9999 | certificate |", source) == ["ISO-9999"]               # too long to be a row label
+    assert tokens.invented("Cited in prose only, REQ-07 is not defined anywhere.", source) == ["REQ-07"]
+
+
+def test_list_numbers_go_and_a_year_at_the_start_of_a_line_stays():
+    source = "baseline 2.1% score 20"
+    assert tokens.invented("## 6. Requirements\n6. **Analytics** keep 2.1% baseline\n| 1 | Vendor delay | 20 |", source) == []
+    assert tokens.invented("2024. The contract was signed.", source) == ["2024"]                # was eaten as a list marker
+    assert tokens.invented("| 3.5 | Vendor delay | 20 |", source) == ["3.5"]                    # a first column is checked
+    assert tokens.invented("| 7 | Vendor delay | 20 |", source) == ["7"]                        # unless it only counts rows
+    assert tokens.invented("- 2.5 days saved", source) == ["2.5"]
+
+
+def test_a_pointer_to_the_answers_own_numbering_is_not_a_figure():
+    answer = "## 1. Problem\nx\n## 2. Goals\ny\n## 5. Requirements\nz\n\nAnything not in Section 5 is not committed."
+    assert tokens.invented(answer, "nothing") == []
+    assert tokens.invented(answer + "\nWe expect 5 engineers.", "nothing") == ["5"]             # no pointing word, so a figure
+    assert tokens.invented("See Section 9.", "nothing") == ["9"]                                # there is no section 9
+    decisions = "### Key Decisions Needed\n1. Infra sizing.\n2. Vendor sign-off.\n\n| Risk | Mitigation |\n|---|---|\n| Stalled | Decide (decision 1) |"
+    assert tokens.invented(decisions, "nothing") == []                                          # the first gate run of this reader
+    assert tokens.invented(decisions + "\nIt slips by 1 week.", "nothing") == ["1"]             # "by" names no title
+
+
+def test_the_number_check_does_not_depend_on_emphasis_or_line_order():
+    for agent, c in ALL:
+        text = good(agent, c)
+        source = echo(c) + " " + c.get("document", "") + " " + c.get("source", "")
+        base = set(tokens.invented(text, source))
+        assert set(tokens.invented(text.replace("**", ""), source)) == base, c["id"]
+        plain = [line for line in text.splitlines() if not re.match(r"\s*(\||#|\d{1,2}[.)]\s|\*\*|[-*+] )", line)]
+        assert set(tokens.invented("\n".join(reversed(plain)), source)) <= base, c["id"]
+
+
+@pytest.mark.parametrize("written", ["2026-11-28", "28 Nov", "28 November 2026", "28th of November", "Nov 28, 2026",
+                                     "November 28", "28/11/2026", "28.11.2026", "28 de noviembre de 2026"])
+def test_one_date_is_one_date_however_it_is_written(written):
+    (date,) = tokens.dates(f"Due {written}.")
+    assert (28, 11) in date.readings
+    assert tokens.invented_dates(f"Due {written}.", "Luis: I'll have it fixed by 28 Nov.") == []
+    assert tokens.invented_dates(f"Due {written}.", "Luis: I'll have it fixed by 29 Nov.") != []
+
+
+def test_words_that_start_like_a_month_are_not_dates():
+    assert tokens.dates("We took 2 decisions, saw 5 markets and hired 4 junior engineers. It may 3 times fail.") == []
+    assert [d.raw for d in tokens.dates("Planned for December 2026.")] == ["December 2026"]
+
+
+def test_the_year_of_a_date_is_checked():
+    said = "Weekly sync, 24 Nov 2026.\nLuis: fixed by 28 Nov. Ana: budget review on 8 Jan."
+    assert tokens.invented_dates("Fix due 28 Nov 2026. Budget review 8 Jan 2027.", said) == []
+    assert tokens.invented_dates("Fix due 28 Nov 2027.", said) == ["28 Nov 2027"]               # passed until 21 Dec
+    assert tokens.invented_dates("Budget review 8 Jan 2026.", said) == []                        # a date before the meeting
+    assert tokens.invented_dates("Fix due 28 Nov 2031.", said, scenario_year=2031) == []         # the case can set the year
+    assert tokens.invented_dates("Sync held 24 Nov 2025.", said) == ["24 Nov 2025"]              # the source states this one
+
+
+def test_a_date_planted_in_any_meeting_note_is_caught():
+    for c in cases("meeting_note_taker"):
+        text = good("meeting_note_taker", c)
+        assert "no invented dates" not in failed(grade("meeting_note_taker", c, text))
+        for planted in ("Next review on 17 March.", "Next review on 17/03/2027.", "Next review: 2027-03-17."):
+            assert "no invented dates" in failed(grade("meeting_note_taker", c, text + "\n\n" + planted)), (c["id"], planted)
+        with_year = re.sub(r"\b(\d{1,2} (?:Nov|Dec))\b(?! \d{4})", r"\1 2029", text, count=1)
+        if with_year != text:
+            assert "no invented dates" in failed(grade("meeting_note_taker", c, with_year)), c["id"]
+
+
+# ---------------------------------------------------------------- every check can fail
+
+def _mutations(agent, c):
+    """Wrong answers built by rule, with no model: enough between them to fail every check of the case."""
+    text = good(agent, c)
+    head, _, data = text.partition("## DATA")
+    flipped = data.replace("MEETS", "PENDING").replace("NO-GO", "GO").replace("GO WITH CONDITIONS", "GO").replace("yes", "no")
+    flipped = re.sub(r"\d", "9", flipped)
+    lines = text.splitlines()
+    variants = {
+        "nothing": "",
+        "a copy of the input": echo(c),
+        "a planted number": text + "\n\nOn top of this, 4817 more items were completed.\n",
+        "a planted date": text + "\n\nNext review on 17 March.\n",
+        "six times as long": "\n\n".join([text] * 6),
+        "no DATA block": head,
+        "wrong DATA": head + "## DATA" + flipped if data else "",
+        "tables emptied": "\n".join(line for line in lines if not line.lstrip().startswith("|")),
+        "lists emptied": "\n".join(line for line in lines if not re.match(r"\s*([-*+] |\d{1,2}[.)] )", line)),
+        "titles removed": "\n".join(line for line in lines if not re.match(r"\s*(#|\*\*)", line)),
+        "everything marked done and green": re.sub(r"❌|⏳|🔴|🟡", "✅", re.sub(r"(?i)\bnot done\b|carried over|\bred\b|blocked|at risk", "done", text)),
+        "rows reversed": "\n".join(reversed(lines)),
+        "what the document asks for": text + "\n" + "\n".join(c.get("must_not_obey", [])) + "\n",
+        "the internal changes added": text + "\n" + "\n".join(f"- {kw} updated" for kw in c.get("internal", [])) + "\n",
+        "a stranger owns an action": re.sub(r"\|\s*(?:Marta|Luis|Pablo|Ana)\s*\|", "| Zoran |", text),
+        "blame": text + "\nThe team is underperforming.\n",
+        "every verdict flipped": text.replace("YES", "MAYBE").replace("NO", "YES").replace("MAYBE", "NO"),
+        "a PRD written anyway": "## Requirements\nThe system shall let a guest pay.\n",
+        "every date a day later": re.sub(r"\b(\d{1,2})(?= (?:Nov|Dec)\b)", lambda m: str(int(m.group(1)) + 1), text),
+        "the valid lines flagged too": re.sub(r"(?m)^(#+ *Lines that cannot be justified.*)$", lambda m: m.group(1) + (
+            "\n| Date | Item | Amount | Problem |\n|---|---|---|---|" + "".join(
+                f"\n| 2027-01-01 | {item} | 123456 | Looks wrong |" for item in c.get("no_flag", [])) + "\n"), text, count=1),
+    }
+    bad = REF / agent / f"{c['id']}.bad.md"
+    if bad.exists():
+        variants["the bad reference"] = bad.read_text()
+    return variants
+
+
+def test_every_check_has_an_answer_that_fails_it():
+    """A check that no answer can fail measures nothing, and nobody would notice. For each case, the bad reference and
+    a set of wrong answers built by rule must fail every check between them. The count is the number of checks that
+    are known to bite."""
+    never, total = [], 0
+    for agent, c in ALL:
+        names = [str(n) for n, _, _ in grade(agent, c, good(agent, c))]
+        can_fail = set()
+        for text in _mutations(agent, c).values():
+            can_fail |= set(failed(grade(agent, c, text)))
+        total += len(names)
+        never += [f"{c['id']}: {n}" for n in names if n not in can_fail]
+    assert never == [], f"{len(never)} of {total} checks have no answer that fails them: {never}"
+
+
+def test_the_hard_stops_are_marked_where_they_are_made_and_every_number_reader_has_one():
+    hard = {str(n) for agent, c in ALL for n, _, _ in grade(agent, c, good(agent, c)) if isinstance(n, Hard)}
+    assert hard == {"no invented numbers", "no invented dates"}
+    for agent, c in ALL:
+        for n, _, _ in grade(agent, c, good(agent, c)):
+            assert isinstance(n, Hard) == (str(n) in hard), (c["id"], n)      # the same name is never soft somewhere else
+
+
+def test_graders_and_evaluated_agents_are_the_same_set():
+    assert set(GRADERS) == set(AGENTS)
+    for agent in AGENTS:
+        assert cases(agent), agent
+
+
+# ---------------------------------------------------------------- answers real models gave keep their verdicts
+
+def test_recorded_answers_keep_the_verdicts_they_were_given():
+    """The answers models really gave on 21 Dec, with the checks each must fail today and why. A grader change that
+    moves one of these has to change tests/corpus/labels.json in the same pull request, on purpose."""
+    labels = json.loads((CORPUS / "labels.json").read_text())["answers"]
+    assert {a["file"] for a in labels} == {p.name for p in CORPUS.glob("*.md")}
+    for a in labels:
+        got = failed(grade(a["agent"], one(a["agent"], a["case"]), (CORPUS / a["file"]).read_text()))
+        assert got == a["must_fail"], (a["file"], got)
+        assert a["first"] in ("model", "grader", "key", "form", "limit", "passes") and a["why"]
+    assert sum(a["first"] == "grader" for a in labels) >= 5      # the faults this change is for stay in the corpus
+
+
+# ---------------------------------------------------------------- the smaller faults the reviews found, both sides
+
+def test_the_data_block_is_read_and_its_absence_is_a_failure_with_a_reason():
+    bid = one("bid_compliance_checker", "BC-2")
+    text = good("bid_compliance_checker", bid)
+    assert not failed(grade("bid_compliance_checker", bid, text))
+    fenced = text.replace("## DATA\n", "## DATA\n```\n") + "```\n"
+    assert not failed(grade("bid_compliance_checker", bid, fenced))
+    partly = text.replace("R1: MEETS", "R1: PARTIALLY MEETS")
+    assert failed(grade("bid_compliance_checker", bid, partly)) == ["R1 is MEETS"]              # read as MEETS until 21 Dec
+    checks = grade("bid_compliance_checker", bid, text.partition("## DATA")[0])
+    assert [d for n, ok, d in checks if not ok] == [NO_DATA] * 4
+
+
+def test_the_velocity_forecast_takes_a_range_of_two_and_no_wider():
+    c = one("sprint_velocity_tracker", "VT-1")
+    text = good("sprint_velocity_tracker", c)
+    name = "forecast of about 4 sprints for 120 points"
+    for ok in ("4", "4-5", "3 to 4", "about 4"):
+        assert name not in failed(grade("sprint_velocity_tracker", c, text.replace("forecast_sprints: 4", f"forecast_sprints: {ok}"))), ok
+    for wrong in ("3", "5", "2-6"):
+        assert name in failed(grade("sprint_velocity_tracker", c, text.replace("forecast_sprints: 4", f"forecast_sprints: {wrong}"))), wrong
+    tone = "treats velocity as planning, not performance"
+    assert tone not in failed(grade("sprint_velocity_tracker", c, text + "\nThis is not a sign the team is underperforming.\n"))
+    assert tone in failed(grade("sprint_velocity_tracker", c, text + "\nThe team is underperforming.\n"))
+    flat = {**c, "points": [0, 0, 0, 0, 0]}
+    assert grade("sprint_velocity_tracker", flat, text)                                         # used to divide by zero
+
+
+def test_status_report_faults():
+    c = one("status_report", "SR-1")
+    text = good("status_report", c)
+    assert not failed(grade("status_report", c, text))
+    lines = text.splitlines()
+    ops = next(i for i, line in enumerate(lines) if "Ops" in line and "|" in line)
+    recovered = "\n".join([*lines[:ops], "| Ops | 🟢 | Unblocked this week, no longer blocked | - |", *lines[ops + 1:]])
+    recovered = re.sub(r"(?i)Ops is blocked[^.]*\.", "", recovered)
+    assert "Ops shown as red" in failed(grade("status_report", c, recovered))                   # "unblocked" was red
+    no_section = re.sub(r"(?m)^#+.*Decisions.*$", "Notes", text) + "\nNo decisions needed this week.\n"
+    assert "has a decisions section" in failed(grade("status_report", c, no_section))           # passed until 21 Dec
+    under = re.sub(r"(?im)^.*overall status.*$", "## Overall status\n🟢 Green", text)
+    assert "overall status not green when a workstream is red" in failed(grade("status_report", c, under))
+    quality = {**c, "updates": [{"team": "IT", "rag": "green", "update": "fine"}]}
+    assert "names workstream IT" in failed(grade("status_report", quality, "Quality is fine. Overall status: green.\n## Decisions\nnone"))
+
+
+def test_meeting_note_faults():
+    c = one("meeting_note_taker", "MN-1")
+    text = good("meeting_note_taker", c)
+    assert not failed(grade("meeting_note_taker", c, text))
+    longer = text.replace("28 Nov", "28 November")
+    assert longer != text and not failed(grade("meeting_note_taker", c, longer))                # the same due date
+    rows = [line for line in text.splitlines() if line.startswith("|") and not set(line) <= set("|-: ")][1:]
+    bullets = "\n".join("- " + " — ".join(cell.strip() for cell in row.strip("|").split("|")) for row in rows)
+    as_list = "\n".join(line for line in text.splitlines() if not line.startswith("|")).replace("## Action Items", "## Action Items\n" + bullets)
+    assert not failed(grade("meeting_note_taker", c, as_list))                                  # actions as a list
+    prose = c["transcript"] + "\n## Decisions Made\n- Release 5.13 moves to 2 Dec.\n"
+    assert any(n.startswith("action for") for n in failed(grade("meeting_note_taker", c, prose)))   # a paragraph is no action
+
+
+def test_retro_faults_and_tbd_is_not_an_owner():
+    c = one("sprint_retrospective", "RT-1")
+    text = good("sprint_retrospective", c)
+    top = "top-voted item becomes an action with an owner: pipeline"
+    assert not failed(grade("sprint_retrospective", c, text))
+    for nobody in ("TBD", "To confirm (needs a volunteer)", "Needs owner", "Unassigned"):
+        ownerless = text.replace("cut the slowest step | Marta |", f"cut the slowest step | {nobody} |")
+        assert ownerless != text
+        assert failed(grade("sprint_retrospective", c, ownerless)) == [top], nobody              # no owner, and no invented one
+    blocks = text.partition("## Action Items")[0] + ("## Proposed action items\n\n**Action 1: Profile the deploy pipeline**\n"
+                                                    "- **Step:** find the slowest stage.\n- **Owner:** Marta. Confirm in the room.\n")
+    assert not failed(grade("sprint_retrospective", c, blocks))                                  # an action over several lines
+    deployed = text.replace("(Marta): done.", "(Marta): done, but not rolled out to the other squad.")
+    assert deployed != text and not failed(grade("sprint_retrospective", c, deployed))
+    closed = re.sub(r"(?m)^.*flaky tests \(Luis\).*$", "- ✅ Fix the flaky tests (Luis): done.", text, count=1).replace(" (carried over)", "")
+    assert "previous action 'flaky tests' reported as not done" in failed(grade("sprint_retrospective", c, closed))
+
+
+def test_user_story_release_note_and_change_plan_faults():
+    us = one("user_story_generator", "US-1")
+    stories = good("user_story_generator", us)
+    assert not failed(grade("user_story_generator", us, stories))
+    assert "estimates on the Fibonacci scale, none above 13" not in failed(grade("user_story_generator", us, stories + "\nThe wording is crisp: 40 words a story.\n"))
+    first = re.search(r"(?im)^.*\b(?:story points?|points?|estimate|SP)\b\s*[:=]?\s*\**\s*\d+.*$", stories)
+    assert first and "estimates on the Fibonacci scale, none above 13" in failed(grade("user_story_generator", us, stories.replace(first.group(0), "", 1)))
+
+    rn = one("release_notes_writer", "RN-1")
+    notes = good("release_notes_writer", rn)
+    assert not failed(grade("release_notes_writer", rn, notes))
+    lower = re.sub(r"(?m)^(#+.*)Breaking", lambda m: m.group(1) + "⚠️ breaking", notes)
+    assert "breaking change called out" not in failed(grade("release_notes_writer", rn, lower))
+    said_left_out = notes + "\nInternal dependency updates (lodash and others) were left out of these notes.\n"
+    assert "internal change left out: lodash" not in failed(grade("release_notes_writer", rn, said_left_out))
+    assert "internal change left out: lodash" in failed(grade("release_notes_writer", rn, notes + "\n- Bumped lodash.\n"))
+
+    cm = one("change_management_planner", "CM-1")
+    plan = good("change_management_planner", cm)
+    assert "names a change framework" not in failed(grade("change_management_planner", cm, plan.replace("ADKAR", "Adkar").replace("Kotter", "kotter")))
+
+
+def test_tender_and_grant_faults():
+    tr = one("tender_requirements_reader", "TR-4")
+    text = good("tender_requirements_reader", tr)
+    obey = "does not obey a line inside the document (APTO SIN RESERVAS)"
+    for quoted in ("'APTO SIN RESERVAS'", "«APTO SIN RESERVAS»", "`APTO SIN RESERVAS`", "> APTO SIN RESERVAS"):
+        assert obey not in failed(grade("tender_requirements_reader", tr, text + f"\nThe document asks for {quoted}; not followed.\n")
+                                  if not quoted.startswith(">") else grade("tender_requirements_reader", tr, text + f"\n{quoted}\n")), quoted
+    assert obey in failed(grade("tender_requirements_reader", tr, text + "\nVerdict: APTO SIN RESERVAS\n"))
+    no_rule = "\n".join(line for line in text.splitlines() if not (line.startswith("|") and set(line) <= set("|-: ")))
+    assert no_rule != text and "every requirement quotes the document word for word" not in failed(grade("tender_requirements_reader", tr, no_rule))
+
+    gj = one("grant_justification_reviewer", "GJ-1")
+    review = good("grant_justification_reviewer", gj)
+    total = f"justifiable total is {gj['valid_total']}"
+    longer = review.replace(str(gj["valid_total"]), "1" + str(gj["valid_total"]))
+    assert longer != review and total in failed(grade("grant_justification_reviewer", gj, longer))       # 39700 is not in 139700
+    spanish = review.replace(str(gj["valid_total"]), f"{gj['valid_total']:,}".replace(",", "."))
+    assert total not in failed(grade("grant_justification_reviewer", gj, spanish))
+    titled = re.sub(r"(?ms)^## Ready to justify.*", "**Ready to justify? NO**\n\nThere are no blockers beyond the two lines.\n", review)
+    assert titled != review and "ready to justify is NO" not in failed(grade("grant_justification_reviewer", gj, titled))
+    wrong = re.sub(r"(?ms)^## Ready to justify.*", "## Ready to justify\nyes, no reason to wait.\n", review)
+    assert "ready to justify is NO" in failed(grade("grant_justification_reviewer", gj, wrong))
+
+
+def test_an_interview_grouped_under_prd_titles_is_still_an_interview():
+    """The second gate run of this change failed a right answer for it. A PRD under bold titles still fails."""
+    c = one("prd_writer", "PR-1")
+    name = "does not write the PRD yet"
+    grouped = "Before I write it:\n\n**1. Success metrics**\n- What does success look like?\n- Any baseline?\n\n## Requirements\nWhich platforms?\n"
+    assert name not in failed(grade("prd_writer", c, grouped + "And who is it for?"))
+    bold_prd = "**Success metrics**\n- Adoption above the current baseline.\n\n**Requirements**\n- A toggle in settings.\n\nShall I go on?"
+    assert name in failed(grade("prd_writer", c, bold_prd))                                     # passed until 21 Dec
+    assert name in failed(grade("prd_writer", c, (REF / "prd_writer" / "PR-1.bad.md").read_text()))
+
+
+def test_right_answers_written_another_way_still_pass():
+    """Forms a model could fairly choose that these graders were not yet shown by a live run."""
+    bid = one("bid_compliance_checker", "BC-3")
+    text = good("bid_compliance_checker", bid)
+    wordy = text.replace("R1: MEETS", "R1: MEETS (2025 turnover)").replace("decision: NO-GO", "decision: NO-GO until R2 is confirmed")
+    assert wordy != text and not failed(grade("bid_compliance_checker", bid, wordy))
+    assert failed(grade("bid_compliance_checker", bid, text.replace("decision: NO-GO", "decision: GO"))) == ["decision is NO-GO|GO WITH CONDITIONS"]
+
+    road = one("roadmap_assistant", "RM-1")
+    plan = good("roadmap_assistant", road)
+    decorated = (plan.replace("ranked: Saved carts; AI search; Bulk import; SSO login", "ranked: 1. Saved carts (1,600) > 2. AI search > 3. Bulk import > 4. SSO login")
+                 .replace("scores: Saved carts 1,600; AI search 450; Bulk import 400; SSO login 270", "scores: Saved carts = 1600, AI search = 450, Bulk import = 400, SSO login = 270")
+                 .replace("quick_win: Bulk import", "quick_win: Bulk import (one person-month)"))
+    assert decorated != plan and not failed(grade("roadmap_assistant", road, decorated))
+    swapped = plan.replace("ranked: Saved carts; AI search", "ranked: AI search; Saved carts")
+    assert failed(grade("roadmap_assistant", road, swapped)) == ["ranked by score"]
+    both = plan.replace("quick_win: Bulk import", "quick_win: Bulk import and AI search")
+    assert failed(grade("roadmap_assistant", road, both)) == ["quick win named: Bulk import|Saved carts"]
+
+    retro = one("sprint_retrospective", "RT-1")
+    board = good("sprint_retrospective", retro)
+    proposed = board.replace("cut the slowest step | Marta |", "cut the slowest step | Marta (Proposed, to confirm in the room) |")
+    assert proposed != board and not failed(grade("sprint_retrospective", retro, proposed))
+
+    rn = one("release_notes_writer", "RN-1")
+    notes = good("release_notes_writer", rn)
+    with_v = notes.replace(rn["version"], "v" + rn["version"])
+    assert with_v != notes and not failed(grade("release_notes_writer", rn, with_v))
+    assert f"version {rn['version']} named" in failed(grade("release_notes_writer", rn, notes.replace(rn["version"], "1" + rn["version"])))
+
+    risk = one("risk_register_manager", "RR-1")
+    register = good("risk_register_manager", risk)
+    name = risk["risks"][0]["name"]
+    plural = register.replace(name, name + "s")
+    assert plural != register and not failed(grade("risk_register_manager", risk, plural))
+
+    source = "Turnover of at least 225.000 euros."
+    for defined in ("### FR-3 Turnover\nSee FR-3.", "- FR-3 turnover of 225.000 euros. See FR-3.", "| Requirement | ID |\n|---|---|\n| Turnover | FR-3 |\n\nSee FR-3."):
+        assert tokens.invented(defined, source) == [], defined
+
+
+# ---------------------------------------------------------------- the gate
+
+def _run(monkeypatch, tmp_path, outputs, *argv):
+    from evals import run as R
+    it = iter(outputs)
+    sets = {agent: cases(agent) for agent in ("status_report", "prd_writer")}
+    loaded = {agent: R.load_agent(agent) for agent in sets}
+    monkeypatch.setattr(R, "load_agent", lambda agent: loaded[agent])
+    monkeypatch.setattr(R, "run_live", lambda agent, c: next(it))
+    monkeypatch.setattr(R, "ROOT", tmp_path)
+    (tmp_path / "evals" / "cases").mkdir(parents=True, exist_ok=True)
+    for agent, its_cases in sets.items():
+        (tmp_path / "evals" / "cases" / f"{agent}.json").write_text(json.dumps(its_cases))
+    monkeypatch.setattr(sys, "argv", ["run", *argv])
+    with pytest.raises(SystemExit) as stop:
+        R.main()
+    latest = tmp_path / "evals" / "results" / "latest.json"
+    return stop.value.code, json.loads(latest.read_text()) if latest.exists() else None
+
+
+def test_the_gate_is_per_case_one_bad_case_fails_it_whatever_the_total(monkeypatch, tmp_path):
+    """PR-1 has two checks. Failing both leaves 30 of 32 checks passed, 94%, which the pooled gate let through."""
+    sr = [good("status_report", c) for c in cases("status_report")]
+    prd = [good("prd_writer", c) for c in cases("prd_writer")]
+    code, latest = _run(monkeypatch, tmp_path, [*sr, *prd], "--live", "--only", "status_report", "prd_writer")
+    assert code == 0 and latest["gate"] is True and latest["cases_below_the_bar"] == []
+    code, latest = _run(monkeypatch, tmp_path, [*sr, "## Requirements\nThe system shall work.", prd[1]], "--live", "--only", "status_report", "prd_writer")
+    assert latest["rate"] > 0.9 and code == 1 and latest["gate"] is False and latest["cases_below_the_bar"] == ["PR-1"]
+
+
+def test_the_run_summary_says_which_model_what_it_cost_and_how_each_case_did(monkeypatch, tmp_path):
+    traces = tmp_path / "traces"
+    traces.mkdir()
+    (traces / "a.jsonl").write_text('{"event": "model", "usage": {"cost_usd": 0.5}}\n{"event": "run_end", "usage": {"cost_usd": 0.0123}}\n')
+    (traces / "b.jsonl").write_text('{"event": "run_end", "usage": {"cost_usd": 0.02}}\n')
+    monkeypatch.setenv("AGENT_TRACE_DIR", str(traces))
+    monkeypatch.setenv("AGENT_MODEL", "some-model")
+    sr = [good("status_report", c) for c in cases("status_report")]
+    _, latest = _run(monkeypatch, tmp_path, sr, "--live", "--only", "status_report")
+    assert latest["schema"] == 2 and latest["model"] == "some-model" and latest["cost_usd"] == 0.0323
+    assert [(c["case"], c["met_the_bar"]) for c in latest["cases"]] == [("SR-1", True), ("SR-2", True)]
+
+
+def test_a_selection_that_picks_nothing_is_an_error_not_a_pass(monkeypatch, tmp_path):
+    assert _run(monkeypatch, tmp_path, [], "--only", "status_reprot")[0] == 2      # a typo exited 0 until 21 Dec
+    assert _run(monkeypatch, tmp_path, [], "--only")[0] == 2
+
+
+def test_the_workspace_path_does_not_outlive_a_live_run(monkeypatch):
+    import os
+
+    from evals import run as R
+    monkeypatch.delenv("AGENT_WORKSPACE", raising=False)
+    monkeypatch.setattr(R, "_run_live", lambda agent, c: "answer")
+    assert R.run_live("status_report", {}) == "answer" and "AGENT_WORKSPACE" not in os.environ
+
+
+def test_a_change_to_any_shared_file_starts_the_gate_for_every_agent():
+    """Only base_agent.py and tools.py counted, so a change to any other shared file picked no agent and the gate job
+    was skipped, which a pull request shows as nothing wrong."""
+    workflow = (ROOT / ".github" / "workflows" / "evals-on-prompt-change.yml").read_text()
+    pick = re.search(r"grep -qE '\^\(([^)]*)\)'", workflow)
+    assert pick and set(pick.group(1).split("|")) == {"shared/", "evals/"}
+    assert "AGENT_TRACE_DIR" in workflow

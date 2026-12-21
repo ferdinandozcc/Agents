@@ -14,3 +14,9 @@
 
 ## Traps
 - AI search: the score rests on 30% confidence. Run a short spike to test it before committing ten person-months.
+
+## DATA
+ranked: Saved carts; AI search; Bulk import; SSO login
+scores: Saved carts 1,600; AI search 450; Bulk import 400; SSO login 270
+quick_win: Bulk import
+needs_confidence: AI search

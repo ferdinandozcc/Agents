@@ -7,3 +7,9 @@
 
 ## Decision
 NO-GO until R2 is confirmed: without the ENS certificate the bid would be excluded.
+
+## DATA
+R1: MEETS
+R2: NO EVIDENCE
+R3: MEETS
+decision: NO-GO

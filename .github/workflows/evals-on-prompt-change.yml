@@ -26,8 +26,9 @@ jobs:
         name: Which evaluated agents does this PR touch?
         run: |
           files=$(git diff --name-only origin/${{ github.base_ref }}...HEAD)
-          # A change to the shared loop or the evals affects every evaluated agent.
-          if echo "$files" | grep -qE '^(shared/base_agent.py|shared/tools.py|evals/)'; then
+          # A change to anything shared or to the evals affects every evaluated agent. Until 21 Dec only two shared
+          # files counted, so a change to any other one picked no agent and the gate below was skipped.
+          if echo "$files" | grep -qE '^(shared/|evals/)'; then
             agents=$(python3 -c "import json;print(' '.join(r['id'] for r in json.load(open('catalog.json')) if r['tested']=='evaluated'))")
           else
             agents=$(python3 -c "
@@ -45,13 +46,15 @@ jobs:
     timeout-minutes: 30
     env:
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-      # Spend cap per agent run. The loop stops before the next model call once a run reaches it. With 22 cases the
-      # worst case for one gate run is 22 x 0.25 = 5.50 USD; a normal run costs a small fraction of that.
+      # Spend cap per agent run. The loop stops before the next model call once a run reaches it. With 23 cases the
+      # worst case for one gate run is 23 x 0.25 = 5.75 USD; a normal run costs a small fraction of that.
       AGENT_MAX_COST_USD: "0.25"
       # Claude Sonnet 5.5 list prices, the same as live-evals.yml (checked 12 Dec 2026).
       AGENT_PRICE_IN: "2"
       AGENT_PRICE_OUT: "10"
       AGENT_CACHE_READ_FACTOR: "0.05"
+      # One trace file per agent run, so the run summary can say what the gate cost.
+      AGENT_TRACE_DIR: evals/results/traces
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -60,7 +63,7 @@ jobs:
       - name: Skip cleanly when the key isn't available (forks don't get secrets)
         if: env.ANTHROPIC_API_KEY == ''
         run: echo "No ANTHROPIC_API_KEY; live evals skipped." >> "$GITHUB_STEP_SUMMARY"
-      - name: Live evals for the changed agents (gate - 90% of checks, zero invented numbers or dates)
+      - name: Live evals for the changed agents (gate - every case passes 90% of its checks, zero invented numbers or dates)
         if: env.ANTHROPIC_API_KEY != ''
         run: python -m evals.run --live --only ${{ needs.changed.outputs.agents }}
       - name: Results in the job summary

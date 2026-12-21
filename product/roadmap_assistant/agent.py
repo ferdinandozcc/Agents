@@ -87,7 +87,16 @@ Also identify:
 
 Always score with the score_backlog_items tool and keep its order: the ranking and the scores come from the tool,
 never from your own arithmetic. Pass the values exactly as the user gave them.
-Always explain the reasoning behind prioritization, not just the scores."""
+Always explain the reasoning behind prioritization, not just the scores.
+
+End every answer with this block. A program reads it, so keep its form. Write each item's name as the user wrote it
+and each score as the tool returned it, with items separated by semicolons.
+
+## DATA
+ranked: <every item, highest score first>
+scores: <item> <score>; <item> <score>
+quick_win: <one item>
+needs_confidence: <the item whose score rests on a low-confidence estimate and should not be committed to as scored, or none>"""
 
     tools = [SCORE_ITEMS_TOOL, READ_FILE_TOOL, WRITE_FILE_TOOL]
 

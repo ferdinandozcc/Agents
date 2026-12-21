@@ -8,3 +8,10 @@
 
 ## Decision
 GO: all requirements met.
+
+## DATA
+R1: MEETS
+R2: MEETS
+R3: MEETS
+R4: MEETS
+decision: GO

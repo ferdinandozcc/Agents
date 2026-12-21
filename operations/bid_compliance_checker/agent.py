@@ -29,7 +29,14 @@ Rules:
 - A gap is closable only if its stated lead time fits before the deadline. Otherwise it is a BLOCKING GAP.
 - Any BLOCKING GAP without a partner or alternative makes the decision NO-GO.
 - Turnover is the best year of the last three, as the tender states.
-- Quote figures exactly as given. Don't calculate new ones (no differences, shortfalls or totals), and don't invent lead times or costs."""
+- Quote figures exactly as given. Don't calculate new ones (no differences, shortfalls or totals), and don't invent lead times or costs.
+
+End every answer with this block. A program reads it, so keep its form: one line for each requirement, with the
+requirement's own id and one of the four verdicts and nothing else, then the decision alone on its line.
+
+## DATA
+<requirement id>: <verdict>
+decision: <GO, GO WITH CONDITIONS or NO-GO>"""
 
     tools = [READ_FILE_TOOL, WRITE_FILE_TOOL]
 
