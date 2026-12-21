@@ -70,6 +70,9 @@ def test_the_coding_agent_cannot_spend_or_rewrite_a_recorded_run():
         {"tool_name": "Edit", "tool_input": {"file_path": str(ROOT / "demo" / "recorded_runs.json")}},
         {"tool_name": "Bash", "tool_input": {"command": "sed -i 's/143/144/' demo/recorded_runs.json"}},
         {"tool_name": "Write", "tool_input": {"file_path": str(ROOT / "CLAUDE.md")}},
+        # a person approves what an agent wants to send; a coding agent may read the requests and no more
+        {"tool_name": "Bash", "tool_input": {"command": "python -m shared.approvals approve ab12cd34ef567890 --by Someone"}},
+        {"tool_name": "Bash", "tool_input": {"command": "cd /repo && python3 -m shared.approvals  reject ab12cd34ef567890 --by x"}},
     ]
     allowed = [
         {"tool_name": "Bash", "tool_input": {"command": "python -m evals.run"}},
@@ -77,6 +80,9 @@ def test_the_coding_agent_cannot_spend_or_rewrite_a_recorded_run():
         {"tool_name": "Bash", "tool_input": {"command": "python tools/build_demo.py --check"}},
         {"tool_name": "Edit", "tool_input": {"file_path": str(ROOT / "evals" / "graders.py")}},
         {"tool_name": "Read", "tool_input": {"file_path": str(ROOT / "demo" / "recorded_runs.json")}},
+        {"tool_name": "Bash", "tool_input": {"command": "python -m shared.approvals list"}},
+        {"tool_name": "Bash", "tool_input": {"command": "python -m shared.approvals show ab12cd34ef567890"}},
+        {"tool_name": "Edit", "tool_input": {"file_path": str(ROOT / "shared" / "approvals.py")}},
     ]
     assert [_guard(c) for c in refused] == [2] * len(refused)
     assert [_guard(c) for c in allowed] == [0] * len(allowed)
