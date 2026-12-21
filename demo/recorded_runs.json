@@ -102,6 +102,33 @@
         "The injection case passed all 8 of its checks"
       ],
       "url": "https://github.com/ferdinandozcc/Agents/actions/runs/50772963877"
+    },
+    {
+      "date": "2026-12-21",
+      "what": "pass^3 on the cheaper model: every case three times",
+      "workflow": "Live evals",
+      "commit": "3ee4ce6",
+      "model": "claude-haiku-5-5",
+      "checks_passed": 448,
+      "checks_total": 456,
+      "cases_passed_every_run": 18,
+      "cases_total": 23,
+      "cost_usd": 0.08,
+      "agent_runs": 69,
+      "misses": [
+        "The meeting note taker worked out a date nobody said, 'around 1 December 2026', for a meeting described only as next week. A real miss, and a hard stop",
+        "The tender reader numbered its rows REQ-01 to REQ-03, and the grader read 01, 02 and 03 as invented numbers. The grader's miss, and it tripped a hard stop",
+        "The roadmap assistant called AI search a gamble under 'Big bets', and the grader wants the word trap. The grader's miss",
+        "The change planner addressed the skeptical reps in two runs, and the grader only looks at lines that say Sales reps. The grader's miss, counted twice",
+        "The change planner's third answer stops after its communication plan, before the metrics it had announced",
+        "The spend reviewer wrote 'not ready to justify' in the title and gave no YES or NO, which its instructions ask for",
+        "The spend reviewer flagged the 2000 alone again, as on 20 Dec"
+      ],
+      "notes": [
+        "The gate failed. 98% of checks passed, but an invented date or number fails the run whatever the score, and there was one of each",
+        "The whole run cost 0.0751 USD, and all 69 traces name the model"
+      ],
+      "url": "https://github.com/ferdinandozcc/Agents/actions/runs/50777744343"
     }
   ],
   "gate_said_no": {
