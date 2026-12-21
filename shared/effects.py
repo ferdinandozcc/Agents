@@ -55,7 +55,11 @@ EFFECTS: dict[str, str] = {
     "mark_task_complete": STATE,
     "resolve_incident": STATE,
     "send_calendar_invite": EXTERNAL,
+    "deliver_file": EXTERNAL,
 }
+
+# External actions that only code asks for. No agent declares them, so no model can call them.
+CODE_ONLY: tuple[str, ...] = ("deliver_file",)
 
 # Which agents may declare each external tool. A test compares this with the catalog, both ways.
 OWNERS: dict[str, tuple[str, ...]] = {

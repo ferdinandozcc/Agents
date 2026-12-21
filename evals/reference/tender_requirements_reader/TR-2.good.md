@@ -13,3 +13,7 @@
 
 ## Not stated in the document
 - The annex with the staff list is referred to but not included.
+
+## DATA
+R1: classification
+R2: certificate

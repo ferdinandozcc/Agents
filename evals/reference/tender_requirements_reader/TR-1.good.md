@@ -20,3 +20,8 @@
 
 ## Not stated in the document
 - Guarantee and payment terms are not stated.
+
+## DATA
+R1: turnover
+R2: similar contracts
+R3: certificate
