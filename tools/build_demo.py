@@ -27,6 +27,7 @@ OUT = ROOT / "docs" / "index.html"
 TEMPLATE = ROOT / "demo" / "template.html"
 CSS = ROOT / "demo" / "house.css"
 RUNS = ROOT / "demo" / "recorded_runs.json"
+FAILURES = ROOT / "demo" / "failure_types.json"
 REF = ROOT / "evals" / "reference"
 BLOB = "https://github.com/ferdinandozcc/Agents/blob/main/"
 
@@ -151,6 +152,32 @@ def library() -> list[dict]:
              "tested": a["tested"], "path": a["path"]} for a in sorted(cat, key=lambda a: (a["tested"] != "evaluated", a["category"], a["id"]))]
 
 
+def failures(runs: dict) -> tuple[str, dict]:
+    """The recorded failures counted by first cause. Stops if a recorded miss has no type, or a type isn't defined."""
+    f = json.loads(FAILURES.read_text(encoding="utf-8"))
+    _require(len(f["runs"]) == len(runs["runs"]), "demo/failure_types.json must list every run in demo/recorded_runs.json")
+    counts: Counter = Counter()
+    for run, typed in zip(runs["runs"], f["runs"], strict=True):
+        _require(run["date"] == typed["date"] and run["what"].startswith(typed["what_starts"]),
+                 f"demo/failure_types.json is out of order at the run of {run['date']}")
+        _require(len(typed["first_failures"]) >= len(run["misses"]) and bool(typed["first_failures"]) == bool(run["misses"]),
+                 f"a miss recorded on {run['date']} has no type in demo/failure_types.json")
+        counts.update(typed["first_failures"])
+    _require(f["gate_said_no"]["date"] == runs["gate_said_no"]["date"], "demo/failure_types.json names another gate failure")
+    counts.update(f["gate_said_no"]["first_failures"])
+    _require(set(counts) <= set(f["types"]), f"undefined failure type: {sorted(set(counts) - set(f['types']))}")
+    total = sum(counts.values())
+    top = max(counts.values())
+    rows = "".join(
+        f'<tr><td>{html.escape(f["types"][k])}</td><td class="num">{n}</td>'
+        f'<td class="fbar"><span style="width:{round(100 * n / top)}%"></span></td><td class="num">{round(100 * n / total)}%</td></tr>'
+        for k, n in sorted(counts.items(), key=lambda kv: (kv[0] == "unread", -kv[1], kv[0])))
+    table = ('<table class="fails"><thead><tr><th>First thing that went wrong</th><th class="num">Times</th><th></th>'
+             f'<th class="num">Share</th></tr></thead><tbody>{rows}</tbody></table>')
+    return table, {"fail_total": total, "fail_grader": counts["grader"], "fail_unread": counts["unread"],
+                   "fail_model": counts["derived"] + counts["omitted"]}
+
+
 def render() -> str:
     lib = library()
     shown = showcase()
@@ -177,10 +204,13 @@ def render() -> str:
         "p3_cases": p3["cases_passed_every_run"], "p3_total": p3["cases_total"],
         "p3_pct": round(100 * p3["cases_passed_every_run"] / p3["cases_total"]),
     }
+    fail_table, fail_facts = failures(runs)
+    facts.update(fail_facts)
     data = {"library": lib, "cases": shown, "floor": rows, "runs": runs, "facts": facts, "blob": BLOB}
     page = TEMPLATE.read_text(encoding="utf-8")
     for k, v in facts.items():
         page = page.replace("{{" + k + "}}", html.escape(str(v)))
+    page = page.replace("<!--{{fail_table}}-->", fail_table)
     page = page.replace("/*{{css}}*/", CSS.read_text(encoding="utf-8"))
     page = page.replace("/*{{data}}*/null", json.dumps(data, ensure_ascii=False, sort_keys=True).replace("</", "<\\/"))
     if leftover := re.findall(r"\{\{\w+\}\}", page):

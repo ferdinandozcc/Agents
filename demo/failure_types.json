@@ -1,0 +1,21 @@
+{
+  "note": "Each failure recorded in recorded_runs.json, sorted by the first thing that went wrong. The type is picked by hand from what was recorded about the failure, and corrected by hand if a later reading shows another first cause. tools/build_demo.py counts them and stops if a recorded miss has no type here.",
+  "types": {
+    "grader": "The answer was right and the grader was wrong",
+    "tool": "A tool gave the model a wrong number",
+    "derived": "The model worked out a number that wasn't in the document",
+    "omitted": "The model left out something the task asked for",
+    "case": "The case didn't say which answer it wanted",
+    "unread": "Recorded as failed, cause not read"
+  },
+  "runs": [
+    {"date": "2026-12-12", "what_starts": "Every case of the 13 evaluated agents, once", "first_failures": ["omitted"]},
+    {"date": "2026-12-12", "what_starts": "pass^3: every case three times", "first_failures": ["tool", "unread", "unread"],
+     "why": "The second recorded miss covers two agents that each failed one check once, so it counts as two"},
+    {"date": "2026-12-12", "what_starts": "pass^3 on the roadmap case after the fix", "first_failures": []},
+    {"date": "2026-12-20", "what_starts": "Every case of the 13 evaluated agents, once, eight days", "first_failures": ["grader", "grader", "case"]},
+    {"date": "2026-12-20", "what_starts": "The eval gate on the pull request that fixed those graders", "first_failures": ["derived"]}
+  ],
+  "gate_said_no": {"date": "2026-12-10", "first_failures": ["grader", "grader", "grader"],
+                   "why": "Three grader faults: a quote searched across the whole text, one spelling not accepted, and arithmetic counted as invented"}
+}
