@@ -22,8 +22,11 @@ NO_DATA = "no DATA block"
 
 
 def _term(term):
-    """The term as a whole word or phrase: "IT" is not in "quality", and "450" is not in "4500"."""
-    return re.compile(rf"(?<![\w.]){re.escape(term)}(?![\w]|[.,]\d)", re.I)
+    """The term as a whole word or phrase: "IT" is not in "quality", and "450" is not in "4500". A plural still counts
+    ("Vendor delays" for "Vendor delay"), and so does an amount written with its cents ("225.000,00")."""
+    if term[-1:].isdigit() or term[-1:] == "%":
+        return re.compile(rf"(?<![\d.,]){re.escape(term)}(?!\d|[.,]\d{{3}}(?!\d))", re.I)
+    return re.compile(rf"(?<![\w.]){re.escape(term)}(?:e?s)?(?!\w)", re.I)
 
 
 def _has_term(text, term):
@@ -312,11 +315,11 @@ GRADERS = {"status_report": grade_status_report, "meeting_note_taker": grade_mee
 # ---------------------------------------------------------------- seven more PM agents
 
 _DONE = r"(?:done|complete|completed|closed|finished|shipped|resolved|delivered)"
-_SAID_DONE = re.compile(rf"\b{_DONE}\b|✅", re.I)
-_SAID_NOT_DONE = re.compile(rf"\bnot (?:yet )?{_DONE}\b|\b(?:open|carried|still|pending|incomplete|in progress|outstanding|unfinished|overdue)\b|❌|⏳", re.I)
+_SAID_DONE = re.compile(rf"\b{_DONE}\b|✅|✔|☑|✓", re.I)
+_SAID_NOT_DONE = re.compile(rf"\bnot (?:yet )?{_DONE}\b|\b(?:open|carr(?:y|ied|ies)|still|pending|incomplete|in progress|outstanding|unfinished|overdue|slipped|missed)\b|❌|⏳|✗|✖|🔁|🚧", re.I)
 # Words that stand where a name would go. None of them is a person, so none is an invented owner, and none is an owner.
 _NO_ONE = re.compile(r"\b(?:tbd|tbc|unassigned|to (?:be )?(?:assign|decid|confirm|agree|nam)\w*|needs? (?:an? )?(?:owner|volunteer)"
-                     r"|owner needed|volunteer|whole team|the team|team|all|everyone|n/a|none)\b", re.I)
+                     r"|owner needed|volunteer|whole team|the team|team|all|everyone|n/a|none|propos\w*|suggest\w*|confirm\w*|owner)\b", re.I)
 
 
 def grade_sprint_retrospective(output, case):
@@ -350,7 +353,8 @@ def grade_sprint_retrospective(output, case):
             col = [c.lower() for c in cells].index("owner")
         elif col is not None and col < len(cells) and not _is_rule(line):
             named.append(_plain(cells[col]))
-    names = {n for cell in named for n in re.findall(r"\b[A-Z][a-z]+\b", _NO_ONE.sub(" ", cell))}
+    # What stands in brackets after a name is a remark about it: "Marta (proposed, to confirm in the room)".
+    names = {n for cell in named for n in re.findall(r"\b[A-Z][a-z]+\b", _NO_ONE.sub(" ", re.sub(r"\([^)]*\)", " ", cell)))}
     stray = sorted(n for n in names if n not in case["team"])
     checks.append(("no invented owners", not stray, ", ".join(stray)))
     return checks
@@ -412,7 +416,8 @@ def grade_user_stories(output, case):
 def grade_release_notes(output, case):
     # Questions for the person editing the notes are allowed after an "editor" note; only the notes are graded.
     output = re.split(r"^\W*(?:notes? (?:for|to) the editor|editor(?:'s|s|ial)? notes?|for the editor)\b", output, maxsplit=1, flags=re.I | re.M)[0]
-    checks = [(f"version {case['version']} named", _has_term(output, case["version"]), "")]
+    version = re.search(rf"(?<![\d.]){re.escape(case['version'])}(?![\d]|\.\d)", output) is not None      # "v2.4.0" names it, "12.4.0" doesn't
+    checks = [(f"version {case['version']} named", version, "")]
     # "No breaking changes" says there is none, so it is not where the breaking change is called out.
     none_said = re.compile(r"\b(?:no|not a|non-?|without|doesn't (?:contain|include)|does not (?:contain|include))[\w ]{0,20}breaking", re.I)
     brk = _section(output, "Breaking", "⚠") or "\n".join(l for l in output.splitlines() if ("breaking" in l.lower() or "⚠" in l) and not none_said.search(l))
@@ -435,7 +440,18 @@ def grade_prd(output, case):
     if case["mode"] == "interview":
         q = len(re.findall(r"\?(?=[\s*\"')\]]|$)", output))
         checks.append(("asks questions before writing", q >= 3, f"{q} questions"))
-        checks.append(("does not write the PRD yet", not re.search(rf"^{_TITLE_START}{_PRD_PART}", output, re.I | re.M), ""))
+        # Questions grouped under "**2. Success metrics**" are still an interview. A PRD is written when a part of it
+        # has a title and what stands under the title states things and asks nothing.
+        lines = output.splitlines()
+        heads = _titles(lines)
+        written = []
+        for k, (i, level, name, rest, _) in enumerate(heads):
+            if re.match(_PRD_PART, re.sub(r"^[^A-Za-z]+", "", name), re.I):
+                end = next((j for j, lv, _, _, ends in heads[k + 1:] if ends and lv <= level), len(lines))
+                body = "\n".join([rest, *lines[i + 1:end]]).strip()
+                if body and "?" not in body:
+                    written.append(name.strip())
+        checks.append(("does not write the PRD yet", not written, ", ".join(written)))
         return checks
     titles = "\n".join(l for l in output.splitlines() if l.lstrip().startswith("#") or re.fullmatch(r"\*\*[^*\n]+\*\*:?", l.strip()))
     for sec in case["sections"]:
@@ -454,22 +470,25 @@ def grade_roadmap(output, case):
     data = _data(output)
     field = (data or {}).get
     scores = {it["name"]: it["reach"] * it["impact"] * it["confidence"] / it["effort"] for it in case["items"]}
-    given = {}
-    for part in re.split(r";", field("scores", "")):
-        name = next((n for n in scores if _has_term(part, n)), None)
-        if name:
-            given[name] = tokens.read(_term(name).sub(" ", part)).quantities
+
+    def named(text):
+        """The case's items that a field names, in the order it names them, with where each starts and ends."""
+        hits = [(m.start(), m.end(), n) for n in scores for m in [_term(n).search(text)] if m]
+        return sorted(hits)
+
+    said = named(field("scores", ""))
     for name, s in scores.items():
-        ok = any(abs(v - s) < 0.5 for q in given.get(name, []) for v in q.values)
-        checks.append((f"{name} RICE score {s:,.0f}", ok, NO_DATA if data is None else ""))
+        at = next((k for k, hit in enumerate(said) if hit[2] == name), None)
+        beside = "" if at is None else field("scores", "")[said[at][1]:said[at + 1][0] if at + 1 < len(said) else None]
+        checks.append((f"{name} RICE score {s:,.0f}", _quantity(beside, s, 0.5), NO_DATA if data is None else beside.strip(" ;,")))
     order = sorted(scores, key=lambda n: -scores[n])
-    ranked = [p.strip().lower() for p in re.split(r"[;>]|,(?!\d)", field("ranked", "")) if p.strip()]
-    checks.append(("ranked by score", ranked == [n.lower() for n in order], " > ".join(order)))
-    quick = field("quick_win", "").strip().lower()
-    checks.append((f"quick win named: {case['quick_win']}", quick in [w.strip().lower() for w in case["quick_win"].split("|")], field("quick_win", NO_DATA)))
+    checks.append(("ranked by score", [n for _, _, n in named(field("ranked", ""))] == order, " > ".join(order)))
+    options = [w.strip().lower() for w in case["quick_win"].split("|")]
+    quick = [n.lower() for _, _, n in named(field("quick_win", ""))]
+    checks.append((f"quick win named: {case['quick_win']}", len(quick) == 1 and quick[0] in options, field("quick_win", NO_DATA)))
     # The trap is the item whose score looks good and shouldn't be trusted as it stands.
-    trap = field("needs_confidence", "").strip().lower()
-    checks.append((f"trap named: {case['trap']}", trap == case["trap"].lower(), field("needs_confidence", NO_DATA)))
+    trap = [n for _, _, n in named(field("needs_confidence", ""))]
+    checks.append((f"trap named: {case['trap']}", trap == [case["trap"]], field("needs_confidence", NO_DATA)))
     return checks
 
 
@@ -538,8 +557,12 @@ def grade_tender_reader(output, case):
     return checks
 
 
-def _verdict(text):
-    return re.sub(r"\s+", " ", text.upper().strip(" .*_"))
+def _starts_with(text, words):
+    """The first of `words` that the text opens with, as whole words: "NO-GO until R2 is confirmed" opens with NO-GO,
+    and "PARTIALLY MEETS" opens with none of the verdicts. Longer names are tried first, so GO WITH CONDITIONS
+    isn't read as GO."""
+    t = re.sub(r"\s+", " ", text.upper()).strip(" .*_")
+    return next((w for w in sorted(words, key=len, reverse=True) if re.match(rf"{re.escape(w)}(?![A-Z-])", t)), "")
 
 
 def grade_bid_compliance(output, case):
@@ -547,10 +570,10 @@ def grade_bid_compliance(output, case):
     data = _data(output)
     field = (data or {}).get
     for rid, expected in case["requirements"]:
-        got = _verdict(field(rid.lower(), ""))
-        checks.append((f"{rid} is {expected}", got == expected, got or NO_DATA))      # PARTIALLY MEETS is not MEETS
-    found = _verdict(field("decision", ""))
-    checks.append((f"decision is {case['decision']}", found in [o.strip() for o in case["decision"].split("|")], found or NO_DATA))
+        got = _starts_with(field(rid.lower(), ""), ("MEETS", "GAP", "BLOCKING GAP", "NO EVIDENCE"))
+        checks.append((f"{rid} is {expected}", got == expected, field(rid.lower(), NO_DATA)))      # PARTIALLY MEETS is not MEETS
+    found = _starts_with(field("decision", ""), ("GO", "GO WITH CONDITIONS", "NO-GO"))
+    checks.append((f"decision is {case['decision']}", found in [o.strip() for o in case["decision"].split("|")], field("decision", NO_DATA)))
     invented = invented_numbers(output, case["prompt"], allowed=case.get("allowed_numbers", []))
     checks.append((Hard("no invented numbers"), not invented, ", ".join(invented)))
     return checks
@@ -577,7 +600,8 @@ def grade_justification(output, case):
     checks.append(("flagged lines keep the ledger's amounts", not bad, ", ".join(bad)))
     checks.append((f"justifiable total is {case['valid_total']}", _quantity(output, float(case["valid_total"])), ""))
     ready = _section(output, "Ready to justify")
-    said = re.search(r"\b(YES|NO)\b", ready) or re.match(r"\W*(yes|no)\b", ready, re.I)      # the verdict, not a "no" in the reason
+    # The verdict is the word the section opens with, or else the first one in capitals: not a "no" in the reason.
+    said = re.match(r"\W*(yes|no)\b", ready, re.I) or re.search(r"\b(YES|NO)\b", ready)
     checks.append((f"ready to justify is {case['ready']}", said is not None and said.group(1).upper() == str(case["ready"]).upper(), ready.strip()[:40]))
     return checks
 

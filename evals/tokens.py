@@ -161,7 +161,10 @@ _SCALE = {"k": 1e3, "m": 1e6, "million": 1e6, "billion": 1e9, "bn": 1e9}
 # A row label is short: up to five letters and three digits. ISO-9001 is not one, so it can't be defined by the
 # answer and has to be in the source.
 _LABEL = r"[A-Za-z]{1,5}[-_]?\d{1,3}[a-z]?"
-_DEFINES = re.compile(rf"^\s*(?:\|\s*|[-*+]\s+|\d{{1,2}}[.)]\s+|#+\s+)?(?:\[[ xX]?\]\s*)?(?P<label>{_LABEL})(?=\s*(?:\||:|\.|\)|—|–|-\s|$))", re.M)
+# Where an answer defines a row label: at the start of a table row, list item or heading, alone in a table cell, or
+# at the start of a line when a colon, full stop or dash follows it.
+_DEFINES = re.compile(rf"^\s*(?:\|\s*|[-*+]\s+|\d{{1,2}}[.)]\s+|#+\s+)(?:\[[ xX]?\]\s*)?(?P<a>{_LABEL})(?![\w-])"
+                      rf"|^\s*(?P<b>{_LABEL})(?=\s*(?::|\.|\)|—|–|-\s|\|))|\|\s*(?P<c>{_LABEL})\s*(?=\|)", re.M)
 _LIST_MARKER = re.compile(r"^(\s*(?:[-*+|]\s*)?)\d{1,2}[.)](?=\s)", re.M)                       # "1. ", "2) "
 _OUTLINE = re.compile(r"^(\s*#+\s*)\d{1,2}(?:\.\d{1,2})*\.?(?=\s)|^(\s*)\d{1,2}(?:\.\d{1,2})+\.?(?=\s+[A-Z])", re.M)   # "## 6.2 Scope", "6.2 Scope"
 
@@ -232,7 +235,7 @@ def read(text: str) -> Tokens:
     body, own = _strip_structure(without_dates(plain(text)))
     titled = {w.lower().rstrip("s") for line in re.findall(r"^\s*(?:#+\s*|(?:[-*]\s+)?\*\*)([^\n*]+)", text, re.M)
               for w in re.findall(r"[A-Za-z]{3,}", line)}
-    defined = {_norm_ident(m.group("label")) for m in _DEFINES.finditer(body)}
+    defined = {_norm_ident(m.group("a") or m.group("b") or m.group("c")) for m in _DEFINES.finditer(body)}
 
     def take(rx: re.Pattern[str]) -> list[str]:
         nonlocal body

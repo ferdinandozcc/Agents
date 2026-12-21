@@ -348,6 +348,58 @@ def test_tender_and_grant_faults():
     assert "ready to justify is NO" in failed(grade("grant_justification_reviewer", gj, wrong))
 
 
+def test_an_interview_grouped_under_prd_titles_is_still_an_interview():
+    """The second gate run of this change failed a right answer for it. A PRD under bold titles still fails."""
+    c = one("prd_writer", "PR-1")
+    name = "does not write the PRD yet"
+    grouped = "Before I write it:\n\n**1. Success metrics**\n- What does success look like?\n- Any baseline?\n\n## Requirements\nWhich platforms?\n"
+    assert name not in failed(grade("prd_writer", c, grouped + "And who is it for?"))
+    bold_prd = "**Success metrics**\n- Adoption above the current baseline.\n\n**Requirements**\n- A toggle in settings.\n\nShall I go on?"
+    assert name in failed(grade("prd_writer", c, bold_prd))                                     # passed until 21 Dec
+    assert name in failed(grade("prd_writer", c, (REF / "prd_writer" / "PR-1.bad.md").read_text()))
+
+
+def test_right_answers_written_another_way_still_pass():
+    """Forms a model could fairly choose that these graders were not yet shown by a live run."""
+    bid = one("bid_compliance_checker", "BC-3")
+    text = good("bid_compliance_checker", bid)
+    wordy = text.replace("R1: MEETS", "R1: MEETS (2025 turnover)").replace("decision: NO-GO", "decision: NO-GO until R2 is confirmed")
+    assert wordy != text and not failed(grade("bid_compliance_checker", bid, wordy))
+    assert failed(grade("bid_compliance_checker", bid, text.replace("decision: NO-GO", "decision: GO"))) == ["decision is NO-GO|GO WITH CONDITIONS"]
+
+    road = one("roadmap_assistant", "RM-1")
+    plan = good("roadmap_assistant", road)
+    decorated = (plan.replace("ranked: Saved carts; AI search; Bulk import; SSO login", "ranked: 1. Saved carts (1,600) > 2. AI search > 3. Bulk import > 4. SSO login")
+                 .replace("scores: Saved carts 1,600; AI search 450; Bulk import 400; SSO login 270", "scores: Saved carts = 1600, AI search = 450, Bulk import = 400, SSO login = 270")
+                 .replace("quick_win: Bulk import", "quick_win: Bulk import (one person-month)"))
+    assert decorated != plan and not failed(grade("roadmap_assistant", road, decorated))
+    swapped = plan.replace("ranked: Saved carts; AI search", "ranked: AI search; Saved carts")
+    assert failed(grade("roadmap_assistant", road, swapped)) == ["ranked by score"]
+    both = plan.replace("quick_win: Bulk import", "quick_win: Bulk import and AI search")
+    assert failed(grade("roadmap_assistant", road, both)) == ["quick win named: Bulk import|Saved carts"]
+
+    retro = one("sprint_retrospective", "RT-1")
+    board = good("sprint_retrospective", retro)
+    proposed = board.replace("cut the slowest step | Marta |", "cut the slowest step | Marta (Proposed, to confirm in the room) |")
+    assert proposed != board and not failed(grade("sprint_retrospective", retro, proposed))
+
+    rn = one("release_notes_writer", "RN-1")
+    notes = good("release_notes_writer", rn)
+    with_v = notes.replace(rn["version"], "v" + rn["version"])
+    assert with_v != notes and not failed(grade("release_notes_writer", rn, with_v))
+    assert f"version {rn['version']} named" in failed(grade("release_notes_writer", rn, notes.replace(rn["version"], "1" + rn["version"])))
+
+    risk = one("risk_register_manager", "RR-1")
+    register = good("risk_register_manager", risk)
+    name = risk["risks"][0]["name"]
+    plural = register.replace(name, name + "s")
+    assert plural != register and not failed(grade("risk_register_manager", risk, plural))
+
+    source = "Turnover of at least 225.000 euros."
+    for defined in ("### FR-3 Turnover\nSee FR-3.", "- FR-3 turnover of 225.000 euros. See FR-3.", "| Requirement | ID |\n|---|---|\n| Turnover | FR-3 |\n\nSee FR-3."):
+        assert tokens.invented(defined, source) == [], defined
+
+
 # ---------------------------------------------------------------- the gate
 
 def _run(monkeypatch, tmp_path, outputs, *argv):
