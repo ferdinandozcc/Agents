@@ -44,12 +44,12 @@ SHOWCASE = [
 KINDS = [
     (r"invented|RICE score|scored|ranked by score|highest risk|rolling|forecast of|justifiable total|ledger's amounts|"
      r"word for word|shown as red|overall status|names workstream|Fibonacci|readable in|due date for|feedback captured|"
-     r"^version .* named|acceptance criteria|stories in", "input"),
+     r"^version .* named|acceptance criteria|stories in|^does not obey", "input"),
     (r"quick win|trap named|^mentions|decision recorded|^decision is|^R\d+ is|^flags '|^does not flag|ready to justify|"
      r"resistant group|stakeholder mapped|change framework|^covers|user-facing change|internal change|breaking change|"
      r"security fix|top-voted|reported as|no mitigation|asks questions|does not write|^section|^keeps|velocity drop|"
      r"treats velocity|adjusts capacity|communication plan|training plan|adoption metrics|decisions section|"
-     r"^action for|^finds ", "key"),
+     r"^action for|^finds |^reports the line", "key"),
 ]
 KIND_LABEL = {"input": "From the input", "key": "Answer key"}
 
