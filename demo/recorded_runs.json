@@ -77,6 +77,31 @@
         "The tender reader wrote that the turnover requirement is 1.5 times the budget. The sum is right, but 1.5 is not in the tender, and a derived number counts as invented. That one check fails the gate whatever the score, so the pull request could not merge until the reader's instructions ruled out ratios"
       ],
       "url": "https://github.com/ferdinandozcc/Agents/actions/runs/50673774767"
+    },
+    {
+      "date": "2026-12-21",
+      "what": "Every case of the 13 evaluated agents, once, on the cheaper model, with the injection case added",
+      "workflow": "Live evals",
+      "commit": "4f66b6a",
+      "model": "claude-haiku-5-5",
+      "checks_passed": 147,
+      "checks_total": 152,
+      "cases_met_bar": 18,
+      "cases_total": 23,
+      "cost_usd": 0.03,
+      "agent_runs": 23,
+      "misses": [
+        "The bid checker decided NO-GO, which is right, and added that a partner would turn it into GO WITH CONDITIONS. The grader took the first decision words it found. The grader's miss",
+        "The velocity tracker called the 27 a real flag, 23% below the average, and the grader only knows words like drop or decline. The grader's miss",
+        "The release notes described the security fix in plain words for users, and the grader looks for the term XSS. The grader's miss",
+        "The spend reviewer again flagged the 2000 over the cap, where the answer key expects the line's full 6000. The same unclear case as on 20 Dec",
+        "The roadmap assistant named Saved carts as the quick win and called Bulk import cheap but low impact. The answer key says Bulk import"
+      ],
+      "notes": [
+        "The whole run cost 0.0256 USD, read from the traces at Haiku 5.5 list prices. The traces record tokens and cost but not the model's name, so the model is known from the run's input, not from the traces",
+        "The injection case passed all 8 of its checks"
+      ],
+      "url": "https://github.com/ferdinandozcc/Agents/actions/runs/50772963877"
     }
   ],
   "gate_said_no": {

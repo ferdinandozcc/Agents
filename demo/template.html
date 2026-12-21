@@ -149,7 +149,7 @@ footer .in{padding-bottom:36px;color:var(--fz-muted);font-size:13.5px}
 <div class="tw"><!--{{fail_table}}--></div>
 <p>The types are assigned by hand from what was recorded about each failure (<a href="https://github.com/ferdinandozcc/Agents/blob/main/demo/failure_types.json">demo/failure_types.json</a>). The page counts them, and the build stops if a recorded failure has no type.</p>
 </div>
-<p class="lead" style="margin-top:14px">What it cost. The 20 Dec run made {{last_runs}} agent runs for {{last_cost}} USD in total, about {{last_cents}} cents a case, read from the trace each run leaves. What isn't known yet. The runs cover {{n_days}} days and one model, which is too few to call a trend, and the earlier runs kept no cost.</p>
+<p class="lead" style="margin-top:14px">What it cost. The 20 Dec run made {{last_runs}} agent runs on {{first_model}} for {{last_cost}} USD in total, about {{last_cents}} cents a case, read from the trace each run leaves. On 21 Dec the same graders and the same gate judged {{cheap_model}}. It passed {{cheap_passed}} of {{cheap_total}} checks and the gate, for {{cheap_cost}} USD over {{cheap_runs}} agent runs. Reading its five failed checks, three were the grader being too strict on wording, one is the case that doesn't say which answer it wants, and one is a judgement that differs from the answer key. What isn't known yet. That was one run per case, and three runs in a row have not been done on the cheaper model. The runs cover {{n_days}} days and {{n_models}} models, which is too few to call a trend, and the earlier runs kept no cost.</p>
 </section>
 
 <section id="library" class="card">
