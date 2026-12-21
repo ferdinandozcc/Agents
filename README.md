@@ -1,20 +1,53 @@
 # Agents
 
-<a href="https://ferdinandozcc.github.io/Agents/"><img src="docs/header.gif" alt="Terminal-style summary of the test and eval runs: 518 tests, a copy of the input passing 42% of checks, the real agents at 99%, and 19 of 22 cases passing three runs in a row" width="100%"></a>
+<a href="https://ferdinandozcc.github.io/Agents/"><img src="docs/tour.gif" alt="A short tour of the live demo: one case with the checks that catch a bad answer, what a copy of the input scores, the live runs as recorded and the library" width="100%"></a>
 
-111 written procedures for product, delivery and operations work, each one a task an AI can run on one shared and tested loop. They are called agents here, but they are not 111 bots acting on their own: each is a short set of instructions and a few tools, and the loop, the tests and the guardrails are shared. Thirteen of them are evaluated for correctness on every change and can be called from any MCP client.
+AI procedures for delivery work, with checks in code that can fail them.
 
-**[▶ Open the live demo](https://ferdinandozcc.github.io/Agents/)** (no install, no key, nothing calls a model). One case end to end with the checks that catch a bad answer, what a copy of the input scores, the live runs as recorded with their misses, and the full library.
+**[▶ Open the live demo](https://ferdinandozcc.github.io/Agents/)** · no install, no key, nothing calls a model · [![CI](https://github.com/ferdinandozcc/Agents/actions/workflows/ci.yml/badge.svg)](https://github.com/ferdinandozcc/Agents/actions/workflows/ci.yml)
 
-[![CI](https://github.com/ferdinandozcc/Agents/actions/workflows/ci.yml/badge.svg)](https://github.com/ferdinandozcc/Agents/actions/workflows/ci.yml)
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/scorecard-dark.svg"><img src="docs/readme/scorecard-light.svg" alt="111 procedures on one shared, tested loop. 13 graded on every change, 22 cases and 144 checks in code. A copy of the input scores 42%, so the checks need real work. The gate is 90% and zero invented numbers." width="100%"></picture>
 
-## What this is, and what it isn't
+They are called agents, but they are not 111 bots acting on their own. Each one is a short set of instructions and a few tools for one task, such as a status report, a risk register or reading a tender. The loop, the tests and the limits are shared.
+
+## How a change gets in
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/flow-dark.svg"><img src="docs/readme/flow-light.svg" alt="What happens to every change. A change to a prompt, a tool or the loop. 22 cases run on the model, with a spend cap. Code grades 144 checks, with no model judging. The gate is 90% and no invented number. A person merges, or the change is blocked." width="100%"></picture>
+
+The gate has said no, and that is the point of it.
+
+- **It blocked its own author.** On 20 December a fix to the graders scored 143 of 144 and still couldn't merge, because one answer worked out a ratio that wasn't in the document. [See the run](https://ferdinandozcc.github.io/Agents/#runs).
+- **It caught its own graders being wrong.** Twice a live run failed answers that were right, and both times the fix came with a test for each side. [See what failed](https://ferdinandozcc.github.io/Agents/#runs).
+- **One good run isn't proof.** A case that passed once failed one run in three, so the full check runs every case three times and counts a case only if it passes all three.
+
+## What it costs
+
+A full run of the 13 graded procedures is 22 calls to the model and cost 0.46 USD on 20 December, about 2 cents a case. Each run has a spend cap and leaves a record of what it spent.
+
+## Use it for your team
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/adapt-dark.svg"><img src="docs/readme/adapt-light.svg" alt="To use it for your team. Your procedures: a folder with instructions and a few tools, and the loop, the cost cap and the sandbox come with it. Your checks: a grader in plain code and a bad answer it must catch. Your tools: thirteen are already callable from any MCP client, and a connector to your systems is one you add. Your budget: a spend cap per run and the cost of each run." width="100%"></picture>
+
+## Try it
+
+```bash
+pip install -e ".[dev]"
+python -m pytest -q          # the tests, no key needed
+python -m evals.run          # the graders on the reference answers
+python -m evals.baseline     # what a copy of the input scores
+```
+
+## The detail
+
+<details><summary><b>What this is, and what it isn't</b></summary>
 
 Each agent is a system prompt plus a set of tools, running on the same loop in [`shared/base_agent.py`](shared/base_agent.py). Agents work on what you give them: pasted text or files in their workspace. Nineteen can also read the public web, and fifteen keep local state with their own tools. None connects to company systems out of the box; that is a connector you add. The full list, with what each agent reads and how far it is tested, is in [CATALOG.md](CATALOG.md).
 
 Ten evaluated agents are the project-management ones: status report, meeting notes, risk register, sprint retrospective, sprint velocity, user stories, release notes, PRD, RICE roadmap and change plan. Three more cover public tenders: reading a tender with word-for-word quotes, checking a company's evidence against it, and reviewing the spend before it is justified. Their evals check that nothing is invented, nothing important is missing and the arithmetic is right. Each tender agent also has an adversarial case, such as a turnover figure that sits in an annex nobody provided. The same steps run as a working product in [bid-desk](https://github.com/ferdinandozcc/bid-desk).
 
-## What the AI doesn't do here
+</details>
+
+<details><summary><b>What the AI doesn't do here</b></summary>
 
 Most of the work in this repo is deciding what the model is not trusted with.
 
@@ -26,7 +59,9 @@ Most of the work in this repo is deciding what the model is not trusted with.
 
 The value is in the instructions and the checks, not in the number of agents. Adding one is a prompt, a few tools and, if others depend on it, eval cases; the loop stays the same.
 
-## If you have five minutes
+</details>
+
+<details><summary><b>Five minutes, and where to look in the code</b></summary>
 
 | File | What to look for |
 |---|---|
@@ -40,7 +75,9 @@ Design decisions are in [`docs/adr/`](docs/adr), including why [graders are test
 
 **How it was built.** With Claude Code as a pair programmer. I decided what the agents are for, designed the shared loop and the test levels, wrote the eval cases and graders, and reviewed every change. The repo's [`CLAUDE.md`](CLAUDE.md), [deny rules and post-edit hook](.claude/settings.json) are the guardrails for that work.
 
-## Run it
+</details>
+
+<details><summary><b>Run an agent</b></summary>
 
 ```bash
 pip install -e ".[dev]"
@@ -55,7 +92,11 @@ Settings are environment variables: `AGENT_MODEL` (default `claude-sonnet-5-5`),
 
 In Claude Code, the repo's [`.mcp.json`](.mcp.json) registers the MCP server, so you can ask for example "use the agents server to draft a risk register from these notes".
 
-## How the agents are tested
+</details>
+
+<details><summary><b>How the agents are tested, with every result and what failed</b></summary>
+
+<a href="https://ferdinandozcc.github.io/Agents/"><img src="docs/header.gif" alt="Terminal-style summary of the test and eval runs: 518 tests, a copy of the input passing 42% of checks, the real agents at 99%, and 19 of 22 cases passing three runs in a row" width="100%"></a>
 
 | Level | Agents | What it checks | When |
 |---|---|---|---|
@@ -104,7 +145,9 @@ The first baseline run found two loose checks. A status report with no overall s
 | bid_compliance_checker | 3/16 (19%) | 9 |
 | grant_justification_reviewer | 10/19 (53%) | 8 |
 
-## Architecture
+</details>
+
+<details><summary><b>Architecture</b></summary>
 
 ```
  Claude Code / Desktop ──► MCP server ──┐
@@ -119,8 +162,12 @@ The first baseline run found two loose checks. A status report with no overall s
                                 Anthropic Messages API
 ```
 
-## Adding an agent
+</details>
+
+<details><summary><b>Adding an agent</b></summary>
 
 In Claude Code, `/new-agent <category> <agent_id> "<what it does>"` scaffolds it from an evaluated example, adds it to the catalog and asks for eval cases if other agents will call it. By hand: create `<category>/<agent_id>/agent.py` extending `BaseAgent`, run `python -m shared.catalog`, then `ruff check . && mypy && pytest`.
 
 MIT licence · [Changelog](CHANGELOG.md)
+
+</details>

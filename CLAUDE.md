@@ -11,7 +11,7 @@ enforces it, and `tests/test_house_rules.py` fails if one of those references di
 - Some changes cost money. A pull request that touches `shared/`, any `agent.py`, or anything in `evals/` except Markdown starts live evals on the paid model, and so do `--live` runs and the Live evals workflow. A person decides to spend, so a coding agent never starts one, and every paid workflow has a spend cap per agent run. `.github/workflows/evals-on-prompt-change.yml` `.github/workflows/live-evals.yml` `tools/guard.py::check` `tests/test_house_rules.py::test_every_workflow_that_calls_the_model_has_a_spend_cap`
 - `docs/index.html` is built by `tools/build_demo.py`, never edited by hand. `demo/recorded_runs.json` holds live runs as recorded; a coding agent doesn't edit it. `tests/test_demo.py::test_the_committed_page_is_what_the_code_builds` `tools/guard.py::PROTECTED`
 
-Done means: `ruff check .`, `mypy shared mcp_server evals`, `pytest -q`, `python -m shared.catalog --check` (catalog.json and CATALOG.md) and `python tools/build_demo.py --check` (docs/index.html) all pass. The hook runs the fast ones after each edit. `.github/workflows/ci.yml`
+Done means: `ruff check .`, `mypy shared mcp_server evals`, `pytest -q`, `python -m shared.catalog --check` (catalog.json and CATALOG.md), `python tools/build_demo.py --check` (docs/index.html) and `python tools/readme_art.py --check` (the README images) all pass. The hook runs the fast ones after each edit. `.github/workflows/ci.yml`
 
 `tools/guard.py` is wired as a Claude Code hook (`.claude/settings.json`). It refuses the commands and edits above
 before they run. It is a seatbelt, not a security boundary.
