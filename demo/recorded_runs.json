@@ -129,6 +129,36 @@
         "The whole run cost 0.0751 USD, and all 69 traces name the model"
       ],
       "url": "https://github.com/ferdinandozcc/Agents/actions/runs/50777744343"
+    },
+    {
+      "date": "2026-12-21",
+      "what": "pass^3 on the cheaper model again, after the grader fixes and a rule against worked-out dates",
+      "workflow": "Live evals",
+      "commit": "9d71eeb",
+      "model": "claude-haiku-5-5",
+      "checks_passed": 439,
+      "checks_total": 456,
+      "cases_passed_every_run": 15,
+      "cases_total": 23,
+      "cost_usd": 0.08,
+      "agent_runs": 69,
+      "misses": [
+        "The spend reviewer listed valid lines inside the table of lines that cannot be justified, in two runs. Three checks each. A real miss",
+        "The tender reader rewrote 225.000 and 50.000 as 225,000 and 50,000, against its rule to quote numbers as written. A real miss, and a hard stop",
+        "The tender reader cited its own row label R-01 in a sentence, and the grader read 01 and 02 as invented numbers. The grader's miss, and a hard stop. The fix made earlier that day only covered a label in a table's first column",
+        "The PRD writer numbered a requirement FR-11, and the grader read 11 as an invented number. The grader's miss, and a hard stop",
+        "The retro facilitator wrote 'Needs a volunteer' and 'To confirm' in the owner column, and the grader read Needs and To as invented people. The grader's miss, twice",
+        "The roadmap assistant called AI search a poor bet to commit to now, and the grader's list of warnings didn't have those words. The grader's miss",
+        "Two change plans end with the loop's notice that the output stopped at the token limit, so their last sections are missing",
+        "The spend reviewer flagged the 2000 alone again, as on 20 Dec",
+        "One tender answer failed the word-for-word quote check and one retro left the top-voted action without an owner. Not read yet"
+      ],
+      "notes": [
+        "The gate failed, on three hard stops. Two of the three were the grader",
+        "The rule added that morning held: the meeting note taker wrote no worked-out date in three runs",
+        "The whole run cost 0.0751 USD, and all 69 traces name the model"
+      ],
+      "url": "https://github.com/ferdinandozcc/Agents/actions/runs/50784713851"
     }
   ],
   "gate_said_no": {
