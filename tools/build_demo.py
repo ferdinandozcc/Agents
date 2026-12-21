@@ -175,7 +175,7 @@ def failures(runs: dict) -> tuple[str, dict]:
     table = ('<table class="fails"><thead><tr><th>First thing that went wrong</th><th class="num">Times</th><th></th>'
              f'<th class="num">Share</th></tr></thead><tbody>{rows}</tbody></table>')
     return table, {"fail_total": total, "fail_grader": counts["grader"], "fail_unread": counts["unread"],
-                   "fail_model": counts["derived"] + counts["omitted"]}
+                   "fail_model": counts["derived"] + counts["omitted"] + counts["form"]}
 
 
 def render() -> str:
@@ -187,6 +187,8 @@ def render() -> str:
     last = max((r for r in runs["runs"] if "cost_usd" in r and r["model"] == first["model"]), key=lambda r: r["date"])
     cheap = next(r for r in runs["runs"] if r["model"] != first["model"] and "cases_met_bar" in r)
     cheap3 = next(r for r in runs["runs"] if r["model"] != first["model"] and "cases_passed_every_run" in r)
+    cheap3b = [r for r in runs["runs"] if r["model"] != first["model"] and "cases_passed_every_run" in r][-1]
+    _require(cheap3b is not cheap3, "the second three-run check on the cheaper model is missing from demo/recorded_runs.json")
     p3 = next(r for r in runs["runs"] if "cases_passed_every_run" in r and r["cases_total"] > 1)
     tests = (ROOT / "tests" / "test_evals.py").read_text(encoding="utf-8")
     if f"def {runs['gate_said_no']['test_name']}(" not in tests:
@@ -208,6 +210,8 @@ def render() -> str:
         "cheap_cost": f"{cheap['cost_usd']:.2f}", "cheap_runs": cheap["agent_runs"],
         "cheap_cases": cheap["cases_met_bar"], "cheap_cases_total": cheap["cases_total"],
         "cheap3_passed": cheap3["checks_passed"], "cheap3_total": cheap3["checks_total"], "cheap3_cost": f"{cheap3['cost_usd']:.2f}",
+        "cheap3b_passed": cheap3b["checks_passed"], "cheap3b_total": cheap3b["checks_total"],
+        "cheap3b_cases": cheap3b["cases_passed_every_run"], "cheap3b_cases_total": cheap3b["cases_total"],
         "cheap3_cases": cheap3["cases_passed_every_run"], "cheap3_cases_total": cheap3["cases_total"], "cheap3_runs": cheap3["agent_runs"],
         "p3_cases": p3["cases_passed_every_run"], "p3_total": p3["cases_total"],
         "p3_pct": round(100 * p3["cases_passed_every_run"] / p3["cases_total"]),
