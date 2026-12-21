@@ -18,17 +18,25 @@ on:
       max_cost_usd:
         description: "Spend cap per agent run in USD (stops the loop, needs the prices below)"
         default: "0.50"
+      model:
+        description: "Model every agent runs on. The cheaper one is judged by the same graders and the same gate"
+        type: choice
+        options: [claude-sonnet-5-5, claude-haiku-5-5]
+        default: claude-sonnet-5-5
 jobs:
   evals:
     runs-on: ubuntu-latest
     env:
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       AGENT_MAX_COST_USD: ${{ inputs.max_cost_usd }}
-      # Claude Sonnet 5.5 list prices, platform.claude.com/docs/en/about-claude/pricing (checked 12 Dec 2026):
-      # 2 USD per million input tokens, 10 per million output, cache reads 0.10 (0.05 of input), cache writes 2.50 (1.25)
-      AGENT_PRICE_IN: "2"
-      AGENT_PRICE_OUT: "10"
-      AGENT_CACHE_READ_FACTOR: "0.05"
+      AGENT_MODEL: ${{ inputs.model }}
+      # List prices in USD per million tokens, platform.claude.com/docs/en/about-claude/pricing.
+      # Claude Sonnet 5.5 (checked 12 Dec 2026): input 2, output 10, cache reads 0.10 (0.05 of input), cache writes 2.50.
+      # Claude Haiku 5.5 (checked 21 Dec 2026), prompts up to 100,000 tokens: input 0.10, output 0.50, cache reads 0.01
+      # (0.10 of input), cache writes 0.125. Over 100,000 tokens its prices are five times higher; no eval case is near that.
+      AGENT_PRICE_IN: ${{ inputs.model == 'claude-haiku-5-5' && '0.10' || '2' }}
+      AGENT_PRICE_OUT: ${{ inputs.model == 'claude-haiku-5-5' && '0.50' || '10' }}
+      AGENT_CACHE_READ_FACTOR: ${{ inputs.model == 'claude-haiku-5-5' && '0.10' || '0.05' }}
       # One trace file per agent run, with tokens and cost. Uploaded with the results, so what a run cost is read
       # from the run itself, not estimated afterwards.
       AGENT_TRACE_DIR: evals/results/traces
