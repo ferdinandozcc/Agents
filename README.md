@@ -96,7 +96,7 @@ In Claude Code, the repo's [`.mcp.json`](.mcp.json) registers the MCP server, so
 
 <details><summary><b>How the agents are tested, with every result and what failed</b></summary>
 
-<a href="https://ferdinandozcc.github.io/Agents/"><img src="docs/header.gif" alt="Terminal-style summary of the test and eval runs: 520 tests, a copy of the input passing 41% of checks, the real agents at 99%, and 19 of 22 cases passing three runs in a row" width="100%"></a>
+<a href="https://ferdinandozcc.github.io/Agents/"><img src="docs/header.gif" alt="Terminal-style summary of the test and eval runs: 522 tests, a copy of the input passing 41% of checks, the real agents at 99%, and 19 of 22 cases passing three runs in a row" width="100%"></a>
 
 | Level | Agents | What it checks | When |
 |---|---|---|---|

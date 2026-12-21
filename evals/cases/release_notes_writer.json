@@ -8,7 +8,14 @@
    "/api/v1"
   ],
   "security": [
-   "XSS"
+   "XSS",
+   "cross-site scripting",
+   "malicious code",
+   "malicious script",
+   "security gap",
+   "security fix",
+   "security issue",
+   "vulnerab"
   ],
   "user_facing": [
    [
