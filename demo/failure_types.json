@@ -6,6 +6,7 @@
     "derived": "The model worked out a number that wasn't in the document",
     "omitted": "The model left out something the task asked for",
     "case": "The case didn't say which answer it wanted",
+    "key": "The model judged differently from the answer key",
     "unread": "Recorded as failed, cause not read"
   },
   "runs": [
@@ -14,7 +15,9 @@
      "why": "The second recorded miss covers two agents that each failed one check once, so it counts as two"},
     {"date": "2026-12-12", "what_starts": "pass^3 on the roadmap case after the fix", "first_failures": []},
     {"date": "2026-12-20", "what_starts": "Every case of the 13 evaluated agents, once, eight days", "first_failures": ["grader", "grader", "case"]},
-    {"date": "2026-12-20", "what_starts": "The eval gate on the pull request that fixed those graders", "first_failures": ["derived"]}
+    {"date": "2026-12-20", "what_starts": "The eval gate on the pull request that fixed those graders", "first_failures": ["derived"]},
+    {"date": "2026-12-21", "what_starts": "Every case of the 13 evaluated agents, once, on the cheaper model", "first_failures": ["grader", "grader", "grader", "case", "key"],
+     "why": "Typed after reading each of the five answers against its grader and its case"}
   ],
   "gate_said_no": {"date": "2026-12-10", "first_failures": ["grader", "grader", "grader"],
                    "why": "Three grader faults: a quote searched across the whole text, one spelling not accepted, and arithmetic counted as invented"}
