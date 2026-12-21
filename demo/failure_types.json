@@ -22,8 +22,8 @@
      "why": "Typed after reading each of the five answers against its grader and its case"},
     {"date": "2026-12-21", "what_starts": "pass^3 on the cheaper model", "first_failures": ["derived", "grader", "grader", "grader", "grader", "limit", "form", "case"],
      "why": "Typed after reading each answer. The change planner's miss covers two runs, and the second was typed after its answer passed the fixed grader. Corrected the same day: the change plan that stops early was cut off at the output limit, and the missing YES or NO is a matter of form"},
-    {"date": "2026-12-21", "what_starts": "pass^3 on the cheaper model again", "first_failures": ["form", "form", "form", "form", "form", "form", "derived", "grader", "grader", "grader", "grader", "grader", "limit", "limit", "case", "unread", "unread"],
-     "why": "One type per failed check, 17 in all, after reading each answer against its grader"}
+    {"date": "2026-12-21", "what_starts": "pass^3 on the cheaper model again", "first_failures": ["form", "form", "form", "form", "form", "form", "grader", "grader", "grader", "grader", "grader", "grader", "limit", "limit", "case", "unread", "unread"],
+     "why": "One type per failed check, 17 in all, after reading each answer against its grader. Corrected the same day: the tender reader wrote 225,000 where the tender says 225.000, the same amount in another notation, and it was first typed as a number the model worked out. Nothing was invented, so it is the grader's"}
   ],
   "gate_said_no": {"date": "2026-12-10", "first_failures": ["grader", "grader", "grader"],
                    "why": "Three grader faults: a quote searched across the whole text, one spelling not accepted, and arithmetic counted as invented"}

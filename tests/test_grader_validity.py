@@ -1,6 +1,6 @@
 """Is the grader itself right? Written after three outside reviews on 21 Dec 2026.
 
-By then 17 of the 41 recorded failures had been the grader, and each fix had been a patch tested against one sentence.
+By then 18 of the 41 recorded failures had been the grader, and each fix had been a patch tested against one sentence.
 These tests go at the classes of fault instead: every check must have an answer that fails it, the answers real
 models gave must keep the verdicts they were given, and the reader of numbers, labels and dates is tested as a reader.
 """
