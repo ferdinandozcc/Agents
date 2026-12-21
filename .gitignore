@@ -35,6 +35,7 @@ ENV/
 **/incidents.json
 **/progress.json
 **/outputs/
+agent_workspace/
 
 # Logs
 *.log

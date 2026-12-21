@@ -82,16 +82,22 @@ GET_CURRENT_TIME_TOOL = {
 # Tool implementations
 #
 # The model chooses the arguments, so every tool treats them as untrusted input:
-#   * files are confined to one workspace folder (AGENT_WORKSPACE, default: the current folder);
+#   * files are confined to one workspace folder (AGENT_WORKSPACE, default: agent_workspace/ under the
+#     current folder, never the current folder itself, which may hold .env and the code);
 #     absolute paths, "..", and symlinks that point outside it are refused
 #   * URLs must be http(s) and must not resolve to localhost or a private network (no SSRF);
 #     AGENT_FETCH_ALLOWLIST (comma-separated hosts) narrows it further
+#   * a URL is also a way to send text out, in its query string. The query is capped
+#     (AGENT_FETCH_MAX_QUERY, default 256 characters), which limits it and does not close it
 #   * every network call has a timeout and a response size cap
 # ---------------------------------------------------------------------------
 
 MAX_FETCH_BYTES = 2_000_000
 MAX_FETCH_CHARS = 8_000
 MAX_FILE_BYTES = 1_000_000
+MAX_URL_CHARS = 2_000
+MAX_QUERY_ENV = "AGENT_FETCH_MAX_QUERY"
+DEFAULT_WORKSPACE = "agent_workspace"
 
 
 class ToolInputError(ValueError):
@@ -99,7 +105,8 @@ class ToolInputError(ValueError):
 
 
 def workspace() -> Path:
-    return Path(os.environ.get("AGENT_WORKSPACE", ".")).resolve()
+    """The one folder the file tools may touch. Unset, it is a folder of its own, not where the code runs."""
+    return Path(os.environ.get("AGENT_WORKSPACE") or DEFAULT_WORKSPACE).resolve()
 
 
 def safe_path(path: str) -> Path:
@@ -115,6 +122,9 @@ def _check_url(url: str) -> None:
     parsed = urlparse(url)
     if parsed.scheme not in ("http", "https") or not parsed.hostname:
         raise ToolInputError(f"only http(s) URLs are allowed: {url}")
+    max_query = int(os.environ.get(MAX_QUERY_ENV, "256"))
+    if len(url) > MAX_URL_CHARS or len(parsed.query) + len(parsed.fragment) > max_query:
+        raise ToolInputError(f"URL or its query is too long to fetch (query limit {max_query} characters)")
     host = parsed.hostname
     allow = [h.strip() for h in os.environ.get("AGENT_FETCH_ALLOWLIST", "").split(",") if h.strip()]
     if allow and not any(host == h or host.endswith("." + h) for h in allow):

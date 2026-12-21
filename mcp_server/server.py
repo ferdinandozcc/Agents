@@ -6,12 +6,14 @@ Register it in Claude Code with the `.mcp.json` at the repo root, then ask, for 
 "use the agents server to draft this week's status report from these updates".
 
 Design choices
-* Only the agents that have evals are exposed by default (10). An agent without evals can still be
+* Only the agents that have evals are exposed by default (13). An agent without evals can still be
   useful, but a tool other agents call without a human reading every answer should have proven
   output. AGENTS_MCP_EXPOSE=all opens the full catalog.
 * `run_agent` runs one agent on one task and returns its answer plus token usage, so the caller
   can see what each delegation cost.
 * The catalog is also a resource, so a client can read what exists without calling anything.
+* The caller can't approve anything. An action that needs a person is held (shared/approvals.py) and comes
+  back in `held`; a person at the machine that runs this server decides it at a terminal.
 """
 from __future__ import annotations
 
@@ -57,7 +59,8 @@ def list_agents(category: str | None = None) -> list[dict]:
     ]
 
 
-@server.tool(description="Run one agent on one task. Returns the agent's answer and the tokens it used.")
+@server.tool(description="Run one agent on one task. Returns the agent's answer, the tokens it used and any "
+                         "action held for a person's approval, which this server can't give.")
 def run_agent(agent_id: str, task: str) -> dict:
     rec = next((r for r in exposed() if r["id"] == agent_id), None)
     if rec is None:
@@ -65,7 +68,8 @@ def run_agent(agent_id: str, task: str) -> dict:
         raise ToolError(f"unknown or unexposed agent '{agent_id}'. Exposed: {known}")
     agent = make_agent(rec)
     answer = agent.run(task)
-    return {"agent": agent_id, "answer": answer, "usage": agent.usage.as_dict()}
+    return {"agent": agent_id, "answer": answer, "usage": agent.usage.as_dict(),
+            "held": list(getattr(agent, "held", []))}
 
 
 @server.resource("agents://catalog", description="The full agent catalog as JSON.")

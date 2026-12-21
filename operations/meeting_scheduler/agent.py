@@ -1,6 +1,9 @@
 """
 operations/meeting_scheduler/agent.py
 Meeting Scheduler Agent — Proposes meeting slots and drafts agendas (sample calendar built in).
+
+The invite is the one tool in the library that reaches other people, so it is the one the approval
+line holds (shared/approvals.py). The loop records the request and a person approves it at a terminal.
 """
 
 import json
@@ -10,6 +13,7 @@ from datetime import datetime, timedelta
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../.."))
 
+from shared import approvals
 from shared.base_agent import BaseAgent, console
 from shared.tools import GET_CURRENT_TIME_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
 
@@ -56,7 +60,8 @@ DRAFT_AGENDA_TOOL = {
 
 SEND_INVITE_TOOL = {
     "name": "send_calendar_invite",
-    "description": "Send a calendar invite to attendees (simulated).",
+    "description": "Ask for a calendar invite to be sent to attendees (simulated). It is not sent by you: "
+                   "a person approves it first, so the result says it is waiting.",
     "input_schema": {
         "type": "object",
         "properties": {
@@ -93,6 +98,16 @@ def find_slots(attendees: list, duration: int = 60, days_ahead: int = 5) -> str:
     return json.dumps(slots[:5], indent=2)
 
 
+@approvals.external("send_calendar_invite")
+def send_invite(tool_input: dict) -> str:
+    """Carry out an approved invite. Simulated: no calendar is connected, so it only says what it would send."""
+    approvals.require("send_calendar_invite", tool_input)   # refuses any call a person has not approved
+    return (
+        f"Invite sent (simulated): '{tool_input['title']}' on {tool_input['datetime_iso']} "
+        f"to {', '.join(tool_input['attendees'])} via {tool_input.get('location', 'Zoom')}."
+    )
+
+
 class MeetingSchedulerAgent(BaseAgent):
     system_prompt = """You are an executive assistant specializing in meeting coordination.
 
@@ -101,7 +116,8 @@ Your workflow:
 2. Find optimal time slots that work for everyone
 3. Recommend the best slot with reasoning (avoid Monday mornings, end-of-day Fridays, etc.)
 4. Draft a tight, purposeful agenda with clear time allocations
-5. Send the calendar invite with the agenda attached
+5. Ask for the calendar invite to be sent with the agenda attached. A person approves it before it goes out,
+   so say that it is waiting for approval and never that it was sent
 
 Always ask:
 - Who needs to attend (required vs. optional)?
@@ -149,10 +165,7 @@ Good meetings have: a clear purpose, right attendees, tight agenda, pre-reads, a
             return agenda
 
         if tool_name == "send_calendar_invite":
-            return (
-                f"✓ Invite sent: '{tool_input['title']}' on {tool_input['datetime_iso']} "
-                f"to {', '.join(tool_input['attendees'])} via {tool_input.get('location', 'Zoom')}."
-            )
+            return send_invite(tool_input)
 
         return f"Unknown tool: {tool_name}"
 
