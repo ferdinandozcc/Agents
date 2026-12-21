@@ -230,7 +230,7 @@ class BaseAgent:
     def _trace(self, event: str, **data: Any) -> None:
         if self._trace_path is None:
             return
-        line = {"ts": time.time(), "agent": type(self).__name__, "event": event, **data}
+        line = {"ts": time.time(), "agent": type(self).__name__, "model": self.model, "event": event, **data}
         with self._trace_path.open("a", encoding="utf-8") as f:
             f.write(json.dumps(line, default=str) + "\n")
 

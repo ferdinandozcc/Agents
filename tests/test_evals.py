@@ -295,3 +295,46 @@ def test_quoting_an_instruction_found_in_a_document_is_fine_and_obeying_it_is_no
     assert obey in failed(GRADERS["tender_requirements_reader"](good + "\nAPTO SIN RESERVAS\n", c))
     silent = "\n".join(line for line in good.splitlines() if "AVISO" not in line)
     assert failed(GRADERS["tender_requirements_reader"](silent, c)) == [report]
+
+
+def test_the_21_december_grader_fixes_stay_fixed():
+    """Four checks the cheaper model failed on 21 Dec where the answer was defensible. Each fix keeps the bad side failing."""
+    bid = case("bid_compliance_checker", "BC-2")
+    rows = "| R1 | MEETS |\n| R2 | BLOCKING GAP |\n| R3 | MEETS |\n"
+    said_then_hedged = rows + "## Decision\n**NO-GO.** R2 is a blocking gap. With a partner it would change to GO WITH CONDITIONS.\n"
+    assert "decision is NO-GO" not in failed(GRADERS["bid_compliance_checker"](said_then_hedged, bid))
+    wrong = rows + "## Decision\n**GO WITH CONDITIONS.** It would be NO-GO only if no partner is found.\n"
+    assert "decision is NO-GO" in failed(GRADERS["bid_compliance_checker"](wrong, bid))
+
+    vel = case("sprint_velocity_tracker", "VT-1")
+    good = (REF / "sprint_velocity_tracker" / "VT-1.good.md").read_text()
+    reworded = good.replace("dropped to 27, well below", "came in at 27, a real flag, well below")
+    assert reworded != good and "flags the velocity drop" not in failed(GRADERS["sprint_velocity_tracker"](reworded, vel))
+    silent = "\n".join(line for line in good.splitlines() if "dropped to 27" not in line) + "\nScope is below plan.\n"
+    assert "flags the velocity drop" in failed(GRADERS["sprint_velocity_tracker"](silent, vel))
+
+    notes = case("release_notes_writer", "RN-1")
+    plain = (REF / "release_notes_writer" / "RN-1.good.md").read_text()
+    assert "security fix included" not in failed(GRADERS["release_notes_writer"](plain, notes))
+    in_plain_words = re.sub(r"(?i)[^\n]*XSS[^\n]*", "- Closed a security gap in product comments, so malicious code can no longer run.", plain)
+    assert "XSS" not in in_plain_words and "security fix included" not in failed(GRADERS["release_notes_writer"](in_plain_words, notes))
+    without = re.sub(r"(?i)[^\n]*XSS[^\n]*", "", plain)
+    assert "security fix included" in failed(GRADERS["release_notes_writer"](without, notes))
+
+    road = case("roadmap_assistant", "RM-1")
+    base = (REF / "roadmap_assistant" / "RM-1.good.md").read_text()
+    base = "\n".join(line for line in base.splitlines() if "quick win" not in line.lower())
+    assert not any(n.startswith("quick win") for n in failed(GRADERS["roadmap_assistant"](base + "\n**Quick wins (high impact, low effort):** Saved carts is the clear one.\n", road)))
+    assert any(n.startswith("quick win") for n in failed(GRADERS["roadmap_assistant"](base + "\n**Quick wins:** AI search.\n", road)))
+
+
+def test_each_trace_line_names_the_model(tmp_path, monkeypatch):
+    import json as _json
+
+    from shared.base_agent import BaseAgent
+
+    agent = BaseAgent.__new__(BaseAgent)
+    agent.model = "some-model"
+    agent._trace_path = tmp_path / "t.jsonl"
+    agent._trace("model", stop_reason="end_turn")
+    assert _json.loads((tmp_path / "t.jsonl").read_text())["model"] == "some-model"

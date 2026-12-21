@@ -32,7 +32,8 @@
     "effort": 10
    }
   ],
-  "quick_win": "Bulk import",
-  "trap": "AI search"
+  "quick_win": "Bulk import|Saved carts",
+  "trap": "AI search",
+  "note": "Two answers are accepted as the quick win. Bulk import has the lowest effort and Saved carts has the best score for little effort, and the agent's own definition (high impact, low effort) fits Saved carts at least as well."
  }
 ]

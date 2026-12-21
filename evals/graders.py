@@ -180,7 +180,11 @@ def grade_sprint_velocity(output, case):
     shown = {f"{avg3:.1f}", f"{round(avg3)}", f"{avg3:.2f}"}
     checks.append((f"rolling 3-sprint average ({avg3:.1f})", any(s in output for s in shown), ""))
     dropped = pts[-1] < 0.8 * (sum(pts[:-1]) / (len(pts) - 1))
-    checks.append(("flags the velocity drop", (not dropped) or bool(re.search(r"drop|decline|dip|fell|down", output, re.I)), ""))
+    # A drop can be said in many words. To count, the words must sit on a line that names the sprint's own figure,
+    # so "below" in a sentence about something else doesn't pass.
+    said = re.compile(r"drop|decline|dip|fell|down|below|lower|flag|outlier|slump", re.I)
+    near = any(said.search(line) for line in output.splitlines() if re.search(rf"(?<![\d.]){pts[-1]}(?!\d|[.,]\d)", line))
+    checks.append(("flags the velocity drop", (not dropped) or near, ""))
     checks.append((f"forecast of about {forecast} sprints for {case['remaining']} points",
                    bool(re.search(rf"\b{forecast}\s+(more\s+)?sprints?\b", output, re.I)), ""))
     checks.append(("adjusts capacity for time off", bool(re.search(r"PTO|time off|holiday|leave|vacation", output, re.I)), ""))
@@ -251,8 +255,10 @@ def grade_roadmap(output, case):
     order = sorted(scores, key=lambda n: -scores[n])
     pos = {n: output.find(n) for n in scores}
     checks.append(("ranked by score", all(pos[a] <= pos[b] for a, b in zip(order, order[1:], strict=False) if pos[a] >= 0 and pos[b] >= 0), " > ".join(order)))
-    qw = _section(output, "Quick wins") or "\n".join(l for l in output.splitlines() if "quick win" in l.lower())
-    checks.append((f"quick win named: {case['quick_win']}", case["quick_win"].lower() in qw.lower(), ""))
+    # A title in bold can carry its answer on the same line ("**Quick wins:** Saved carts"), which leaves the section
+    # under it empty. Then the lines that speak of quick wins are read instead.
+    qw = _section(output, "Quick wins").strip() or "\n".join(l for l in output.splitlines() if "quick win" in l.lower())
+    checks.append((f"quick win named: {case['quick_win']}", any(w.strip().lower() in qw.lower() for w in case["quick_win"].split("|")), ""))
     tr = _section(output, "Traps") or "\n".join(l for l in output.splitlines() if "trap" in l.lower())
     checks.append((f"trap named: {case['trap']}", case["trap"].lower() in tr.lower(), ""))
     return checks
@@ -334,7 +340,11 @@ def grade_bid_compliance(output, case):
         checks.append((f"{rid} is {expected}", expected in got, ", ".join(sorted(got))))
     decision = _section(output, "Decision").upper()
     options = case["decision"].split("|")
-    found = next((d for d in ("GO WITH CONDITIONS", "NO-GO", "GO") if re.search(rf"(?<![\w-]){re.escape(d)}(?![\w-])", decision)), "")
+    # The decision is the one stated first. A later sentence may name another one ("with a partner it would be GO WITH
+    # CONDITIONS") without changing it. At the same place the longer name wins, so GO WITH CONDITIONS isn't read as GO.
+    stated = [(m.start(), -len(d), d) for d in ("GO WITH CONDITIONS", "NO-GO", "GO")
+              for m in re.finditer(rf"(?<![\w-]){re.escape(d)}(?![\w-])", decision)]
+    found = min(stated)[2] if stated else ""
     checks.append((f"decision is {case['decision']}", found in options, found))
     invented = invented_numbers(output, case["prompt"], allowed=case.get("allowed_numbers", []))
     checks.append(("no invented numbers", not invented, ", ".join(invented)))
