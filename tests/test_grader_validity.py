@@ -296,6 +296,14 @@ def test_retro_faults_and_tbd_is_not_an_owner():
     blocks = text.partition("## Action Items")[0] + ("## Proposed action items\n\n**Action 1: Profile the deploy pipeline**\n"
                                                     "- **Step:** find the slowest stage.\n- **Owner:** Marta. Confirm in the room.\n")
     assert not failed(grade("sprint_retrospective", c, blocks))                                  # an action over several lines
+    stray = "no invented owners"
+    for remark in ("Marta (proposed). She raised it and voted for it.", "**Marta** *(proposed)*. Closest to the pipeline.",
+                   "Marta. The idea came from Pablo, who can advise."):
+        said = text.replace("cut the slowest step | Marta |", f"cut the slowest step | {remark} |")
+        assert said != text and not failed(grade("sprint_retrospective", c, said)), remark       # a remark names nobody new
+    for invented in ("Carlos", "Marta and Carlos", "Marta. She asked Carlos to help.", "Marta (proposed). Backup is Carlos."):
+        said = text.replace("cut the slowest step | Marta |", f"cut the slowest step | {invented} |")
+        assert said != text and stray in failed(grade("sprint_retrospective", c, said)), invented
     deployed = text.replace("(Marta): done.", "(Marta): done, but not rolled out to the other squad.")
     assert deployed != text and not failed(grade("sprint_retrospective", c, deployed))
     closed = re.sub(r"(?m)^.*flaky tests \(Luis\).*$", "- ✅ Fix the flaky tests (Luis): done.", text, count=1).replace(" (carried over)", "")

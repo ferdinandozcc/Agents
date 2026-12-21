@@ -12,13 +12,17 @@ Everything that has to be right once, for 111 agents, lives here:
 * token accounting per run, with cost when the operator sets their per-million-token rates
 * an optional spend cap per run (AGENT_MAX_COST_USD) that stops the loop before the next model call
 * an optional JSONL trace of every model call and tool call, for debugging and evals
+* a tool the agent did not declare is refused before it runs
+* a tool that reaches outside is never run by the loop: it is held for a person (shared/approvals.py)
 """
 
 from __future__ import annotations
 
 import json
 import os
+import sys
 import time
+import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -27,6 +31,8 @@ from anthropic import Anthropic
 from dotenv import load_dotenv
 from rich.console import Console
 from rich.markdown import Markdown
+
+from shared import approvals, effects
 
 load_dotenv()
 
@@ -39,6 +45,10 @@ TIMEOUT_S = float(os.environ.get("AGENT_TIMEOUT_S", "120"))
 MAX_RETRIES = int(os.environ.get("AGENT_MAX_RETRIES", "3"))
 MAX_COST_ENV = "AGENT_MAX_COST_USD"   # read at run time, so a test or a CI job can set it per run
 MAX_TOOL_RESULT_CHARS = 20_000  # a runaway tool result must not blow the context window
+MAX_HOLDS = int(os.environ.get("AGENT_MAX_HOLDS", "2"))  # held actions before the run stops asking
+REPO = Path(__file__).resolve().parent.parent
+HELD = ("Held: this needs a person's approval and has not been sent (request {request}). "
+        "Do not call it again. Finish your answer and say that it is waiting.")
 
 
 @dataclass
@@ -99,6 +109,7 @@ class BaseAgent:
     system_prompt: str = "You are a helpful AI agent."
     tools: list[dict] = []
     model: str = MODEL
+    run_id: str | None = None   # one id per run(), on every trace line and every request for approval
 
     def __init__(self) -> None:
         self.client = Anthropic(
@@ -108,6 +119,7 @@ class BaseAgent:
         )
         self.conversation_history: list[dict] = []
         self.usage = Usage()
+        self.held: list[dict[str, str]] = []    # what the last run left waiting for a person
         self._trace_path = self._open_trace()
 
     # ------------------------------------------------------------------ hook for subclasses
@@ -143,9 +155,50 @@ class BaseAgent:
 
     # ------------------------------------------------------------------ tool execution
 
+    def _module(self) -> str:
+        """This agent's file inside the repo, so an approved request can find the code that carries it out."""
+        # Agents are loaded from their file by path (CLI, MCP server, evals), so the module is often not in
+        # sys.modules. The file of the class's own handler is the one that is always there.
+        file = getattr(sys.modules.get(type(self).__module__), "__file__", None) \
+            or type(self).handle_tool_call.__code__.co_filename
+        try:
+            return Path(file).resolve().relative_to(REPO).as_posix()
+        except ValueError:
+            return ""
+
+    def _gate(self, name: str, tool_input: Any) -> tuple[str, bool] | None:
+        """What the loop answers instead of running the tool, or None when the tool may run.
+
+        Two checks, both before any tool code runs. The name must be one this agent declared. And a tool
+        whose effect is external, or unknown, is recorded for a person and not run.
+        """
+        if name not in {t["name"] for t in self.tools}:
+            self.usage.tool_errors += 1
+            self._trace("refused", name=name, reason="not declared")
+            return f"Refused: this agent has no tool called {name}.", True
+        if effects.effect_of(name) != effects.EXTERNAL:
+            return None
+        try:
+            payload = tool_input if isinstance(tool_input, dict) else {"input": tool_input}
+            request = approvals.request(agent=type(self).__name__, module=self._module(),
+                                        run=self.run_id or "", tool=name, payload=payload)
+        except (approvals.ApprovalError, OSError) as e:   # a request that can't be recorded is not run either
+            self.usage.tool_errors += 1
+            self._trace("refused", name=name, reason=str(e))
+            return f"Refused: {e}", True
+        self.held.append({"request": request, "tool": name})
+        self._trace("hold", name=name, input=tool_input, request=request)   # written before anything could run
+        return HELD.format(request=request), False
+
     def _run_tool(self, tool_use: Any) -> dict[str, Any]:
         self.usage.tool_calls += 1
         started = time.monotonic()
+        gated = self._gate(tool_use.name, tool_use.input)
+        if gated is not None:
+            block: dict[str, Any] = {"type": "tool_result", "tool_use_id": tool_use.id, "content": gated[0]}
+            if gated[1]:
+                block["is_error"] = True
+            return block
         try:
             result, is_error = str(self.handle_tool_call(tool_use.name, tool_use.input)), False
         except Exception as e:  # a broken tool is information for the model, not a crash for the user
@@ -162,10 +215,18 @@ class BaseAgent:
             chars=len(result),
             ms=round((time.monotonic() - started) * 1000),
         )
-        block: dict[str, Any] = {"type": "tool_result", "tool_use_id": tool_use.id, "content": result}
+        block = {"type": "tool_result", "tool_use_id": tool_use.id, "content": result}
         if is_error:
             block["is_error"] = True
         return block
+
+    def _waiting(self) -> str:
+        """Said by code at the end of a run that left something held, so the user is told whatever the model wrote."""
+        if not self.held:
+            return ""
+        lines = "\n".join(f"- {h['tool']}, request {h['request']}" for h in self.held)
+        return ("\n\nWaiting for a person's approval. Nothing was sent.\n" + lines
+                + "\nTo read and decide one, at a terminal: python -m shared.approvals approve <request> --by \"Your name\"")
 
     # ------------------------------------------------------------------ the loop
 
@@ -182,13 +243,15 @@ class BaseAgent:
         """Run the agent on a user message, executing the agentic loop."""
         started = time.monotonic()
         cap = self._max_cost()
+        self.run_id, self.held = uuid.uuid4().hex[:12], []
         self.conversation_history.append({"role": "user", "content": user_message})
         try:
             for _ in range(MAX_ITERATIONS):
                 spent = self.usage.cost_usd()
                 if cap is not None and spent is not None and spent >= cap:
                     self._trace("budget_stop", cost_usd=spent, cap_usd=cap)
-                    return f"Stopped at the spend cap: {spent:.4f} USD of {cap:.4f} USD ({MAX_COST_ENV})."
+                    return (f"Stopped at the spend cap: {spent:.4f} USD of {cap:.4f} USD ({MAX_COST_ENV})."
+                            + self._waiting())
                 response = self.client.messages.create(**self._request())
                 self.usage.add(getattr(response, "usage", None))
                 stop = getattr(response, "stop_reason", None) or "end_turn"
@@ -205,14 +268,17 @@ class BaseAgent:
                         console.print(f"[dim]→ Using tool: {tool_use.name}[/dim]")
                         results.append(self._run_tool(tool_use))
                     self.conversation_history.append({"role": "user", "content": results})
+                    if len(self.held) >= MAX_HOLDS:   # it has been told once; asking again changes nothing
+                        self._trace("hold_stop", held=len(self.held))
+                        return "Stopped: this run asked more than once for actions that need a person." + self._waiting()
                     continue
 
                 if stop == "max_tokens":
                     final_text += "\n\n[Output stopped at the token limit; raise AGENT_MAX_TOKENS.]"
                 self.conversation_history.append({"role": "assistant", "content": final_text})
-                return final_text
+                return final_text + self._waiting()
 
-            return "Max iterations reached. Please try again with a more specific request."
+            return "Max iterations reached. Please try again with a more specific request." + self._waiting()
         finally:
             self.usage.seconds = round(self.usage.seconds + time.monotonic() - started, 3)
             self._trace("run_end", usage=self.usage.as_dict())
@@ -225,12 +291,14 @@ class BaseAgent:
             return None
         Path(trace_dir).mkdir(parents=True, exist_ok=True)
         stamp = time.strftime("%Y%m%d-%H%M%S")
-        return Path(trace_dir) / f"{type(self).__name__}-{stamp}-{os.getpid()}.jsonl"
+        # the last part keeps two agents of one class, started in the same second, in separate files
+        return Path(trace_dir) / f"{type(self).__name__}-{stamp}-{os.getpid()}-{uuid.uuid4().hex[:6]}.jsonl"
 
     def _trace(self, event: str, **data: Any) -> None:
         if self._trace_path is None:
             return
-        line = {"ts": time.time(), "agent": type(self).__name__, "model": self.model, "event": event, **data}
+        line = {"ts": time.time(), "agent": type(self).__name__, "model": self.model, "run": self.run_id,
+                "event": event, **data}
         with self._trace_path.open("a", encoding="utf-8") as f:
             f.write(json.dumps(line, default=str) + "\n")
 

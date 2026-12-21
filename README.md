@@ -54,6 +54,7 @@ Most of the work in this repo is deciding what the model is not trusted with.
 - **It doesn't invent numbers or dates.** The graders fail any output that states a number or date the input doesn't contain.
 - **It doesn't reach company systems on its own.** No agent connects to Jira, email or a CRM out of the box; a connector is a deliberate addition.
 - **It doesn't act outside its workspace.** Tool arguments come from the model, so they are treated as untrusted: files stay in the workspace and requests to private or metadata addresses are refused.
+- **It doesn't send anything on its own.** A tool that reaches people is never run by the loop. The request is written down and a person approves it at a terminal, which runs exactly what was held. One tool in the library does this today, a simulated calendar invite. [`tests/test_approval_line.py`](tests/test_approval_line.py) attacks the line with a scripted model that retries, obeys text planted in a file and tries to write its own approval.
 - **It doesn't approve its own changes.** A pull request that changes an evaluated agent runs its live evals before it can merge, and a person reviews it.
 - **It doesn't spend without a limit.** With `AGENT_MAX_COST_USD` set, a run stops before the next model call once it reaches the cap. Both workflows that call the paid model set it, and a test fails if one stops.
 
@@ -67,6 +68,7 @@ The value is in the instructions and the checks, not in the number of agents. Ad
 |---|---|
 | [`shared/base_agent.py`](shared/base_agent.py) | The loop every agent shares: configuration, retries, prompt caching, tool errors returned to the model, token and cost accounting, traces |
 | [`shared/tools.py`](shared/tools.py) | Tool arguments come from the model, so they are treated as untrusted: files stay in the workspace, no requests to private or metadata addresses |
+| [`shared/approvals.py`](shared/approvals.py) | The approval line. What a tool does to the world is listed in [`shared/effects.py`](shared/effects.py), an unlisted tool is held, and an approval is used once, expires and is refused if the request changed |
 | [`evals/graders.py`](evals/graders.py) | Graders are plain code. An output with a number or date that isn't in the input fails |
 | [`evals-on-prompt-change.yml`](.github/workflows/evals-on-prompt-change.yml) | A pull request that changes an evaluated agent runs its live evals before it can merge |
 | [`mcp_server/server.py`](mcp_server/server.py) | The evaluated agents exposed over MCP, with token usage returned on every call |
@@ -88,7 +90,7 @@ python -m shared.cli run status_report "Draft this week's status report" --usage
 python -m shared.cli chat prd_writer
 ```
 
-Settings are environment variables: `AGENT_MODEL` (default `claude-sonnet-5-5`), `AGENT_MAX_TOKENS`, `AGENT_MAX_ITERATIONS`, `AGENT_TIMEOUT_S`, `AGENT_MAX_RETRIES`, `AGENT_WORKSPACE`, `AGENT_FETCH_ALLOWLIST`, `AGENT_TRACE_DIR`, and `AGENT_PRICE_IN` / `AGENT_PRICE_OUT` (USD per million tokens) to report cost per run, and `AGENT_MAX_COST_USD` to stop a run at a spend cap.
+Settings are environment variables: `AGENT_MODEL` (default `claude-sonnet-5-5`), `AGENT_MAX_TOKENS`, `AGENT_MAX_ITERATIONS`, `AGENT_TIMEOUT_S`, `AGENT_MAX_RETRIES`, `AGENT_WORKSPACE` (default `agent_workspace/`, a folder of its own and never the folder the code runs in), `AGENT_FETCH_ALLOWLIST`, `AGENT_FETCH_MAX_QUERY`, `AGENT_APPROVALS_DIR` (default `~/.agents/approvals`, refused if the file tools can reach it), `AGENT_APPROVAL_TTL_S`, `AGENT_MAX_HOLDS`, `AGENT_TRACE_DIR`, and `AGENT_PRICE_IN` / `AGENT_PRICE_OUT` (USD per million tokens) to report cost per run, and `AGENT_MAX_COST_USD` to stop a run at a spend cap.
 
 In Claude Code, the repo's [`.mcp.json`](.mcp.json) registers the MCP server, so you can ask for example "use the agents server to draft a risk register from these notes".
 
@@ -96,7 +98,7 @@ In Claude Code, the repo's [`.mcp.json`](.mcp.json) registers the MCP server, so
 
 <details><summary><b>How the agents are tested, with every result and what failed</b></summary>
 
-<a href="https://ferdinandozcc.github.io/Agents/"><img src="docs/header.gif" alt="Terminal-style summary of the test and eval runs: 568 tests, a copy of the input passing 40% of checks, the real agents at 99%, and 19 of 22 cases passing three runs in a row" width="100%"></a>
+<a href="https://ferdinandozcc.github.io/Agents/"><img src="docs/header.gif" alt="Terminal-style summary of the test and eval runs: 733 tests, a copy of the input passing 40% of checks, the real agents at 99%, and 19 of 22 cases passing three runs in a row" width="100%"></a>
 
 | Level | Agents | What it checks | When |
 |---|---|---|---|

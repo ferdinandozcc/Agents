@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-21
+
+- **The approval line.** A tool that reaches people is never run by the loop. `shared/effects.py` lists what every tool does to the world, kept out of the tool definition so it is never sent to the model, and a tool that isn't listed is held. `shared/approvals.py` records the held call, and a person approves it at a terminal, which runs the stored request byte for byte. An approval is used once, expires after a day and is refused if the request changed. The tool checks again, so calling it any other way fails.
+- **One tool is held today.** The meeting scheduler's simulated calendar invite used to answer "invite sent" on the model's say. It now waits for a person.
+- **Attacked in tests, at no cost.** `tests/test_approval_line.py` runs a scripted model that retries, obeys text planted in a file, calls tools it doesn't have and tries to write its own approval.
+- **Breaking: the workspace is no longer the current folder.** With `AGENT_WORKSPACE` unset the file tools used to get the folder the code runs in, so a chat or an MCP run could read `.env` and overwrite the loop. Unset, it is now `agent_workspace/`. Set `AGENT_WORKSPACE` to work on files somewhere else.
+- **A path the model could choose.** The competitor report tool wrote straight to disk with the competitor's name in the path. It now goes through the workspace check.
+- `fetch_url` refuses a query string over 256 characters (`AGENT_FETCH_MAX_QUERY`). This limits what a URL can carry out and does not close it. `SECURITY.md` says what is left.
+- Every trace line carries the id of its run, two agents started in the same second no longer share a trace file, and the eval cost leaves out traces from earlier runs.
+- The MCP server returns what a run left held. It has no tool that approves.
+- ADR 7: an action that reaches people waits for a person.
+
 ## 2026-12-12
 
 - **First pass^3 run:** 19 of 22 cases met the bar in all three runs (86%), against 99% of checks overall. The roadmap assistant ranked the backlog wrongly in one run.

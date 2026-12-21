@@ -8,8 +8,16 @@ from types import SimpleNamespace
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 os.environ.setdefault("ANTHROPIC_API_KEY", "test-key")
 
-from shared import base_agent  # noqa: E402
+import pytest  # noqa: E402
+
+from shared import base_agent, effects  # noqa: E402
 from shared.base_agent import BaseAgent  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def lookup_is_harmless(monkeypatch):
+    """A tool the registry doesn't list is held, so these tests say what their one tool does."""
+    monkeypatch.setitem(effects.EFFECTS, "lookup", effects.NONE)
 
 
 def text(t):

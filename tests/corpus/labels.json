@@ -178,6 +178,14 @@
    "must_fail": [],
    "first": "grader",
    "why": "Failed 'does not write the PRD yet' in the second gate run of this change. The answer only asks questions, grouped under bold labels such as '2. Success metrics', and the check had just been widened to treat a bold label as a PRD title. It now asks whether anything under such a title states things without asking."
+  },
+  {
+   "file": "sonnet-gate-of-the-approval-line__sprint_retrospective__RT-1.md",
+   "agent": "sprint_retrospective",
+   "case": "RT-1",
+   "must_fail": [],
+   "first": "grader",
+   "why": "Failed 'no invented owners (He, She)' in the gate run of the approval line on 21 Dec, a change that did not touch this agent. The owner cells read 'Pablo (proposed). He raised the issue and voted for it.' and every capitalised word in the cell was taken for a name. The word that opens a later sentence in the cell is no longer read as one."
   }
  ]
 }

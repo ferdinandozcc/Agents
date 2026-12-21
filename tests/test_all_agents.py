@@ -9,6 +9,7 @@ from types import SimpleNamespace
 import pytest
 
 from evals.discover import ROOT, agent_paths, load
+from shared import approvals, effects
 
 COMMON = {"fetch_url", "read_file", "write_file", "get_current_time"}
 PATHS = agent_paths()
@@ -70,9 +71,38 @@ def test_every_declared_tool_has_a_handler(agent, tmp_path, monkeypatch):
     for t in cls.tools:
         if t["name"] in COMMON:
             continue
+        if effects.effect_of(t["name"]) == effects.EXTERNAL:   # called directly, with no approval, it refuses
+            with pytest.raises(approvals.ApprovalError):
+                a.handle_tool_call(t["name"], _dummy(t["input_schema"]))
+            continue
         result = a.handle_tool_call(t["name"], _dummy(t["input_schema"]))
         assert isinstance(result, str), t["name"]
         assert not result.startswith("Unknown tool"), f"{t['name']} is declared but not handled"
+
+
+def test_every_declared_tool_has_a_listed_effect(agent):
+    """Unlisted would mean held at run time. This fails first, in CI, with the tool's name."""
+    _, cls = agent
+    for t in cls.tools:
+        assert effects.EFFECTS.get(t["name"]) in effects.KINDS, f"{t['name']} has no effect in shared/effects.py"
+
+
+def test_external_tools_are_declared_only_by_their_owners():
+    declared: dict[str, set[str]] = {}
+    for path in PATHS:
+        _, cls = load(path)
+        for t in cls.tools:
+            if effects.effect_of(t["name"]) == effects.EXTERNAL:
+                declared.setdefault(t["name"], set()).add(path.parent.name)
+    assert declared == {tool: set(owners) for tool, owners in effects.OWNERS.items()}
+    assert set(effects.OWNERS) == {t for t, e in effects.EFFECTS.items() if e == effects.EXTERNAL}
+
+
+def test_the_registry_lists_no_tool_that_nothing_declares():
+    from shared import tools as shared_tools
+    used = {t["name"] for path in PATHS for t in load(path)[1].tools}
+    shared = {v["name"] for k, v in vars(shared_tools).items() if k.endswith("_TOOL")}
+    assert set(effects.EFFECTS) <= used | shared
 
 
 class _Fake:
@@ -93,3 +123,5 @@ def test_loop_runs_and_sends_prompt_and_tools(agent):
     kw = a.client.calls[0]
     assert kw["system"][0]["text"] == cls.system_prompt
     assert [t["name"] for t in kw.get("tools", [])] == [t["name"] for t in cls.tools]
+    for t in kw.get("tools", []):    # what a tool does to the world is the code's business, not the model's
+        assert set(t) <= {"name", "description", "input_schema", "cache_control"}, t["name"]

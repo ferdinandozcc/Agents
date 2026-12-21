@@ -14,6 +14,7 @@ import importlib.util
 import json
 import os
 import sys
+import time
 from datetime import datetime
 from pathlib import Path
 
@@ -92,12 +93,17 @@ def grade(agent, case, output):
     return GRADERS[agent](output, case)
 
 
-def spent(trace_dir):
-    """What the traced agent runs cost, read from the runs themselves. None when no run recorded a cost."""
+def spent(trace_dir, since=0.0):
+    """What the traced agent runs cost, read from the runs themselves. None when no run recorded a cost.
+
+    `since` leaves out runs that ended before this eval started, so traces left in the folder by an earlier
+    run are not counted again.
+    """
     costs = []
     for f in sorted(Path(trace_dir).glob("*.jsonl")) if trace_dir and Path(trace_dir).is_dir() else []:
         ends = [json.loads(line) for line in f.read_text().splitlines() if '"run_end"' in line]
-        costs += [e["usage"]["cost_usd"] for e in ends if (e.get("usage") or {}).get("cost_usd") is not None]
+        costs += [e["usage"]["cost_usd"] for e in ends
+                  if (e.get("usage") or {}).get("cost_usd") is not None and e.get("ts", since) >= since]
     return round(sum(costs), 4) if costs else None
 
 
@@ -108,6 +114,7 @@ def main():
     ap.add_argument("--only", nargs="*", default=None,
                     help="agent ids to evaluate (default: all evaluated agents); CI passes the agents a pull request changed")
     args = ap.parse_args()
+    started = time.time()
     unknown = [a for a in args.only or [] if a not in AGENTS]
     if unknown:     # a typo here used to select nothing and exit 0, which read as a passed gate
         print(f"Not an evaluated agent: {', '.join(unknown)}. Evaluated agents: {', '.join(AGENTS)}.")
@@ -180,7 +187,7 @@ def main():
                    "agents": selected, "passed": passed, "total": total,
                    "rate": round(rate, 4), "gate": gate, "critical_failures": critical_fail,
                    "repeat": repeat, "pass_k": round(pass_k, 4), "cases_below_the_bar": missed,
-                   "cost_usd": spent(os.environ.get("AGENT_TRACE_DIR")), "cases": per_case}
+                   "cost_usd": spent(os.environ.get("AGENT_TRACE_DIR"), started), "cases": per_case}
         (out / "latest.json").write_text(json.dumps(summary, indent=2) + "\n")
         with (out / "history.jsonl").open("a") as f:   # one line per live run: the trend, not just the last result
             f.write(json.dumps(summary) + "\n")

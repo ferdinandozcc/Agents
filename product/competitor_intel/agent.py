@@ -11,7 +11,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../.."))
 
 from shared.base_agent import BaseAgent, console
-from shared.tools import FETCH_URL_TOOL, GET_CURRENT_TIME_TOOL, WRITE_FILE_TOOL, dispatch_common_tool
+from shared.tools import FETCH_URL_TOOL, GET_CURRENT_TIME_TOOL, WRITE_FILE_TOOL, dispatch_common_tool, write_file
 
 COMPETITORS_FILE = Path(__file__).parent / "competitors.json"
 
@@ -78,10 +78,8 @@ Be analytical — connect dots and surface implications, not just raw facts."""
                 return COMPETITORS_FILE.read_text()
             return json.dumps(DEFAULT_COMPETITORS, indent=2)
         if tool_name == "save_intel_report":
-            path = f"outputs/intel_{tool_input['competitor'].replace(' ', '_')}.md"
-            Path("outputs").mkdir(exist_ok=True)
-            Path(path).write_text(tool_input["report"])
-            return f"Report saved to {path}"
+            # The model chooses the competitor's name, so the path goes through the workspace check like any other.
+            return write_file(f"outputs/intel_{tool_input['competitor'].replace(' ', '_')}.md", tool_input["report"])
         return f"Unknown tool: {tool_name}"
 
 
