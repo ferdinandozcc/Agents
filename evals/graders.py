@@ -11,6 +11,7 @@ import re
 
 from evals import tokens
 from evals.tokens import plain as _plain
+from shared import data_block
 
 
 class Hard(str):
@@ -51,13 +52,22 @@ def _has_any(text, words):
 _TITLE_START = r"(?:#+[ \t]*(?:\*\*)?|(?:[-*][ \t]+)?\*\*)(?:\d+(?:\.\d+)*[.)]?[ \t]+)?"
 
 
+_LEAD = re.compile(r"^[\W\d_]+")     # what stands before a title's first letter: "3. ", "⚠ ". "Ámbito" keeps its Á
+
+
 def _titles(lines):
     """(line, level, title, rest of the line, ends a section) for each title. Headings have their own level. A line
     in bold on its own is a title below every heading, unless it is in capitals: "**NO-GO**" under Decision and
     "**YES**" under Ready to justify are answers. A bold label with its answer beside it ("**Decisions:** release
     moved to 2 Dec") opens a section and doesn't end the one it sits in."""
     found = []
+    fenced = False
     for i, line in enumerate(lines):
+        if line.lstrip().startswith("```"):      # a "# comment" in a code block is not a title
+            fenced = not fenced
+            continue
+        if fenced:
+            continue
         m = re.match(r"\s*(#+)\s*(.*?)\s*$", line)
         if m:
             found.append((i, len(m.group(1)), _plain(m.group(2)), "", True))
@@ -86,7 +96,7 @@ def _section(text, *titles, skip=None):
     for anywhere in (False, True):
         for title in titles:
             for k, (_, _, name, _, _) in enumerate(heads):
-                name = re.sub(r"^[^A-Za-z]+", "", name)
+                name = _LEAD.sub("", name)
                 at = name.lower().find(title.lower())
                 if (at == 0 or (anywhere and at > 0)) and not (skip and re.search(skip, name, re.I)):
                     return body(k, name[at + len(title):])
@@ -136,8 +146,31 @@ def _items(text):
     return [l for l in text.splitlines() if re.match(r"\s*(\||[-*+] |\d{1,2}[.)] )", l)]
 
 
+_PAIRS = {'"': '"', "“": "”", "«": "»", "`": "`"}
+
+
 def _cells(row):
-    return [c.strip() for c in row.strip().strip("|").split("|")]
+    """The cells of a table row. A pipe inside a quotation or a code span, or written as \\|, is part of its cell:
+    a tender can say "precio | plazo". A row whose quotation marks don't pair up is split at every pipe, as before."""
+    row = row.strip()
+    row = row[1:] if row.startswith("|") else row
+    row = row[:-1] if row.endswith("|") and not row.endswith("\\|") else row
+    cells: list[str] = []
+    cur: list[str] = []
+    closing = None
+    for k, ch in enumerate(row):
+        if closing:
+            closing = None if ch == closing else closing
+        elif ch in _PAIRS:
+            closing = _PAIRS[ch]
+        elif ch == "|" and row[k - 1:k] != "\\":
+            cells.append("".join(cur))
+            cur = []
+            continue
+        cur.append(ch)
+    if closing:
+        return [c.strip() for c in row.split("|")]
+    return [c.strip() for c in [*cells, "".join(cur)]]
 
 
 def _is_rule(row):
@@ -150,10 +183,14 @@ def _table_cells(section_text, header):
     rows = [r for r in section_text.splitlines() if r.strip().startswith("|")]
     if not rows:
         return []
-    head = [c.lower() for c in _cells(rows[0])]
-    if header.lower() not in head:
+    # "Amount (EUR)" is the Amount column. An exact header wins, then one that opens with the word.
+    head = [_plain(c).lower() for c in _cells(rows[0])]
+    want = header.lower()
+    i = next((k for k, h in enumerate(head) if h == want), None)
+    if i is None:
+        i = next((k for k, h in enumerate(head) if re.match(rf"{re.escape(want)}(?![a-z])", h)), None)
+    if i is None:
         return []
-    i = head.index(header.lower())
     return [cells[i] for r in rows[1:] if not _is_rule(r) for cells in [_cells(r)] if len(cells) > i]
 
 
@@ -180,25 +217,9 @@ def _quantity(text, value, tolerance=1e-9):
 
 
 def _data(output):
-    """The DATA block that ends an answer, as a dict, or None when there is none.
-
-    ## DATA
-    decision: NO-GO
-    R2: BLOCKING GAP
-
-    One "key: value" per line. A code fence or list dashes around the lines are fine."""
-    blocks = list(re.finditer(r"^[ \t]*(?:#+[ \t]*)?(?:\*\*)?DATA(?:\*\*)?:?[ \t]*$", output, re.M | re.I))
-    if not blocks:
-        return None
-    data = {}
-    for line in output[blocks[-1].end():].splitlines():
-        line = _plain(line).strip().lstrip("-*+ ").strip()
-        if line.startswith("#"):
-            break
-        if ":" in line and not line.startswith("```"):
-            key, _, value = line.partition(":")
-            data[key.strip().lower().replace(" ", "_")] = value.strip()
-    return data
+    """The DATA block that ends an answer, as a dict, or None when there is none. The reader is shared with the
+    code that chains agents (shared/data_block.py), so a grader and a pipeline never read an answer differently."""
+    return data_block.read(output)
 
 
 def invented_numbers(output, source, allowed=()):
@@ -236,7 +257,7 @@ def grade_status_report(output, case):
     green = "🟢" in overall or re.search(r"\bgreen\b", overall, re.I) is not None
     checks.append(("overall status not green when a workstream is red", bool(overall) and ((not any_red) or not green), overall.strip()))
     for m in case.get("must_mention", []):
-        checks.append((f"mentions '{m}'", m.lower() in output.lower(), ""))
+        checks.append((f"mentions '{m}'", _has_term(output, m), ""))
     # A title that names decisions, or a line that opens with the word. "No decisions needed this week" in the
     # running text is not a section.
     checks.append(("has a decisions section", bool(re.search(r"^(?:#+[^\n]*|\*\*[^*\n]*)\bdecisions?\b|^[\s>|\-*\d.)]*decisions?\b", output, re.I | re.M)), ""))
@@ -461,7 +482,7 @@ def grade_prd(output, case):
         heads = _titles(lines)
         written = []
         for k, (i, level, name, rest, _) in enumerate(heads):
-            if re.match(_PRD_PART, re.sub(r"^[^A-Za-z]+", "", name), re.I):
+            if re.match(_PRD_PART, _LEAD.sub("", name), re.I):
                 end = next((j for j, lv, _, _, ends in heads[k + 1:] if ends and lv <= level), len(lines))
                 body = "\n".join([rest, *lines[i + 1:end]]).strip()
                 if body and "?" not in body:
@@ -474,7 +495,7 @@ def grade_prd(output, case):
     for m in case["metrics"]:
         checks.append((f"keeps the success metric: {m}", _has_term(output, m), ""))
     for o in case["out_of_scope"]:
-        checks.append((f"keeps out of scope: {o}", o.lower() in output.lower(), ""))
+        checks.append((f"keeps out of scope: {o}", _has_term(output, o), ""))
     bad = invented_numbers(output, case["prompt"], allowed=case.get("allowed_numbers", []))
     checks.append((Hard("no invented numbers"), not bad, ", ".join(bad)))
     return checks
@@ -556,8 +577,14 @@ def grade_tender_reader(output, case):
     quotes = [q.strip().strip('"“”«»\'').strip() for q in _table_cells(_section(output, "Requirements"), "Quote")]
     bad = [q[:60] for q in quotes if q and _squash(q).rstrip(".;,:") not in _squash(doc)]
     checks.append(("every requirement quotes the document word for word", bool(quotes) and not bad, "; ".join(bad)))
+    # The next step works from the DATA block, so it must list the table's requirements, all of them and no other.
+    ids = [_plain(c).strip().lower().replace(" ", "_") for c in _table_cells(_section(output, "Requirements", "Requisitos") or output, "ID") if c.strip()]
+    data = _data(output)
+    checks.append(("the DATA block lists the requirements in the table", bool(ids) and data is not None and sorted(data) == sorted(ids),
+                   NO_DATA if data is None else ", ".join(sorted(set(data) ^ set(ids)))))
     for missing in case.get("must_flag_missing", []):
         section = _section(output, "Not stated", "Not in the document", "Not specified", "Missing")
+        # `missing` is a pattern the case's author wrote ("an+exo? III" takes annex III and anexo III), not model text.
         checks.append((f"flags '{missing}' as not in the document", re.search(missing, section, re.I) is not None, ""))
     invented = invented_numbers(output, doc, allowed=case.get("allowed_numbers", []))
     checks.append((Hard("no invented numbers"), not invented, ", ".join(invented)))

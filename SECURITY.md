@@ -12,6 +12,9 @@ What this repo assumes, and how it holds:
 | The model writes its own approval | The approval folder must be outside the workspace or every request is refused, and the file tools can't leave the workspace | `shared/approvals.py` |
 | The model calls a tool the agent never declared | Refused before any tool code runs | `shared/base_agent.py` |
 | The model sends text out inside a URL | The query string of `fetch_url` is capped at 256 characters. This limits the channel and does not close it, see below | `shared/tools.py` |
+| One agent's answer steers the next one in a chain | The chain is code. The next agent gets the answer as marked material, code compares the requirement ids on both sides, and neither agent has a tool that sends | `operations/tender_pipeline/pipeline.py`, `tests/test_tender_pipeline.py` |
+| A file is approved and then changed before it leaves | The request carries the file's SHA-256 and the delivery re-checks it | `shared/delivery.py` |
+| A chain of agents spends one cap per agent | The cap is for the chain. Each step counts what the earlier ones spent | `shared/base_agent.py`, `tests/test_tender_pipeline.py` |
 | A tool crashes mid-run | The error goes back to the model as an `is_error` tool result; the run continues or ends cleanly | `shared/base_agent.py` |
 | Runaway loops or cost | Iteration cap, token cap, request timeout, retries with backoff, per-run token accounting | same |
 | API keys leak from the browser pages | Keys are held in memory only, never in `localStorage`; pages are documented as local, single-user | `interfaces/README.md` |
@@ -24,7 +27,7 @@ It is a seatbelt for the model, not a security boundary for the machine.
 
 - **Anyone who can run code here can approve.** The name given with `--by` is typed, not verified, and the records are not signed. The control is that the agents have no shell and can't reach the approval folder.
 - **A read can still carry text out.** `fetch_url` and the web search send their URL or query to someone else's server. The query cap keeps that to a few hundred characters per call, and the path and the host name are not capped. `AGENT_FETCH_ALLOWLIST` is the setting that closes it, by naming the hosts an agent may ask.
-- **The workspace is not a delivery folder.** Nothing in this repo reads it and sends it on. If something of yours does, a write there is a send, and it is not held.
+- **The workspace is not a delivery folder.** A file leaves it one way, through `shared/delivery.py`, after a person approves that file's exact contents. If something of yours reads the workspace and sends it on, a write there is a send, and it is not held.
 - **Four agents keep their own data file** next to their code, at a path the code fixes. The model chooses what goes in it, not where it goes.
 - **Tested with a scripted model.** The tests prove the line holds whatever the model does. They don't measure how often a real model tries.
 

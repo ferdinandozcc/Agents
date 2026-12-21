@@ -110,6 +110,8 @@ class BaseAgent:
     tools: list[dict] = []
     model: str = MODEL
     run_id: str | None = None   # one id per run(), on every trace line and every request for approval
+    chain_id: str | None = None  # set by code that runs several agents in a row, so their traces can be joined
+    spent_before: float = 0.0    # USD the earlier steps of that chain spent: the cap is for the chain, not per step
 
     def __init__(self) -> None:
         self.client = Anthropic(
@@ -247,7 +249,8 @@ class BaseAgent:
         self.conversation_history.append({"role": "user", "content": user_message})
         try:
             for _ in range(MAX_ITERATIONS):
-                spent = self.usage.cost_usd()
+                own = self.usage.cost_usd()
+                spent = None if own is None else round(own + self.spent_before, 6)
                 if cap is not None and spent is not None and spent >= cap:
                     self._trace("budget_stop", cost_usd=spent, cap_usd=cap)
                     return (f"Stopped at the spend cap: {spent:.4f} USD of {cap:.4f} USD ({MAX_COST_ENV})."
@@ -298,7 +301,7 @@ class BaseAgent:
         if self._trace_path is None:
             return
         line = {"ts": time.time(), "agent": type(self).__name__, "model": self.model, "run": self.run_id,
-                "event": event, **data}
+                "chain": self.chain_id, "event": event, **data}
         with self._trace_path.open("a", encoding="utf-8") as f:
             f.write(json.dumps(line, default=str) + "\n")
 

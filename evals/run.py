@@ -149,7 +149,7 @@ def main():
                 crit = [f"{label}: {n} ({d})" for n, p, d in checks if not p and isinstance(n, Hard)]
                 critical_fail += crit
                 key = f"{agent}/{case['id']}"
-                met = not crit and ok >= PASS_RATE * len(checks)
+                met = bool(checks) and not crit and ok >= PASS_RATE * len(checks)   # a case with no checks proves nothing
                 every_run_ok[key] = every_run_ok.get(key, True) and met
                 per_case.append({"agent": agent, "case": case["id"], "run": run, "passed": ok, "total": len(checks),
                                  "met_the_bar": met, "failed": [str(n) for n, p, _ in checks if not p]})

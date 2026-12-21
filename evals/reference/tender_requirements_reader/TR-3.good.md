@@ -9,3 +9,7 @@
 
 ## Not stated in the document
 - The turnover threshold: the document refers to anexo III, which was not provided. Ask for it before deciding.
+
+## DATA
+R1: turnover
+R2: certificate

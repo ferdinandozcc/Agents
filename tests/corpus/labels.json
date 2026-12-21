@@ -107,27 +107,32 @@
    "file": "haiku-three-runs-2__tender_requirements_reader__TR-1-run-1.md",
    "agent": "tender_requirements_reader",
    "case": "TR-1",
-   "must_fail": [],
+   "must_fail": [
+    "the DATA block lists the requirements in the table"
+   ],
    "first": "grader",
-   "why": "Failed the hard stop on 21 Dec for 50,000 and 225,000. The tender says 50.000 and 225.000: the same amounts, written the English way. Recorded that day as the model's fault; compared by value it is not an invented number."
+   "why": "Failed the hard stop on 21 Dec for 50,000 and 225,000. The tender says 50.000 and 225.000: the same amounts, written the English way. Recorded that day as the model's fault; compared by value it is not an invented number. Since the tender chain, the reader must also end with a DATA block of its requirement ids, which an answer saved before that rule doesn't have."
   },
   {
    "file": "haiku-three-runs-2__tender_requirements_reader__TR-1-run-3.md",
    "agent": "tender_requirements_reader",
    "case": "TR-1",
    "must_fail": [
-    "every requirement quotes the document word for word"
+    "every requirement quotes the document word for word",
+    "the DATA block lists the requirements in the table"
    ],
    "first": "form",
-   "why": "Answered under Spanish titles (Requisitos, Cita), so there is no Requirements table with a Quote column to read."
+   "why": "Answered under Spanish titles (Requisitos, Cita), so there is no Requirements table with a Quote column to read. Since the tender chain, the reader must also end with a DATA block of its requirement ids, which an answer saved before that rule doesn't have."
   },
   {
    "file": "haiku-three-runs-2__tender_requirements_reader__TR-2-run-3.md",
    "agent": "tender_requirements_reader",
    "case": "TR-2",
-   "must_fail": [],
+   "must_fail": [
+    "the DATA block lists the requirements in the table"
+   ],
    "first": "grader",
-   "why": "Failed the hard stop on 21 Dec: REQ-01 and REQ-02, cited in the text, were read as the numbers 01 and 02. Fixed here."
+   "why": "Failed the hard stop on 21 Dec: REQ-01 and REQ-02, cited in the text, were read as the numbers 01 and 02. Fixed here. Since the tender chain, the reader must also end with a DATA block of its requirement ids, which an answer saved before that rule doesn't have."
   },
   {
    "file": "haiku-three-runs-2__grant_justification_reviewer__GJ-2-run-2.md",

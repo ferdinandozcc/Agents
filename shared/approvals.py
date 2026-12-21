@@ -42,6 +42,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DIR_ENV = "AGENT_APPROVALS_DIR"
 TTL_ENV = "AGENT_APPROVAL_TTL_S"      # how long a request can still be approved, in seconds
 DEFAULT_TTL_S = 24 * 3600
+CODE_MODULE = "shared/delivery.py"    # the one module outside the agents that carries out an external action
 SIGNED = ("schema", "id", "run", "agent", "module", "tool", "payload", "created", "expires")
 
 EXECUTORS: dict[str, Callable[[dict], str]] = {}
@@ -228,12 +229,16 @@ def require(tool: str, payload: dict) -> None:
 def _executor(tool: str, module: str) -> Callable[[dict], str]:
     if tool not in EXECUTORS and module:
         path = (ROOT / module).resolve()
-        if ROOT not in path.parents or path.name != "agent.py" or not path.is_file():
+        if module == CODE_MODULE:
+            code = importlib.import_module("shared.delivery")
+            EXECUTORS.setdefault(code.TOOL, code.deliver_file)
+        elif ROOT not in path.parents or path.name != "agent.py" or not path.is_file():
             raise ApprovalError("this request names code outside the agent library")
-        spec = importlib.util.spec_from_file_location(f"approved_{path.parent.name}", path)
-        if spec is None or spec.loader is None:
-            raise ApprovalError("the agent that asked can't be loaded")
-        spec.loader.exec_module(importlib.util.module_from_spec(spec))   # loading it registers its tools
+        else:
+            spec = importlib.util.spec_from_file_location(f"approved_{path.parent.name}", path)
+            if spec is None or spec.loader is None:
+                raise ApprovalError("the agent that asked can't be loaded")
+            spec.loader.exec_module(importlib.util.module_from_spec(spec))   # loading it registers its tools
     if tool not in EXECUTORS:
         raise ApprovalError(f"no code is registered to carry out {tool}")
     return EXECUTORS[tool]

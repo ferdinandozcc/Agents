@@ -6,13 +6,13 @@ AI procedures for delivery work, with checks in code that can fail them.
 
 **[▶ Open the live demo](https://ferdinandozcc.github.io/Agents/)** · no install, no key, nothing calls a model · [![CI](https://github.com/ferdinandozcc/Agents/actions/workflows/ci.yml/badge.svg)](https://github.com/ferdinandozcc/Agents/actions/workflows/ci.yml)
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/scorecard-dark.svg"><img src="docs/readme/scorecard-light.svg" alt="111 procedures on one shared, tested loop. 13 graded on every change, 23 cases and 152 checks in code. A copy of the input scores 40%, so the checks need real work. The bar for each case is 90% and zero invented numbers." width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/scorecard-dark.svg"><img src="docs/readme/scorecard-light.svg" alt="111 procedures on one shared, tested loop. 13 graded on every change, 23 cases and 156 checks in code. A copy of the input scores 39%, so the checks need real work. The bar for each case is 90% and zero invented numbers." width="100%"></picture>
 
 They are called agents, but they are not 111 bots acting on their own. Each one is a short set of instructions and a few tools for one task, such as a status report, a risk register or reading a tender. The loop, the tests and the limits are shared.
 
 ## How a change gets in
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/flow-dark.svg"><img src="docs/readme/flow-light.svg" alt="What happens to every change. A change to a prompt, a tool or the loop. 23 cases run on the model, with a spend cap. Code grades 152 checks, with no model judging. The gate is 90% a case and no invented number. A person merges, or the change is blocked." width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/flow-dark.svg"><img src="docs/readme/flow-light.svg" alt="What happens to every change. A change to a prompt, a tool or the loop. 23 cases run on the model, with a spend cap. Code grades 156 checks, with no model judging. The gate is 90% a case and no invented number. A person merges, or the change is blocked." width="100%"></picture>
 
 The gate has said no, and that is the point of it.
 
@@ -55,6 +55,7 @@ Most of the work in this repo is deciding what the model is not trusted with.
 - **It doesn't reach company systems on its own.** No agent connects to Jira, email or a CRM out of the box; a connector is a deliberate addition.
 - **It doesn't act outside its workspace.** Tool arguments come from the model, so they are treated as untrusted: files stay in the workspace and requests to private or metadata addresses are refused.
 - **It doesn't send anything on its own.** A tool that reaches people is never run by the loop. The request is written down and a person approves it at a terminal, which runs exactly what was held. One tool in the library does this today, a simulated calendar invite. [`tests/test_approval_line.py`](tests/test_approval_line.py) attacks the line with a scripted model that retries, obeys text planted in a file and tries to write its own approval.
+- **It doesn't decide the order of a fixed job.** Reading a tender, checking the evidence and writing the memo always happen in that order, so [`operations/tender_pipeline/pipeline.py`](operations/tender_pipeline/pipeline.py) is plain code that calls two graded agents. Code checks that every requirement the reader found comes back with a verdict and that no other appears, refuses a GO with an open gap, stops on a number that is in none of the inputs, and holds the memo until a person approves that exact file. Both agents are graded live one by one. The chain as a whole is tested with scripted models and has not been run live.
 - **It doesn't approve its own changes.** A pull request that changes an evaluated agent runs its live evals before it can merge, and a person reviews it.
 - **It doesn't spend without a limit.** With `AGENT_MAX_COST_USD` set, a run stops before the next model call once it reaches the cap. Both workflows that call the paid model set it, and a test fails if one stops.
 
@@ -69,6 +70,7 @@ The value is in the instructions and the checks, not in the number of agents. Ad
 | [`shared/base_agent.py`](shared/base_agent.py) | The loop every agent shares: configuration, retries, prompt caching, tool errors returned to the model, token and cost accounting, traces |
 | [`shared/tools.py`](shared/tools.py) | Tool arguments come from the model, so they are treated as untrusted: files stay in the workspace, no requests to private or metadata addresses |
 | [`shared/approvals.py`](shared/approvals.py) | The approval line. What a tool does to the world is listed in [`shared/effects.py`](shared/effects.py), an unlisted tool is held, and an approval is used once, expires and is refused if the request changed |
+| [`operations/tender_pipeline/pipeline.py`](operations/tender_pipeline/pipeline.py) | A chain of two agents in plain code, with one spend cap for both and everything between them checked by code |
 | [`evals/graders.py`](evals/graders.py) | Graders are plain code. An output with a number or date that isn't in the input fails |
 | [`evals-on-prompt-change.yml`](.github/workflows/evals-on-prompt-change.yml) | A pull request that changes an evaluated agent runs its live evals before it can merge |
 | [`mcp_server/server.py`](mcp_server/server.py) | The evaluated agents exposed over MCP, with token usage returned on every call |
@@ -90,7 +92,7 @@ python -m shared.cli run status_report "Draft this week's status report" --usage
 python -m shared.cli chat prd_writer
 ```
 
-Settings are environment variables: `AGENT_MODEL` (default `claude-sonnet-5-5`), `AGENT_MAX_TOKENS`, `AGENT_MAX_ITERATIONS`, `AGENT_TIMEOUT_S`, `AGENT_MAX_RETRIES`, `AGENT_WORKSPACE` (default `agent_workspace/`, a folder of its own and never the folder the code runs in), `AGENT_FETCH_ALLOWLIST`, `AGENT_FETCH_MAX_QUERY`, `AGENT_APPROVALS_DIR` (default `~/.agents/approvals`, refused if the file tools can reach it), `AGENT_APPROVAL_TTL_S`, `AGENT_MAX_HOLDS`, `AGENT_TRACE_DIR`, and `AGENT_PRICE_IN` / `AGENT_PRICE_OUT` (USD per million tokens) to report cost per run, and `AGENT_MAX_COST_USD` to stop a run at a spend cap.
+Settings are environment variables: `AGENT_MODEL` (default `claude-sonnet-5-5`), `AGENT_MAX_TOKENS`, `AGENT_MAX_ITERATIONS`, `AGENT_TIMEOUT_S`, `AGENT_MAX_RETRIES`, `AGENT_WORKSPACE` (default `agent_workspace/`, a folder of its own and never the folder the code runs in), `AGENT_FETCH_ALLOWLIST`, `AGENT_FETCH_MAX_QUERY`, `AGENT_APPROVALS_DIR` (default `~/.agents/approvals`, refused if the file tools can reach it), `AGENT_APPROVAL_TTL_S`, `AGENT_MAX_HOLDS`, `AGENT_DELIVERY_DIR` (where an approved file is copied to, also outside the workspace), `AGENT_TRACE_DIR`, and `AGENT_PRICE_IN` / `AGENT_PRICE_OUT` (USD per million tokens) to report cost per run, and `AGENT_MAX_COST_USD` to stop a run at a spend cap.
 
 In Claude Code, the repo's [`.mcp.json`](.mcp.json) registers the MCP server, so you can ask for example "use the agents server to draft a risk register from these notes".
 
@@ -98,7 +100,7 @@ In Claude Code, the repo's [`.mcp.json`](.mcp.json) registers the MCP server, so
 
 <details><summary><b>How the agents are tested, with every result and what failed</b></summary>
 
-<a href="https://ferdinandozcc.github.io/Agents/"><img src="docs/header.gif" alt="Terminal-style summary of the test and eval runs: 733 tests, a copy of the input passing 40% of checks, the real agents at 99%, and 19 of 22 cases passing three runs in a row" width="100%"></a>
+<a href="https://ferdinandozcc.github.io/Agents/"><img src="docs/header.gif" alt="Terminal-style summary of the test and eval runs: 775 tests, a copy of the input passing 39% of checks, the real agents at 99%, and 19 of 22 cases passing three runs in a row" width="100%"></a>
 
 | Level | Agents | What it checks | When |
 |---|---|---|---|
@@ -123,8 +125,8 @@ CI also runs ruff, mypy on the shared code, an 80% coverage floor, and fails if 
 A grader can be wrong in two ways, and both have happened here.
 
 - **Too strict.** On 10 December the first live run of the tender agents failed correct answers on form. A quote was searched across the whole text instead of its column, "annex III" wasn't accepted for "anexo III", and the arithmetic the spend review needs counted as invented. The live gate failed three times before the graders checked what matters, and the reasons are in the commit history.
-- **Too loose.** An answer that only repeats its input invents nothing and drops nothing, so it passes every check that guards against that. `python -m evals.baseline` grades that copy for every case. Overall it passes 40% of checks. The highest is 86%, for the sprint retrospective, where one check in seven needs real work, against a bar of 90% for each case, and a test fails if a copy ever meets the bar on any case.
-- **Wrong by design.** By 21 December, 18 of the 41 recorded failures were the grader failing a right answer. Each fix had been a patch tested against one sentence, and two of the faults tripped the rule that stops the gate by itself. Three reviews by other models named the same cause. The number check compared text and guessed what a token was from where it sat, so the label REQ-01 was the number 01 and 225,000 was not 225.000. What replaced it: one reader gives every number, label and date a type and compares by type (`evals/tokens.py`), three agents end their answer with a DATA block that the grader reads instead of their prose, and the gate is per case, so one case failing badly no longer hides behind the others. What it was measured on: 19 answers a model really gave that day are kept in `tests/corpus/` with the verdict each must get. The 5 that the old graders failed wrongly now pass and the 11 that were wrong still fail. The new graders then failed a right answer in each of their own first two gate runs, once over "(decision 1)" pointing at the answer's own list and once over interview questions grouped under bold titles. Both were fixed and both answers were kept. `tests/test_grader_validity.py` also holds each of the 152 checks to an answer that fails it.
+- **Too loose.** An answer that only repeats its input invents nothing and drops nothing, so it passes every check that guards against that. `python -m evals.baseline` grades that copy for every case. Overall it passes 39% of checks. The highest is 86%, for the sprint retrospective, where one check in seven needs real work, against a bar of 90% for each case, and a test fails if a copy ever meets the bar on any case.
+- **Wrong by design.** By 21 December, 18 of the 41 recorded failures were the grader failing a right answer. Each fix had been a patch tested against one sentence, and two of the faults tripped the rule that stops the gate by itself. Three reviews by other models named the same cause. The number check compared text and guessed what a token was from where it sat, so the label REQ-01 was the number 01 and 225,000 was not 225.000. What replaced it: one reader gives every number, label and date a type and compares by type (`evals/tokens.py`), three agents end their answer with a DATA block that the grader reads instead of their prose, and the gate is per case, so one case failing badly no longer hides behind the others. What it was measured on: 19 answers a model really gave that day are kept in `tests/corpus/` with the verdict each must get. The 5 that the old graders failed wrongly now pass and the 11 that were wrong still fail. The new graders then failed a right answer in each of their own first two gate runs, once over "(decision 1)" pointing at the answer's own list and once over interview questions grouped under bold titles. Both were fixed and both answers were kept. `tests/test_grader_validity.py` also holds each of the 156 checks to an answer that fails it.
 
 On 12 December the real agents scored **143 of 144 checks (99%)** in a live run with the tightened graders ([run](https://github.com/ferdinandozcc/Agents/actions/runs/48974586500)), against 42% for a copy of the input. The one miss was the roadmap assistant not naming a quick win.
 
@@ -144,7 +146,7 @@ The first baseline run found two loose checks. A status report with no overall s
 | prd_writer | 5/11 (45%) | 6 |
 | roadmap_assistant | 0/7 (0%) | 7 |
 | change_management_planner | 4/9 (44%) | 5 |
-| tender_requirements_reader | 5/26 (19%) | 21 |
+| tender_requirements_reader | 5/30 (17%) | 25 |
 | bid_compliance_checker | 3/16 (19%) | 13 |
 | grant_justification_reviewer | 10/19 (53%) | 9 |
 

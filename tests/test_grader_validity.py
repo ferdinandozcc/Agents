@@ -472,3 +472,98 @@ def test_a_change_to_any_shared_file_starts_the_gate_for_every_agent():
     pick = re.search(r"grep -qE '\^\(([^)]*)\)'", workflow)
     assert pick and set(pick.group(1).split("|")) == {"shared/", "evals/"}
     assert "AGENT_TRACE_DIR" in workflow
+
+
+# ---------------------------------------------------------------- the faults a review of the 21 Dec graders found
+
+def test_the_data_block_ends_where_its_fields_end():
+    from shared import data_block
+    block = "## DATA\nR1: MEETS\ndecision: GO\n"
+    for tail in ("\nNote: I can also save this to a file.\nNext step: call the partner.", "\n## Next steps\nowner: Marta",
+                 "I can also save this: just ask."):
+        assert data_block.read("Text.\n\n" + block + tail) == {"r1": "MEETS", "decision": "GO"}, tail
+    assert data_block.read("## DATA\n```\nR1: MEETS\ndecision: GO\n```\nNote: x") == {"r1": "MEETS", "decision": "GO"}
+    assert data_block.read("**DATA**\n\n- R1: **MEETS**\n* decision: GO") == {"r1": "MEETS", "decision": "GO"}
+    assert data_block.read("## DATA\ndecision: NO-GO\ndecision: GO") == {"decision": "NO-GO"}      # the first value stands
+    assert data_block.read("## DATA\nquick_win: Bulk import") == {"quick_win": "Bulk import"}       # underscores are kept
+    assert data_block.read("## DATA\n\nNothing to list.") == {} and data_block.read("no block") is None
+    # and through a grader: a closing remark can't turn a right answer wrong or a wrong one right
+    bid = one("bid_compliance_checker", "BC-2")
+    text = good("bid_compliance_checker", bid)
+    assert not failed(grade("bid_compliance_checker", bid, text + "\ndecision: GO\nR1: NO EVIDENCE\n"))
+    assert not failed(grade("bid_compliance_checker", bid, text + "\nNote: R1: the evidence was thin.\n"))
+
+
+def test_a_comment_in_a_code_block_is_not_a_title_and_an_accent_is_part_of_one():
+    from evals.graders import _section, _titles
+    assert [t[2] for t in _titles("```bash\n# install\npip install x\n```\n## Real title".splitlines())] == ["Real title"]
+    fenced = "## Decision\nGO\n```\n# Decision\nNO-GO\n```\n## Other\nx"
+    assert "NO-GO" in _section(fenced, "Decision") and _section(fenced, "Decision").strip().startswith("GO")
+    assert _section("## Ámbito\ntexto\n## Otro\nx", "Ámbito").strip() == "texto"
+    assert _section("## 3. ⚠ Breaking\nx", "Breaking").strip() == "x"
+
+
+def test_a_pipe_inside_a_quotation_stays_in_its_cell():
+    from evals.graders import _cells, _table_cells
+    table = '| ID | Quote | Page |\n|---|---|---|\n| R1 | "precio | plazo" | 2 |\n| R2 | «a | b» y `c | d` | 3 |\n| R3 | a \\| b | 4 |'
+    assert _table_cells(table, "Page") == ["2", "3", "4"] and _table_cells(table, "Quote")[0] == '"precio | plazo"'
+    assert _cells('| a | 5" screen | b |') == ["a", '5" screen', "b"]            # an unpaired mark splits as before
+    assert _cells("| a | b |") == ["a", "b"] and _cells("a | b") == ["a", "b"] and _cells("| a |  | c |") == ["a", "", "c"]
+    c = one("tender_requirements_reader", "TR-1")
+    doc = c["document"].replace("igual o superior a 225.000 euros.", "igual o superior a 225.000 euros | IVA excluido.")
+    quoted = good("tender_requirements_reader", c).replace('igual o superior a 225.000 euros."', 'igual o superior a 225.000 euros | IVA excluido."')
+    assert quoted != good("tender_requirements_reader", c)
+    assert not failed(grade("tender_requirements_reader", {**c, "document": doc, "prompt": c["prompt"].replace(c["document"], doc)}, quoted))
+
+
+def test_a_column_named_with_its_unit_is_still_the_column():
+    from evals.graders import _table_cells
+    assert _table_cells("| Item | Amount (EUR) |\n|---|---|\n| Laptop | 9999 |", "Amount") == ["9999"]
+    assert _table_cells("| Item | **Amount**, EUR |\n|---|---|\n| Laptop | 9999 |", "Amount") == ["9999"]
+    assert _table_cells("| Item | Amounts paid | Amount |\n|---|---|---|\n| L | 1 | 2 |", "Amount") == ["2"]       # the exact header wins
+    assert _table_cells("| Item | Amountless |\n|---|---|\n| L | 1 |", "Amount") == []
+    c = one("grant_justification_reviewer", "GJ-1")
+    text = good("grant_justification_reviewer", c)
+    renamed = text.replace("| Amount |", "| Amount (EUR) |")
+    assert renamed != text and not failed(grade("grant_justification_reviewer", c, renamed))
+    lines = renamed.splitlines()
+    k = next(i for i, row in enumerate(lines) if "| Amount (EUR) |" in row) + 2
+    cells = lines[k].strip().strip("|").split("|")
+    at = [h.strip() for h in lines[k - 2].strip().strip("|").split("|")].index("Amount (EUR)")
+    cells[at] = " 987654 "
+    lines[k] = "|" + "|".join(cells) + "|"
+    assert "flagged lines keep the ledger's amounts" in failed(grade("grant_justification_reviewer", c, "\n".join(lines)))   # it used to pass on nothing
+
+
+def test_a_term_is_a_whole_word_for_scope_and_mentions():
+    prd = one("prd_writer", "PR-2")
+    text = good("prd_writer", prd)
+    assert not failed(grade("prd_writer", prd, text))
+    glued = text.replace("gift cards", "giftcards").replace("Gift cards", "Giftcards")
+    assert glued != text and "keeps out of scope: gift cards" in failed(grade("prd_writer", prd, glued))
+    inside = glued + "\nWe also drop the gift cardspace idea."
+    assert "keeps out of scope: gift cards" in failed(grade("prd_writer", prd, inside))        # "gift cards" inside another word
+    sr = one("status_report", "SR-2")
+    report = good("status_report", sr)
+    hidden = report.replace("App Store", "AppStore").replace("app store", "appstore")
+    assert hidden != report and "mentions 'App Store'" in failed(grade("status_report", sr, hidden + "\nSee the App Storefront notes."))
+
+
+def test_a_case_with_no_checks_does_not_meet_the_bar(monkeypatch, capsys):
+    import evals.run as R
+    monkeypatch.setitem(R.GRADERS, "status_report", lambda output, case: [])
+    monkeypatch.setattr(sys, "argv", ["run", "--only", "status_report"])
+    with pytest.raises(SystemExit) as stop:
+        R.main()
+    assert stop.value.code == 1 and "Gate: FAIL" in capsys.readouterr().out
+
+
+def test_the_reader_ends_with_the_ids_of_its_table_and_no_other():
+    c = one("tender_requirements_reader", "TR-1")
+    text = good("tender_requirements_reader", c)
+    name = "the DATA block lists the requirements in the table"
+    assert not failed(grade("tender_requirements_reader", c, text))
+    for broken in (text.split("## DATA")[0], text.replace("R3: certificate\n", ""), text + "R4: other\n",
+                   text.replace("R2: similar contracts", "R9: similar contracts")):
+        assert broken != text and name in failed(grade("tender_requirements_reader", c, broken))
+    assert not failed(grade("tender_requirements_reader", c, text.replace("R1: turnover", "r1: Turnover (solvency)")))   # the id is what is compared

@@ -95,14 +95,16 @@ def test_external_tools_are_declared_only_by_their_owners():
             if effects.effect_of(t["name"]) == effects.EXTERNAL:
                 declared.setdefault(t["name"], set()).add(path.parent.name)
     assert declared == {tool: set(owners) for tool, owners in effects.OWNERS.items()}
-    assert set(effects.OWNERS) == {t for t, e in effects.EFFECTS.items() if e == effects.EXTERNAL}
+    external = {t for t, e in effects.EFFECTS.items() if e == effects.EXTERNAL}
+    assert set(effects.OWNERS) | set(effects.CODE_ONLY) == external          # every external tool is one or the other
+    assert not set(effects.OWNERS) & set(effects.CODE_ONLY) and not set(effects.CODE_ONLY) & set(declared)
 
 
 def test_the_registry_lists_no_tool_that_nothing_declares():
     from shared import tools as shared_tools
     used = {t["name"] for path in PATHS for t in load(path)[1].tools}
     shared = {v["name"] for k, v in vars(shared_tools).items() if k.endswith("_TOOL")}
-    assert set(effects.EFFECTS) <= used | shared
+    assert set(effects.EFFECTS) <= used | shared | set(effects.CODE_ONLY)
 
 
 class _Fake:
