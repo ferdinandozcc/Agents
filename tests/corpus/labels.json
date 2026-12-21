@@ -1,5 +1,5 @@
 {
- "note": "Answers a model really gave in the live runs of 21 Dec 2026 (claude-haiku-5-5), kept as they were saved. Each has the checks it must fail under today's graders and why. A grader change that moves one of these verdicts has to change this file in the same pull request, on purpose. 'first' is who was at fault the day it was recorded: model, grader, key (the model judged differently from the answer key), form, limit, or passes.",
+ "note": "Answers a model really gave in the live runs of 21 Dec 2026, kept as they were saved: claude-haiku-5-5, and one from claude-sonnet-5-5 in the gate run of the change that added this folder. Each has the checks it must fail under today's graders and why. A grader change that moves one of these verdicts has to change this file in the same pull request, on purpose. 'first' is who was at fault the day it was recorded: model, grader, key (the model judged differently from the answer key), form, limit, or passes.",
  "answers": [
   {
    "file": "haiku-once__grant_justification_reviewer__GJ-3.md",
@@ -162,6 +162,14 @@
    ],
    "first": "key",
    "why": "2000 without the line's 6000."
+  },
+  {
+   "file": "sonnet-gate-of-this-change__status_report__SR-1.md",
+   "agent": "status_report",
+   "case": "SR-1",
+   "must_fail": [],
+   "first": "grader",
+   "why": "Failed the hard stop in the first gate run of the new reader: '(decision 1)', which points at the first item under 'Key Decisions Needed', was read as an invented 1. The old check let it through only because the agent's prompt has a numbered list. A number that follows the name of one of the answer's own titles now points into it."
   }
  ]
 }

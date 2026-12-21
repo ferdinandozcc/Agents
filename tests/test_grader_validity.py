@@ -93,6 +93,9 @@ def test_a_pointer_to_the_answers_own_numbering_is_not_a_figure():
     assert tokens.invented(answer, "nothing") == []
     assert tokens.invented(answer + "\nWe expect 5 engineers.", "nothing") == ["5"]             # no pointing word, so a figure
     assert tokens.invented("See Section 9.", "nothing") == ["9"]                                # there is no section 9
+    decisions = "### Key Decisions Needed\n1. Infra sizing.\n2. Vendor sign-off.\n\n| Risk | Mitigation |\n|---|---|\n| Stalled | Decide (decision 1) |"
+    assert tokens.invented(decisions, "nothing") == []                                          # the first gate run of this reader
+    assert tokens.invented(decisions + "\nIt slips by 1 week.", "nothing") == ["1"]             # "by" names no title
 
 
 def test_the_number_check_does_not_depend_on_emphasis_or_line_order():

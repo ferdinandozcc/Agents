@@ -151,7 +151,8 @@ _VERSION = re.compile(r"(?<![\w.])[vV]?\d+(?:\.\d+){2,}(?!\w|\.\d)")
 _IDENT = re.compile(r"(?<![\w.])[A-Z]{1,8}(?:-[A-Z]+)*[-_]\d+[A-Za-z]?(?![\w%])")
 _GLUED = re.compile(r"(?<![\w.])[A-Za-z]+\d+(?:[A-Za-z]+\d+)*[A-Za-z]*(?![\w%])")
 # "see Section 5", "open questions 4 and 8": a number that points at the answer's own numbering, in a sentence that
-# says what it points at, is not a figure taken from anywhere.
+# says what it points at, is not a figure taken from anywhere. Neither is one that follows the name of one of the
+# answer's own titles: "(decision 1)" under a numbered list titled "Key Decisions Needed".
 _POINTS_AT = re.compile(r"\b(?:section|question|item|step|point|requirement|story|stories|option|risk|action|row|line|phase|part)s?\b|#", re.I)
 _QUANT = re.compile(
     r"(?<![\w.])(?P<sign>[-+−]?)(?P<num>\d{1,3}(?:[.,]\d{3})+(?:[.,]\d+)?|\d+(?:\.\d+|,\d{1,2}(?!\d))?)"
@@ -229,6 +230,8 @@ class Tokens(NamedTuple):
 def read(text: str) -> Tokens:
     """Every number-like token of a text, typed. Dates are left out: `dates` reads those."""
     body, own = _strip_structure(without_dates(plain(text)))
+    titled = {w.lower().rstrip("s") for line in re.findall(r"^\s*(?:#+\s*|(?:[-*]\s+)?\*\*)([^\n*]+)", text, re.M)
+              for w in re.findall(r"[A-Za-z]{3,}", line)}
     defined = {_norm_ident(m.group("label")) for m in _DEFINES.finditer(body)}
 
     def take(rx: re.Pattern[str]) -> list[str]:
@@ -255,8 +258,10 @@ def read(text: str) -> Tokens:
         line_end = body.find("\n", m.end())
         sentence = next((s for s in re.split(r"(?<=[.!?;])\s+", body[line_start:line_end if line_end >= 0 else len(body)])
                          if m.group(0) in s), "")
+        before = re.search(r"([A-Za-z]+)\s*(?:#|no\.?\s*)?$", body[line_start:m.start()])
         points = (not unit and m.group("num").isdigit() and int(m.group("num")) in own
-                  and _POINTS_AT.search(sentence) is not None)
+                  and (_POINTS_AT.search(sentence) is not None
+                       or (before is not None and before.group(1).lower().rstrip("s") in titled)))
         quantities.append(Quantity(values, unit in ("%", "percent", "per cent", "pct"), m.group(0).strip(), points))
     return Tokens(quantities, identifiers, versions, times, defined)
 
