@@ -3,3 +3,4 @@
 :root{--fz-paper:#F3F6F5;--fz-card:#FFFFFF;--fz-ink:#142326;--fz-muted:#55676A;--fz-line:#D6DFDC;--fz-pine:#173F44;--fz-pine2:#2C6A6F;--fz-tint:#E3EFED;--fz-mark:#E6F36B;--fz-good:#1B7848;--fz-good-l:#E2F1E8;--fz-warn:#8A5A00;--fz-warn-l:#FAEFD3;--fz-bad:#B42318;--fz-bad-l:#FBE5E2;--fz-info:#2A5A96;--fz-info-l:#E6EDF7}
 
 body{font-family:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif!important}
+.fails{width:100%;border-collapse:collapse;margin-top:6px}.fails th,.fails td{padding:7px 8px;border-bottom:1px solid var(--fz-line);text-align:left;font-size:14px}.fails .num{text-align:right;white-space:nowrap}.fails .fbar{width:34%}.fails .fbar span{display:block;height:10px;border-radius:5px;background:var(--fz-pine2);min-width:4px}.fails tbody tr:first-child .fbar span{background:var(--fz-pine)}
