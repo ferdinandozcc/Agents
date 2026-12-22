@@ -71,7 +71,7 @@ def test_the_example_file_lists_every_setting_the_code_reads_and_no_real_value()
     example = (ROOT / ".env.example").read_text()
     assert S.findings(example) == []
     read = set()
-    for folder in ("shared", "mcp_server", "operations/tender_pipeline", "product/release_pipeline"):
+    for folder in ("shared", "mcp_server", "operations/tender_pipeline", "product/release_pipeline", "product/weekly_synthesis"):
         for f in (ROOT / folder).rglob("*.py"):
             read |= set(re.findall(r'"((?:AGENT|ANTHROPIC)_[A-Z_]+)"', f.read_text()))
     tuning = {"AGENT_PRICE_IN", "AGENT_PRICE_OUT", "AGENT_CACHE_READ_FACTOR", "AGENT_CACHE_WRITE_FACTOR", "AGENT_MAX_RETRIES",
