@@ -14,6 +14,7 @@ import sys
 
 from evals.discover import ROOT, agent_paths, description, load
 from evals.run import AGENTS as EVALUATED
+from shared import effects
 
 CATALOG = ROOT / "catalog.json"
 CATALOG_MD = ROOT / "CATALOG.md"
@@ -35,6 +36,16 @@ def works_with(tools: list[str]) -> str:
     return "your input (text or files)"
 
 
+TOUCH = {effects.READ: "reads files", effects.WRITE: "writes files", effects.STATE: "keeps its own data file",
+         effects.NETWORK: "asks the web", effects.EXTERNAL: "sends, after a person approves"}
+
+
+def touches(tools: list[str]) -> list[str]:
+    """What the agent's tools can do to the world, from shared/effects.py, in a fixed order. Empty means nothing."""
+    kinds = {effects.effect_of(t) for t in tools}
+    return [k for k in effects.KINDS if k in kinds and k != effects.NONE]
+
+
 def build() -> list[dict]:
     evaluated = {path: agent_id for agent_id, (path, _) in EVALUATED.items()}
     records = []
@@ -50,6 +61,7 @@ def build() -> list[dict]:
             "description": description(mod),
             "tools": [t["name"] for t in (cls.tools if cls else [])],
             "works_with": works_with([t["name"] for t in (cls.tools if cls else [])]),
+            "touches": touches([t["name"] for t in (cls.tools if cls else [])]),
             "tested": "evaluated" if rel in evaluated else "structural",
             "eval_cases": f"evals/cases/{evaluated[rel]}.json" if rel in evaluated else None,
         })
@@ -66,14 +78,17 @@ def render_md(records: list[dict]) -> str:
            "Every agent works on what you give it: pasted text or files in its workspace. Some can also read the public "
            "web, and some keep local state with their own tools (a few ship with sample data in place of a real system). "
            "None connects to your company's systems out of the box; that is a connector you add.", "",
+           "**Can touch** is what the agent's tools can do, taken from `shared/effects.py`: read or write files in its "
+           "workspace, keep its own data file, ask the public web, or send something, which waits for a person. "
+           "Every agent runs on one model from one vendor, set by `AGENT_MODEL`.", "",
            "**Tested:** *evaluated* means graded on real cases for correctness on every change "
            "(see [evals/](evals/README.md)); *structural* means it loads, its tools are valid and handled, and its loop "
            "completes, also on every change.", ""]
     for cat, title in CATEGORY_TITLES.items():
         rows = [r for r in records if r["category"] == cat]
-        out += [f"## {title} ({len(rows)})", "", "| Agent | What it does | Works with | Tested |", "|---|---|---|---|"]
+        out += [f"## {title} ({len(rows)})", "", "| Agent | What it does | Works with | Can touch | Tested |", "|---|---|---|---|---|"]
         out += [f"| [{r['id']}]({r['path'].rsplit('/', 1)[0]}/) | {r['description'].rstrip('.')} | {r['works_with']} "
-                f"| {r['tested']} |" for r in sorted(rows, key=lambda r: (r["tested"] != "evaluated", r["id"]))]
+                f"| {', '.join(TOUCH[k] for k in r['touches']) or 'nothing'} | {r['tested']} |" for r in sorted(rows, key=lambda r: (r["tested"] != "evaluated", r["id"]))]
         out.append("")
     return "\n".join(out)
 

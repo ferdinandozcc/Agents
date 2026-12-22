@@ -16,7 +16,7 @@ def test_the_committed_page_is_what_the_code_builds():
 
 def test_every_check_has_exactly_one_kind():
     _, passed, total, fixture_total = demo.floor()      # floor() classifies every check, or the build stops
-    assert (passed, total, fixture_total) == (61, 155, 156)
+    assert (passed, total, fixture_total) == (95, 222, 224)
 
 
 def test_a_new_kind_of_check_stops_the_build():

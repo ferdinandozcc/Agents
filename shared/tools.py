@@ -13,6 +13,8 @@ from urllib.parse import urlparse
 import httpx
 from bs4 import BeautifulSoup
 
+from shared import effects, switch
+
 # ---------------------------------------------------------------------------
 # Tool definitions (passed to the Anthropic API)
 # ---------------------------------------------------------------------------
@@ -141,6 +143,8 @@ def _check_url(url: str) -> None:
 
 def fetch_url(url: str) -> str:
     """Fetch and extract text from a URL."""
+    if switch.blocks(effects.NETWORK):
+        return switch.refusal("fetching from the web")
     try:
         _check_url(url)
         headers = {"User-Agent": "Mozilla/5.0 (compatible; AgentBot/1.0)"}
@@ -180,6 +184,8 @@ def read_file(path: str) -> str:
 
 def write_file(path: str, content: str) -> str:
     """Write a file inside the agent workspace."""
+    if switch.blocks(effects.WRITE):
+        return switch.refusal("writing files")
     try:
         p = safe_path(path)
         p.parent.mkdir(parents=True, exist_ok=True)

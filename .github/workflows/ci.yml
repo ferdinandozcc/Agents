@@ -20,6 +20,8 @@ jobs:
       - uses: actions/setup-python@v7
         with: { python-version: "3.12", cache: pip }
       - run: pip install -e ".[dev]"
+      - name: No keys or tokens in the repo
+        run: python tools/secret_scan.py
       - name: Lint
         run: ruff check .
       - name: Types (shared loop, tools, MCP server, evals)

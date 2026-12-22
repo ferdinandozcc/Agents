@@ -68,3 +68,41 @@ def test_utils(tmp_path):
     assert utils.truncate("abcdef", 3).startswith("abc")
     path = utils.save_output("hi", "x.md", output_dir=str(tmp_path))
     assert Path(path).read_text() == "hi"
+
+
+# ------------------------------------------------------------------ the README strip is built from the tests
+
+ROOT = Path(__file__).resolve().parent.parent
+
+def _art():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("readme_art", ROOT / "tools" / "readme_art.py")
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_the_strip_lists_only_tests_that_exist_and_every_question_has_one():
+    art = _art()
+    found = art.answers()
+    assert [k for k, _ in art.QUESTIONS] == ["touch", "watch", "stop"] and all(found.values())
+    for items in found.values():
+        for item in items:
+            assert f"def {item['test']}(" in (ROOT / item["file"]).read_text(), item
+    committed = json.loads((ROOT / "docs" / "readme" / "strip.json").read_text())
+    assert [q["tests"] for q in committed["questions"]] == [found[k] for k, _ in art.QUESTIONS]
+
+
+def test_a_question_no_test_answers_is_drawn_as_not_covered_and_never_left_out(tmp_path):
+    art = _art()
+    (tmp_path / "test_one.py").write_text("# answers: stop\ndef test_the_flag_stops_writes():\n    pass\n\n\ndef test_untagged():\n    pass\n")
+    found = art.answers(tmp_path)
+    assert found == {"touch": [], "watch": [], "stop": [{"file": "tests/test_one.py", "test": "test_the_flag_stops_writes"}]}
+    image = art.strip(found, art.LIGHT)
+    for question in ("What can it touch?", "Who is watching it?", "How do we stop it?"):
+        assert question in image
+    assert image.count("not covered yet") == 4 and "The flag stops writes" in image      # twice each: the label and the title
+    (tmp_path / "test_two.py").write_text("# answers: everything\ndef test_x():\n    pass\n")
+    with pytest.raises(SystemExit, match="not one of the questions"):
+        art.answers(tmp_path)
