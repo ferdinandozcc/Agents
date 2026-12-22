@@ -31,7 +31,7 @@ def test_a_real_client_can_connect_over_stdio_and_list_tools():
                 await session.initialize()
                 tools = await session.list_tools()
                 return sorted(t.name for t in tools.tools)
-    assert asyncio.run(go()) == ["list_agents", "run_agent"]
+    assert asyncio.run(go()) == ["list_agents", "run_agent", "run_flow"]
 
 
 def test_only_evaluated_agents_are_exposed_by_default(monkeypatch):

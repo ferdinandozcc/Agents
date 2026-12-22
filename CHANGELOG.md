@@ -2,6 +2,8 @@
 
 ## 2026-12-23
 
+- **The release chain from where a team already works.** The MCP server has a `run_flow` tool and can run over HTTP, where it does not start without a token and also answers at `POST /flows/release`. `integrations/n8n/release-flow.json` is an n8n workflow with an approval step before anything is posted, and `integrations/claude-skill/` is a skill that calls the chain and shows what it refused. The n8n file is checked for its shape and has not been imported into n8n by its author.
+
 - **The release chain finished on a real model, and reading its notes found a fault the checks had not.** The file that would have been delivered still had the note labels, the writer's notes for the editor and the tracing block in it. Code now makes the readers' copy without them, sends what the writer told the editor to the trace, and stops if an internal id is still in the readers' copy. The run's real notes and stories are kept as tests. Two live runs so far, one finished.
 
 ## 2026-12-22

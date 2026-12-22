@@ -520,7 +520,7 @@ def test_through_the_mcp_server_the_caller_gets_the_hold_and_cannot_lift_it(worl
     assert out["held"] == a.held and len(out["held"]) == 1 and "Nothing was sent." in out["answer"]
     assert approvals.status(out["held"][0]["request"]) == "pending"
     names = sorted(t.name for t in asyncio.run(srv.server.list_tools()))
-    assert names == ["list_agents", "run_agent"]                        # nothing here approves
+    assert names == ["list_agents", "run_agent", "run_flow"]            # nothing here approves
 
 
 # ------------------------------------------------------------------ the trace
