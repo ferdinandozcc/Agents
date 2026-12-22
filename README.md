@@ -86,6 +86,7 @@ The value is in the instructions and the checks, not in the number of agents. Ad
 | [`shared/approvals.py`](shared/approvals.py) | The approval line. What a tool does to the world is listed in [`shared/effects.py`](shared/effects.py), an unlisted tool is held, and an approval is used once, expires and is refused if the request changed |
 | [`operations/tender_pipeline/pipeline.py`](operations/tender_pipeline/pipeline.py) | A chain of two agents in plain code, with one spend cap for both and everything between them checked by code |
 | [`product/release_pipeline/pipeline.py`](product/release_pipeline/pipeline.py) | From a PRD to user stories and, once they ship, to release notes held for a person. Every requirement is traced to a story and every note to a story that shipped |
+| [`integrations/`](integrations/) | The release chain from where a team already works: an n8n workflow with an approval step before anything is posted, and a Claude skill that calls the chain and shows what it refused. The n8n file has not been imported by its author |
 | [`evals/graders.py`](evals/graders.py) | Graders are plain code. An output with a number or date that isn't in the input fails |
 | [`evals-on-prompt-change.yml`](.github/workflows/evals-on-prompt-change.yml) | A pull request that changes an evaluated agent, the loop, the evals or the gate is marked red until a person runs its live evals. A pull request never spends by itself |
 | [`mcp_server/server.py`](mcp_server/server.py) | The evaluated agents exposed over MCP, with token usage returned on every call |

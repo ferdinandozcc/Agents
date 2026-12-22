@@ -25,6 +25,17 @@ one thing it asks of a PRD is an id on each requirement (FR-1, REQ-02).
 
 One spend cap (`AGENT_MAX_COST_USD`) covers both steps.
 
+## Three ways in, the same checks
+
+| From | How |
+|---|---|
+| A terminal | `python product/release_pipeline/pipeline.py prd.md --shipped US-1,US-2` |
+| Claude, or any MCP client | The `run_flow` tool of the MCP server. `integrations/claude-skill/release-flow/SKILL.md` tells Claude to call it and show what it refused, never to write the stories itself |
+| n8n, or anything that speaks HTTP | `python -m mcp_server.server --http`, then `POST /flows/release` with a bearer token. `integrations/n8n/release-flow.json` is a workflow that waits for a person before it posts anything |
+
+Through the server the chain runs in a workspace of its own, gives back what it wrote and why it stopped, and delivers
+nothing. Over HTTP the server does not start without a token.
+
 ## A live run
 
 The "Chain, live" workflow runs this chain on the example PRD in `example/prd.md`, on the real model, one or three times.

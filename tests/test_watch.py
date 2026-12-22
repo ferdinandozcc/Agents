@@ -109,4 +109,4 @@ def test_a_call_to_the_mcp_server_is_untrusted_input(monkeypatch):
     call("status_report", "x" * srv.MAX_TASK_CHARS)
     assert made == ["status_report"]
     names = sorted(t.name for t in asyncio.run(srv.server.list_tools()))
-    assert names == ["list_agents", "run_agent"]                 # no tool that approves, flips the switch or delivers
+    assert names == ["list_agents", "run_agent", "run_flow"]     # no tool that approves, flips the switch or delivers

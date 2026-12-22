@@ -1,0 +1,313 @@
+{
+  "name": "Release chain: PRD to stories to release notes, approved by a person",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "8994cafd-3012-528f-ad8e-65440474de74",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3a209a7d-debb-52e5-bd68-439bd8aba27e",
+              "name": "document",
+              "type": "string",
+              "value": "# PRD: saved carts (a fictional shop)\n\n- FR-1: A signed-in shopper can save the current cart and give it a name.\n- FR-2: A saved cart is kept for 30 days and then removed.\n"
+            },
+            {
+              "id": "d2ab4111-6ca5-5082-9594-bbc5971833c9",
+              "name": "shipped",
+              "type": "array",
+              "value": "[\"all\"]"
+            },
+            {
+              "id": "1cca4073-6d08-5571-b658-fde18f7bd8d6",
+              "name": "version",
+              "type": "string",
+              "value": "1.0"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "00636cd8-e6b9-522d-b077-18d8ce1b5f8e",
+      "name": "The PRD and what shipped",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ],
+      "notes": "Replace the example PRD with your own, from a form, a file or your tracker. Each requirement needs an id (FR-1)."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8000/flows/release",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ document: $json.document, shipped: $json.shipped, version: $json.version }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 300000
+        }
+      },
+      "id": "b8a5ab09-09a3-52b3-8b35-4cbd68e83b9e",
+      "name": "Run the release chain",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "notes": "Needs a Header Auth credential: name Authorization, value Bearer followed by the server's token. The token is never written in this file."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9bf26a91-431d-5c40-91a7-4c6a4d3de448",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "done",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5183475e-0e9e-5422-8ffd-f44ef3f1a135",
+      "name": "Did the chain finish?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resume": "form",
+        "formTitle": "Release notes to approve",
+        "formDescription": "=Read the trace first, then the notes.\n\n{{ $json.documents['release/trace.md'] }}\n\n---\n\n{{ $json.documents['release/notes.md'] }}",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Decision",
+              "fieldType": "dropdown",
+              "requiredField": true,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Approve"
+                  },
+                  {
+                    "option": "Reject"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Your name",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2e976e45-a951-5c46-81cb-11fa08b34ebe",
+      "name": "Wait for a person to approve",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        -120
+      ],
+      "webhookId": "fbed501d-09de-5fbc-9769-b6f48e2d9f52",
+      "notes": "Nothing after this node runs until a person opens the form and decides."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "87c14827-67a9-5aab-93e8-1bac7c2bbc09",
+              "leftValue": "={{ $json.Decision }}",
+              "rightValue": "Approve",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "83912253-45fc-56ab-bde5-e36c8a26092b",
+      "name": "Approved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1100,
+        -120
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "1bbf21fc-a258-5dfa-85bf-046fe29fad6f",
+      "name": "Post the notes where your team reads them",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1320,
+        -220
+      ],
+      "notes": "Replace this with your own node (a tracker, a chat channel, an email). The notes are in the output of 'Run the release chain', under documents['release/notes.md']."
+    },
+    {
+      "parameters": {},
+      "id": "4cb9255b-0b5c-5a0a-8d50-1cc36a8c1895",
+      "name": "Rejected: nothing is posted",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1320,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "=The release chain stopped: {{ $json.reason }}"
+      },
+      "id": "f9e23e2f-cbd3-5c53-b405-a0176449f579",
+      "name": "The chain stopped, and says why",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        880,
+        120
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "The PRD and what shipped",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "The PRD and what shipped": {
+      "main": [
+        [
+          {
+            "node": "Run the release chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run the release chain": {
+      "main": [
+        [
+          {
+            "node": "Did the chain finish?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Did the chain finish?": {
+      "main": [
+        [
+          {
+            "node": "Wait for a person to approve",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "The chain stopped, and says why",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for a person to approve": {
+      "main": [
+        [
+          {
+            "node": "Approved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved?": {
+      "main": [
+        [
+          {
+            "node": "Post the notes where your team reads them",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rejected: nothing is posted",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
