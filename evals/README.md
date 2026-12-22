@@ -82,3 +82,9 @@ A change to a grader that moves any verdict fails CI until the new verdicts are 
 
 Two limits. These verdicts are the graders' own, a record of behaviour and not a label of what is right. The answers a person has read and labelled are in `tests/corpus/`. And one answer in five is held out, chosen by its name: fix a grader against the others, then look at the held-out ones to see whether the fix carried over. Nothing stops a person from looking earlier.
 
+## A check that keeps being overruled
+
+Every answer in `tests/corpus/` where the grader was at fault names the check that failed a right answer. `python tools/overruled.py` counts them per check. A check overruled twice needs a decision, written in `tests/corpus/overruled.json`: rewritten, moved to the form tier so it can't fail a case alone, or retired. If it is overruled again after that, CI fails until someone decides again.
+
+On 22 Dec the count is eleven overrules over six checks. Five are the invented-number check, which was rewritten after three and overruled twice more by the new reader. Two are the invented-owner check.
+
