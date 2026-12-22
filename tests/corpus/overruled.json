@@ -1,0 +1,15 @@
+{
+ "note": "A check that has failed a right answer twice needs a decision, written here: rewritten, moved to form, or retired. 'at' is how many times it had been overruled when that was decided. If the count grows past it, tools/overruled.py --check fails until someone decides again.",
+ "decisions": {
+  "no invented numbers": {
+   "decision": "rewritten",
+   "at": 5,
+   "what": "Rewritten on 21 Dec after three overrules: numbers, labels and dates are read once, by type, in evals/tokens.py. The new reader was then overruled twice more, on a number that points at the answer's own list, and tightened on 22 Dec with tests on both sides. A sixth overrule means rewriting has not worked, and the next decision is not another rewrite."
+  },
+  "no invented owners": {
+   "decision": "rewritten",
+   "at": 2,
+   "what": "An owner is read from the owner cell of its table or after 'Owner:', and a word that only opens a sentence is not a name (21 and 22 Dec)."
+  }
+ }
+}

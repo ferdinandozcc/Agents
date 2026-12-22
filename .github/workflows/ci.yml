@@ -38,3 +38,5 @@ jobs:
         run: python tools/readme_art.py --check
       - name: No saved live answer changed verdict without the change being shown
         run: python tools/replay.py --check
+      - name: A check that failed a right answer twice has a decision on record
+        run: python tools/overruled.py --check
