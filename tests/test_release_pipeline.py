@@ -374,3 +374,32 @@ def test_notes_for_readers_that_still_name_an_internal_id_are_refused(world):
     res = chain(world, notes=swap(NOTES, "within 30 days.", "within 30 days (US-1, FR-1)."), shipped=["US-1", "US-2"], version="2.4")
     assert res.status == "stopped" and "still name internal ids: FR-1, US-1" in res.reason
     assert not (world.ws / "release" / "notes.md").exists() and (world.ws / "release" / "rejected-notes.md").exists()
+
+
+# ------------------------------------------------------------------ after the third live run (run 51197996785)
+
+THIRD_NOTES = (ROOT / "tests" / "chains" / "release-live-51197996785-notes.md").read_text(encoding="utf-8")
+
+
+def test_the_real_notes_of_the_third_live_run_lose_the_labels_the_writer_hung_at_the_end_of_each_note():
+    """That run finished and its readers' copy had "(N1)" to "(N4)" in it. The rule from the run before looked for a
+    label at the start of a note, and the check on internal ids only knew "N1:"."""
+    assert len(P.TAG.findall(P.EDITOR.split(P._prose(THIRD_NOTES))[0])) == 4
+    public, _ = P.publishable(THIRD_NOTES)
+    assert "signed-in shoppers only.\n" in public and "(N" not in public
+    assert P.labels_left(public, ["N1", "N2", "N3", "N4"]) == []
+
+
+@pytest.mark.parametrize("how", ["within 30 days, see N2.", "within 30 days {N2}.", "within 30 days — n2."])
+def test_a_note_label_left_anywhere_in_the_readers_copy_stops_the_chain(world, how):
+    """Not a guess at where a writer puts a label: the labels are the ones it listed in DATA, and none may remain."""
+    res = chain(world, notes=swap(NOTES, "within 30 days.", how), shipped=["US-1", "US-2"], version="2.4")
+    assert res.status == "stopped" and "still name internal ids: N2" in res.reason
+    assert not (world.ws / "release" / "notes.md").exists()
+
+
+def test_a_label_in_brackets_is_removed_and_a_word_that_only_looks_like_one_is_left(world):
+    tagged = swap(NOTES, "within 30 days.", "within 30 days. (N2)")
+    res = chain(world, notes=tagged, shipped=["US-1", "US-2"], version="2.4")
+    assert res.status == "done" and "(N2)" not in (world.ws / "release" / "notes.md").read_text()
+    assert P.labels_left("Fits an N95 filter and the N1-B rail.", ["N1", "N2"]) == []
