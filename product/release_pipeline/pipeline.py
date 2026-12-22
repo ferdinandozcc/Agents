@@ -44,6 +44,8 @@ STORIES_FILE, NOTES_FILE, TRACE_FILE = "release/stories.md", "release/notes.md",
 AS_WRITTEN = "release/notes-as-written.md"       # the writer's whole answer, with its labels and its notes for the editor
 EDITOR = re.compile(r"^[ \t]*(?:#+[ \t]*)?(?:\*\*)?Notes for the editor\b.*$", re.I | re.M)
 LABEL = re.compile(r"^([ \t]*(?:[-*][ \t]+)?(?:#+[ \t]*)?(?:\*\*)?)N\d{1,2}:[ \t]*", re.M)
+# a label the writer hung on a note, in brackets: "(N1)", "[N2]", "(N1, N2)"
+TAG = re.compile(r"[ \t]*[(\[][ \t]*N\d{1,2}(?:[ \t]*,[ \t]*N\d{1,2})*[ \t]*[)\]]")
 INTERNAL = re.compile(r"(?<![\w-])((?:US|FR|NFR|REQ)-?\d{1,3}|N\d{1,2}(?=:))(?![\w-]*\d)", re.I)
 REJECTED = "release/rejected-{}.md"               # an answer the chain refused, kept for a person to read, never delivered
 NAME = "release_pipeline"
@@ -124,7 +126,16 @@ def publishable(noted: str) -> tuple[str, str]:
     body = _prose(noted)
     m = EDITOR.search(body)
     public, editor = (body[:m.start()], body[m.end():]) if m else (body, "")
-    return LABEL.sub(r"\1", public).strip() + "\n", editor.strip()
+    public = TAG.sub("", LABEL.sub(r"\1", public))
+    return public.strip() + "\n", editor.strip()
+
+
+def labels_left(public: str, notes: list[str]) -> list[str]:
+    """The note labels of this answer that are still in the readers' copy, wherever they sit. The labels are known:
+    they are the ones the writer listed in its DATA block. So this does not guess where a writer may put one. In the
+    third live run the writer closed each note with "(N1)", which the first rule, written for "N1:" at the start of
+    a note, did not look for, and the readers' copy carried four labels."""
+    return [n for n in notes if re.search(rf"(?<![\w-]){re.escape(n)}(?![\w-])", public, re.I)]
 
 
 def requirement_ids(prd: str) -> list[str]:
@@ -289,6 +300,7 @@ def run(prd_path: str, *, shipped: list[str] | None = None, version: str = "next
     res.unmentioned = [s for s in ship if s not in told]
     public, editor = publishable(noted)
     internal = sorted({m.group(1).upper() for m in INTERNAL.finditer(public)})
+    internal = sorted(set(internal) | {n.upper() for n in labels_left(public, list(notes))})
     if internal:
         return stop(f"the notes for readers still name internal ids: {', '.join(internal)}")
 
