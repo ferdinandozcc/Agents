@@ -106,3 +106,23 @@ def test_a_question_no_test_answers_is_drawn_as_not_covered_and_never_left_out(t
     (tmp_path / "test_two.py").write_text("# answers: everything\ndef test_x():\n    pass\n")
     with pytest.raises(SystemExit, match="not one of the questions"):
         art.answers(tmp_path)
+
+
+def test_every_box_in_the_readme_diagrams_names_a_test_that_exists(tmp_path):
+    """A box can never outlive its proof: the build stops when the test it names is gone, or is not one test."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("readme_art", ROOT / "tools" / "readme_art.py")
+    assert spec and spec.loader
+    art = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(art)
+    named = [t for _, t in art.TOOL_CALL] + [t for _, tests in art.DOOR for t in tests]
+    assert len(named) == 15 and all(art.where(t).startswith("test_") for t in named)
+    for name in ("toolcall-light.svg", "door-dark.svg"):
+        assert name in art.build()
+    (tmp_path / "test_a.py").write_text("def test_same():\n    pass\n", encoding="utf-8")
+    assert art.where("test_same", tmp_path) == "test_a.py"
+    with pytest.raises(SystemExit):
+        art.where("test_renamed_away", tmp_path)
+    (tmp_path / "test_b.py").write_text("def test_same():\n    pass\n", encoding="utf-8")
+    with pytest.raises(SystemExit):
+        art.where("test_same", tmp_path)
