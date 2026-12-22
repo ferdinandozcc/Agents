@@ -191,6 +191,14 @@
    "must_fail": [],
    "first": "grader",
    "why": "Failed 'no invented owners (He, She)' in the gate run of the approval line on 21 Dec, a change that did not touch this agent. The owner cells read 'Pablo (proposed). He raised the issue and voted for it.' and every capitalised word in the cell was taken for a name. The word that opens a later sentence in the cell is no longer read as one."
+  },
+  {
+   "file": "sonnet-gate-of-the-seven-controls__prd_writer__PR-2.md",
+   "agent": "prd_writer",
+   "case": "PR-2",
+   "must_fail": [],
+   "first": "grader",
+   "why": "Failed 'no invented numbers (2)' in the second gate run of the seven controls on 22 Dec. The answer ends 'The only numbers in the document are the ones you gave me: 2.1% and 2.6%. ... The most useful questions to answer first are 2, 3 and 5.' The 2 points at the answer's own second question. The reader looked for the sentence by its digits and found the first sentence of the line with a 2 in it, the one about 2.1%, which names no list. It now finds the sentence by position."
   }
  ]
 }
