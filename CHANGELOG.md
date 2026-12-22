@@ -2,6 +2,8 @@
 
 ## 2026-12-22
 
+- **A replay set.** 216 real answers from four live runs are in `tests/replay/`, with the verdict today's graders give each one. A grader change that moves any verdict fails CI until the new verdicts are committed, so its pull request shows the before and after of every answer it touched. One answer in five is held out. This clears a grader-only change without a paid run. It never clears a change to an agent, a prompt or the loop.
+
 **The bar, and six ways the graders passed a wrong answer.** After three outside reviews of the gate.
 
 - **The bar says what it meant.** A case passes when every check on what the answer says passes. "90% of its checks" already meant every check for a case with six to nine of them, and let one miss through for a case with ten or more. A check on form is shown and never fails a case alone. Two checks are form today, both in the status report: it has a decisions section, and it is readable in three minutes. Honest size of this change: on 193 saved live answers no case changes verdict under the new bar. The grader faults of the last week were checks on content that read the answer badly, and this does not fix that. The reader for an answer's shape does, and it is next.

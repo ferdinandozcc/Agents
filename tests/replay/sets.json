@@ -1,0 +1,34 @@
+[
+ {
+  "set": "haiku-2026-12-21-one-run",
+  "run": "50772963877",
+  "model": "claude-haiku-5-5",
+  "what": "Live evals, every case once",
+  "answers": 23,
+  "link": "https://github.com/ferdinandozcc/Agents/actions/runs/50772963877"
+ },
+ {
+  "set": "haiku-2026-12-21-three-runs",
+  "run": "50784713851",
+  "model": "claude-haiku-5-5",
+  "what": "Live evals, every case three times",
+  "answers": 69,
+  "link": "https://github.com/ferdinandozcc/Agents/actions/runs/50784713851"
+ },
+ {
+  "set": "sonnet-2026-12-22-three-runs",
+  "run": "51058158486",
+  "model": "claude-sonnet-5-5",
+  "what": "Live evals, every case three times, before the rule on pasted material",
+  "answers": 93,
+  "link": "https://github.com/ferdinandozcc/Agents/actions/runs/51058158486"
+ },
+ {
+  "set": "sonnet-2026-12-22-gate",
+  "run": "51063443313",
+  "model": "claude-sonnet-5-5",
+  "what": "Evals on prompt change, started by a person, every case once",
+  "answers": 31,
+  "link": "https://github.com/ferdinandozcc/Agents/actions/runs/51063443313"
+ }
+]

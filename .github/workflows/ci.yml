@@ -36,3 +36,5 @@ jobs:
         run: python tools/build_demo.py --check
       - name: README images match the code
         run: python tools/readme_art.py --check
+      - name: No saved live answer changed verdict without the change being shown
+        run: python tools/replay.py --check
