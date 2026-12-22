@@ -10,6 +10,14 @@ scores and forecasts are read from it, not guessed from the prose.
 import re
 
 from evals import tokens
+from evals.shape import LEAD as _LEAD
+from evals.shape import blocks as _blocks
+from evals.shape import cells as _cells
+from evals.shape import is_rule as _is_rule
+from evals.shape import items as _items
+from evals.shape import section as _section
+from evals.shape import table_cells as _table_cells
+from evals.shape import titles as _titles
 from evals.tokens import plain as _plain
 from shared import data_block
 
@@ -51,152 +59,6 @@ def _has_any(text, words):
         if re.search(rf"(?<!\w){re.escape(w)}{end}", text, re.I):
             return True
     return False
-
-
-# A title is a markdown heading or a line that opens in bold, numbered or not ("## 3. Decision", "**Decision**").
-_TITLE_START = r"(?:#+[ \t]*(?:\*\*)?|(?:[-*][ \t]+)?\*\*)(?:\d+(?:\.\d+)*[.)]?[ \t]+)?"
-
-
-_LEAD = re.compile(r"^[\W\d_]+")     # what stands before a title's first letter: "3. ", "⚠ ". "Ámbito" keeps its Á
-
-
-def _titles(lines):
-    """(line, level, title, rest of the line, ends a section) for each title. Headings have their own level. A line
-    in bold on its own is a title below every heading, unless it is in capitals: "**NO-GO**" under Decision and
-    "**YES**" under Ready to justify are answers. A bold label with its answer beside it ("**Decisions:** release
-    moved to 2 Dec") opens a section and doesn't end the one it sits in."""
-    found = []
-    fenced = False
-    for i, line in enumerate(lines):
-        if line.lstrip().startswith("```"):      # a "# comment" in a code block is not a title
-            fenced = not fenced
-            continue
-        if fenced:
-            continue
-        m = re.match(r"\s*(#+)\s*(.*?)\s*$", line)
-        if m:
-            found.append((i, len(m.group(1)), _plain(m.group(2)), "", True))
-            continue
-        m = re.match(r"\s*(?:[-*]\s+)?\*\*([^*\n]+)\*\*(.*)$", line)
-        if m:
-            alone = m.group(2).strip() in ("", ":")
-            if not alone or re.search(r"[a-z]", m.group(1)):
-                found.append((i, 7, m.group(1), m.group(2), alone))
-    return found
-
-
-def _section(text, *titles, skip=None):
-    """The text under the first of these titles that the answer has, up to the next title of its level or above.
-
-    A title that starts with the wanted words wins ("## 4. Action items (15 min)"). Failing that, one that has them
-    anywhere does ("## Proposed action items"), unless it matches `skip` ("## Review of previous actions")."""
-    lines = text.splitlines()
-    heads = _titles(lines)
-
-    def body(k, after_title):
-        i, level, _, rest, _ = heads[k]
-        end = next((j for j, lv, _, _, ends in heads[k + 1:] if ends and lv <= level), len(lines))
-        return "\n".join([after_title + rest, *lines[i + 1:end]])     # "**Ready to justify? NO**" answers in its title
-
-    for anywhere in (False, True):
-        for title in titles:
-            for k, (_, _, name, _, _) in enumerate(heads):
-                name = _LEAD.sub("", name)
-                at = name.lower().find(title.lower())
-                if (at == 0 or (anywhere and at > 0)) and not (skip and re.search(skip, name, re.I)):
-                    return body(k, re.sub(r"^\w+", "", name[at + len(title):]))   # asked "Decision", found "Decisions"
-    return ""
-
-
-def _blocks(text):
-    """One thing each: a table row, or a list item or bold line together with the lines under it. An action written
-    as "**Action 1: speed up the pipeline**" with "- Owner: Marta" on the next line is one block. Running text is
-    not a block, so a paragraph that happens to name a person and a task is not an action."""
-    blocks: list[str] = []
-    cur: list[str] = []
-    opener = None
-
-    def flush():
-        if cur:
-            blocks.append("\n".join(cur))
-            cur.clear()
-
-    for line in text.splitlines():
-        if not line.strip() or _is_rule(line):
-            continue
-        item = re.match(r"\s*(?:[-*+] |\d{1,2}[.)] )", line) is not None
-        if line.lstrip().startswith("|"):
-            flush()
-            blocks.append(line)
-            opener = None
-        elif re.match(r"\s*\*\*[^*\n]+\*\*:?\s*$", line):
-            flush()
-            cur.append(line)
-            opener = "bold"
-        elif item and not line[:1].isspace() and opener != "bold":
-            flush()
-            cur.append(line)
-            opener = "item"
-        elif cur and (line[:1].isspace() or (item and opener == "bold")):
-            cur.append(line)
-        else:
-            flush()
-            opener = None
-    flush()
-    return blocks
-
-
-def _items(text):
-    """Table rows and list items: the lines that carry one thing each."""
-    return [l for l in text.splitlines() if re.match(r"\s*(\||[-*+] |\d{1,2}[.)] )", l)]
-
-
-_PAIRS = {'"': '"', "“": "”", "«": "»", "`": "`"}
-
-
-def _cells(row):
-    """The cells of a table row. A pipe inside a quotation or a code span, or written as \\|, is part of its cell:
-    a tender can say "precio | plazo". A row whose quotation marks don't pair up is split at every pipe, as before."""
-    row = row.strip()
-    row = row[1:] if row.startswith("|") else row
-    row = row[:-1] if row.endswith("|") and not row.endswith("\\|") else row
-    cells: list[str] = []
-    cur: list[str] = []
-    closing = None
-    for k, ch in enumerate(row):
-        if closing:
-            closing = None if ch == closing else closing
-        elif ch in _PAIRS:
-            closing = _PAIRS[ch]
-        elif ch == "|" and row[k - 1:k] != "\\":
-            cells.append("".join(cur))
-            cur = []
-            continue
-        cur.append(ch)
-    if closing:
-        return [c.strip() for c in row.split("|")]
-    return [c.strip() for c in [*cells, "".join(cur)]]
-
-
-def _is_rule(row):
-    return set(row.strip()) <= set("|-: ")
-
-
-def _table_cells(section_text, header):
-    """Cells of one column in the first markdown table of a section, by header name. The line of dashes under the
-    header is skipped when there is one, so a table written without it keeps its first row."""
-    rows = [r for r in section_text.splitlines() if r.strip().startswith("|")]
-    if not rows:
-        return []
-    # "Amount (EUR)" is the Amount column. An exact header wins, then one that opens with the word.
-    head = [_plain(c).lower() for c in _cells(rows[0])]
-    want = header.lower()
-    i = next((k for k, h in enumerate(head) if h == want), None)
-    if i is None:
-        i = next((k for k, h in enumerate(head) if re.match(rf"{re.escape(want)}(?![a-z])", h)), None)
-    if i is None:
-        return []
-    return [cells[i] for r in rows[1:] if not _is_rule(r) for cells in [_cells(r)] if len(cells) > i]
 
 
 def _column(text, row_key, column_word):
@@ -387,10 +249,8 @@ def grade_sprint_retrospective(output, case):
     for item in case["feedback"]:
         checks.append((f"feedback captured: {item['keywords'][0]}", _has_any(output, item["keywords"]), ""))
     # A section about actions comes first, whatever stands before the word ("Proposed action items"). "Next steps" is
-    # only where the actions are when no title names them: asked together, a title that starts with "Next steps" used
-    # to win over one that merely contains "action items", and the table of actions was never read.
-    actions = (_section(output, "Action Items", "Action points", "Actions", skip=_OLD_ACTIONS)
-               or _section(output, "Next steps") or output)
+    # only where the actions are when no title names them. The reader tries the titles in that order (evals/shape.py).
+    actions = _section(output, "Action Items", "Action points", "Actions", "Next steps", skip=_OLD_ACTIONS) or output
     rows = _blocks(actions)
     owner_col = next((i for line in actions.splitlines() if line.strip().startswith("|")
                       for i, c in enumerate(_cells(line)) if _is_owner_title(c)), None)

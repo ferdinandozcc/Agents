@@ -18,7 +18,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from evals import tokens
+from evals import shape, tokens
 from evals.graders import GRADERS, Form, Hard
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -176,7 +176,8 @@ def main():
                 every_run_ok[key] = every_run_ok.get(key, True) and met
                 per_case.append({"agent": agent, "case": case["id"], "run": run, "passed": ok, "total": len(checks),
                                  "met_the_bar": met, "failed": [str(n) for n, p, _ in checks if not p],
-                                 "form_only": [str(n) for n, p, _ in checks if not p and isinstance(n, Form)]})
+                                 "form_only": [str(n) for n, p, _ in checks if not p and isinstance(n, Form)],
+                                 "shape": shape.problems(output)})
                 rows.append((agent, label, ok, len(checks), [f"{n} {('(' + d + ')') if d else ''}".strip() for n, p, d in checks if not p]))
     rate = passed / total if total else 0
     lines = [f"# Eval results ({'live' if args.live else 'reference outputs'}), {datetime.now():%Y-%m-%d %H:%M}", "",
@@ -190,6 +191,11 @@ def main():
         lines += [f"Below the bar: {', '.join(missed)}."]
     if skipped:
         lines += [f"Not graded, no reference answer: {', '.join(skipped)}."]
+    unread = [(r["agent"], r["case"], r["run"], why) for r in per_case for why in r["shape"]]
+    if unread:
+        # Not a verdict. A failed check on one of these answers is looked at before it is believed.
+        lines += ["", "**The reader could not make sense of part of these answers:**", ""]
+        lines += [f"- {agent} {case}, run {run}: {why}" for agent, case, run, why in unread]
     pass_k = sum(every_run_ok.values()) / len(every_run_ok) if every_run_ok else 0
     if repeat > 1:
         lines += [f"pass^{repeat}: {sum(every_run_ok.values())}/{len(every_run_ok)} cases ({pass_k:.0%}) met the bar in all "

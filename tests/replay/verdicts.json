@@ -258,7 +258,10 @@
    "communication plan by audience"
   ],
   "held_out": true,
-  "met": false
+  "met": false,
+  "shape": [
+   "the table on line 98 has 4 titles and a row with 2 cells (row 4: **4. Prepare the floor** | T-2 to T0)"
+  ]
  },
  "haiku-2026-12-21-three-runs/change_management_planner/CM-1-run-3.md": {
   "failed": [],

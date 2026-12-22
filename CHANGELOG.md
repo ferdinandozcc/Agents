@@ -2,6 +2,9 @@
 
 ## 2026-12-22
 
+- **One reader for an answer's shape.** Titles, sections, tables, list items and code fences are read in `evals/shape.py`, once, and `tests/test_shape.py` checks the reading itself against answers written out by hand, apart from any grader. Moving the code changed no verdict on the 216 saved answers. The first of those tests then found a fault in the reader: asked for "Action items" or, failing that, "Next steps", it took a closing "Next steps" section over "Proposed action items". That is the fault that failed a right answer in a paid run on 22 Dec and was patched in one grader only. It is fixed in the reader, for every grader, and the patch is gone.
+- **The reader says what it could not make sense of**: a table row with the wrong number of cells, a code fence never closed, a table with no line of dashes. The run summary and the replay verdicts show it next to the checks. It is not a verdict. One of the 216 saved answers has such a problem, an answer cut off inside a table.
+
 - **A replay set.** 216 real answers from four live runs are in `tests/replay/`, with the verdict today's graders give each one. A grader change that moves any verdict fails CI until the new verdicts are committed, so its pull request shows the before and after of every answer it touched. One answer in five is held out. This clears a grader-only change without a paid run. It never clears a change to an agent, a prompt or the loop.
 - **Two pictures in the README where every box is a test.** The path of one tool call in five steps, and what is checked at the door and inside the loop. A box has a short title and, under it, the name of the test that proves it, read from the test files. If that test is renamed or deleted, the build stops.
 
