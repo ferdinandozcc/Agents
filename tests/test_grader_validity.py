@@ -469,8 +469,8 @@ def test_a_change_to_any_shared_file_starts_the_gate_for_every_agent():
     """Only base_agent.py and tools.py counted, so a change to any other shared file picked no agent and the gate job
     was skipped, which a pull request shows as nothing wrong."""
     workflow = (ROOT / ".github" / "workflows" / "evals-on-prompt-change.yml").read_text()
-    pick = re.search(r"grep -qE '\^\(([^)]*)\)'", workflow)
-    assert pick and set(pick.group(1).split("|")) == {"shared/", "evals/"}
+    pick = re.search(r're\.match\(r"\(([^)]*)\)"', workflow)   # run against real paths in tests/test_gate_workflow.py
+    assert pick and {"shared/", "evals/"} <= set(pick.group(1).split("|"))
     assert "AGENT_TRACE_DIR" in workflow
 
 

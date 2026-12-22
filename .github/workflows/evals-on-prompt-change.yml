@@ -1,6 +1,9 @@
-# When a pull request changes an evaluated agent, run that agent's live evals and block the merge
-# if they regress. Prompts are code: a reworded prompt can start inventing numbers, and this is
-# where that gets caught, before a human reviewer has to spot it.
+# A change to an evaluated agent, the shared loop, the evals, the catalog or this gate needs live evals before it
+# merges. Prompts are code: a reworded prompt can start inventing numbers, and this is where that gets caught.
+#
+# A pull request never spends. It works out which agents the change touches and marks the commit red with what
+# the live run would cost at most. A person starts the run (Actions, this workflow, Run workflow, the branch), and
+# only that run can turn the mark green. Until 22 Dec every push to such a pull request started a paid run by itself.
 name: Evals on prompt change
 on:
   pull_request:
@@ -8,67 +11,195 @@ on:
       - "**/agent.py"
       - "shared/**"
       - "evals/**"
-      - "!evals/**/*.md"            # a docs-only change to evals/ calls no model
+      - "!evals/**/*.md"            # a docs-only change to evals/ needs no live run
+      - "catalog.json"              # decides which agents are evaluated
+      - ".github/workflows/evals-on-prompt-change.yml"   # the gate itself
+  workflow_dispatch:                # the only way a paid run starts here: a person, on the branch to judge
 
 permissions:
   contents: read
-  pull-requests: read
+  statuses: write                   # the red or green mark on the commit
+
+concurrency:
+  group: evals-on-prompt-change-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false         # a paid run that started is allowed to finish
+
+env:
+  HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+  BASE_REF: ${{ github.base_ref || github.event.repository.default_branch }}
+  MARK: "live evals (a person starts them)"
+  GH_TOKEN: ${{ github.token }}
+  # Spend cap per agent run. The loop stops before the next model call once a run reaches it, so the worst case
+  # for one live run is the number of cases times this. The pull request job prints that number.
+  AGENT_MAX_COST_USD: "0.25"
+  # Claude Sonnet 5.5 list prices, the same as live-evals.yml (checked 12 Dec 2026).
+  AGENT_PRICE_IN: "2"
+  AGENT_PRICE_OUT: "10"
+  AGENT_CACHE_READ_FACTOR: "0.05"
 
 jobs:
   changed:
+    name: Which evaluated agents does this change touch?
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     outputs:
       agents: ${{ steps.pick.outputs.agents }}
+      cases: ${{ steps.pick.outputs.cases }}
+      worst: ${{ steps.pick.outputs.worst }}
     steps:
       - uses: actions/checkout@v7
         with: { fetch-depth: 0 }
       - id: pick
-        name: Which evaluated agents does this PR touch?
+        name: Agents, cases and the most a live run could cost
         run: |
-          files=$(git diff --name-only origin/${{ github.base_ref }}...HEAD)
-          # A change to anything shared or to the evals affects every evaluated agent. Until 21 Dec only two shared
-          # files counted, so a change to any other one picked no agent and the gate below was skipped.
-          if echo "$files" | grep -qE '^(shared/|evals/)'; then
-            agents=$(python3 -c "import json;print(' '.join(r['id'] for r in json.load(open('catalog.json')) if r['tested']=='evaluated'))")
-          else
-            agents=$(python3 -c "
-          import json,sys
-          changed=set(sys.argv[1:])
-          print(' '.join(r['id'] for r in json.load(open('catalog.json')) if r['tested']=='evaluated' and r['path'] in changed))" $files)
+          git diff --name-only "origin/$BASE_REF...HEAD" > changed.txt
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os, re
+          from pathlib import Path
+          changed = set(Path("changed.txt").read_text().split())
+          evaluated = [r for r in json.load(open("catalog.json")) if r["tested"] == "evaluated"]
+          # Anything shared, the evals, the catalog or this gate affects every evaluated agent.
+          everything = any(re.match(r"(shared/|evals/|catalog\.json$|\.github/workflows/evals-on-prompt-change\.yml$)", f)
+                           and not re.match(r"evals/.*\.md$", f) for f in changed)
+          agents = [r["id"] for r in evaluated if everything or r["path"] in changed]
+          cases = sum(len(json.load(open(f"evals/cases/{a}.json"))) for a in agents)
+          print("agents=" + " ".join(agents))
+          print(f"cases={cases}")
+          print(f"worst={cases * float(os.environ['AGENT_MAX_COST_USD']):.2f}")
+          PY
+      - name: Say it in the summary
+        env:
+          AGENTS: ${{ steps.pick.outputs.agents }}
+          CASES: ${{ steps.pick.outputs.cases }}
+          WORST: ${{ steps.pick.outputs.worst }}
+        run: |
+          {
+            echo "Evaluated agents touched: ${AGENTS:-none}"
+            echo
+            echo "Cases: $CASES. A live run costs at most $WORST USD ($AGENT_MAX_COST_USD per case)."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  ask-a-person:
+    name: Mark the commit until a person has run the live evals
+    needs: changed
+    if: github.event_name == 'pull_request' && needs.changed.outputs.agents != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CASES: ${{ needs.changed.outputs.cases }}
+      WORST: ${{ needs.changed.outputs.worst }}
+    steps:
+      - name: Red mark, unless a live run already passed on this exact commit
+        run: |
+          passed=$(gh api "repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA/statuses?per_page=100" \
+                     --jq "[.[] | select(.context == \"$MARK\")][0].state // \"none\"")
+          if [ "$passed" = "success" ]; then
+            echo "A live run already passed on $HEAD_SHA. Nothing to do." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
           fi
-          echo "agents=$agents" >> "$GITHUB_OUTPUT"
-          echo "Evaluated agents touched: ${agents:-none}" >> "$GITHUB_STEP_SUMMARY"
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$HEAD_SHA" -X POST \
+            -f state=failure -f context="$MARK" \
+            -f description="Not run on this commit. $CASES cases, at most $WORST USD. Actions, Run workflow, this branch." \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/workflows/evals-on-prompt-change.yml" > /dev/null
+          {
+            echo "### This change needs live evals, and a person starts them"
+            echo
+            echo "Nothing was spent. The commit carries a red mark, \"$MARK\", until a live run passes on it."
+            echo
+            echo "To run them: Actions, Evals on prompt change, Run workflow, branch \`$GITHUB_HEAD_REF\`."
+            echo "$CASES cases, at most $WORST USD. A new commit needs a new run."
+          } >> "$GITHUB_STEP_SUMMARY"
 
   live-evals:
+    name: Live evals (paid, started by a person)
     needs: changed
-    if: needs.changed.outputs.agents != ''
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-      # Spend cap per agent run. The loop stops before the next model call once a run reaches it. With 23 cases the
-      # worst case for one gate run is 23 x 0.25 = 5.75 USD; a normal run costs a small fraction of that.
-      AGENT_MAX_COST_USD: "0.25"
-      # Claude Sonnet 5.5 list prices, the same as live-evals.yml (checked 12 Dec 2026).
-      AGENT_PRICE_IN: "2"
-      AGENT_PRICE_OUT: "10"
-      AGENT_CACHE_READ_FACTOR: "0.05"
+      AGENTS: ${{ needs.changed.outputs.agents }}
+      WORST: ${{ needs.changed.outputs.worst }}
       # One trace file per agent run, so the run summary can say what the gate cost.
       AGENT_TRACE_DIR: evals/results/traces
     steps:
+      - name: A run with nothing to judge is not a pass
+        if: env.AGENTS == ''
+        run: |
+          echo "::error::This branch changes no evaluated agent against $BASE_REF. For a free-standing run use the Live evals workflow."
+          exit 1
+      - name: No key is not a pass
+        if: env.ANTHROPIC_API_KEY == ''
+        run: |
+          echo "::error::ANTHROPIC_API_KEY is not available to this run, so nothing was judged."
+          exit 1
+      - name: The mark says a run is under way
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$HEAD_SHA" -X POST -f state=pending -f context="$MARK" \
+            -f description="Running, started by $GITHUB_ACTOR. At most $WORST USD." \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > /dev/null
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with: { python-version: "3.12", cache: pip }
       - run: pip install -e .
-      - name: Skip cleanly when the key isn't available (forks don't get secrets)
-        if: env.ANTHROPIC_API_KEY == ''
-        run: echo "No ANTHROPIC_API_KEY; live evals skipped." >> "$GITHUB_STEP_SUMMARY"
       - name: Live evals for the changed agents (gate - every case passes 90% of its checks, zero invented numbers or dates)
-        if: env.ANTHROPIC_API_KEY != ''
-        run: python -m evals.run --live --only ${{ needs.changed.outputs.agents }}
+        run: python -m evals.run --live --only $AGENTS
+      - name: What was run, kept with the results
+        if: always()
+        run: |
+          mkdir -p evals/results
+          {
+            echo "# Run record"
+            echo
+            echo "- Commit: $HEAD_SHA"
+            echo "- Branch: $GITHUB_REF_NAME, judged against $BASE_REF"
+            echo "- Started by: $GITHUB_ACTOR"
+            echo "- Run: $GITHUB_RUN_ID, attempt $GITHUB_RUN_ATTEMPT, $(date -u +%Y-%m-%dT%H:%MZ)"
+            echo "- Agents: $AGENTS"
+            echo "- Model: ${AGENT_MODEL:-the default in shared/base_agent.py at this commit}"
+            echo "- Spend cap per case: $AGENT_MAX_COST_USD USD, at most $WORST USD for the run"
+          } > evals/results/run-record.md
+          cat evals/results/run-record.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Runs that stopped at the spend cap are a cost finding, not a quality finding
+        if: always()
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import collections, json, os
+          from pathlib import Path
+          stops = collections.Counter()
+          for f in sorted(Path(os.environ["AGENT_TRACE_DIR"]).glob("*.jsonl")) if Path(os.environ["AGENT_TRACE_DIR"]).is_dir() else []:
+              for line in f.read_text().splitlines():
+                  if '"budget_stop"' in line:
+                      stops[json.loads(line)["agent"]] += 1
+          print()
+          if stops:
+              print("### Stopped at the spend cap")
+              print()
+              print("These runs ran out of budget before they finished. Their cases fail, and the failed checks below "
+                    "say nothing about the answer's quality. Read the cost first.")
+              print()
+              for agent, n in sorted(stops.items()):
+                  print(f"- {agent}: {n}")
+          else:
+              print("No run stopped at the spend cap.")
+          print()
+          PY
       - name: Results in the job summary
-        if: always() && env.ANTHROPIC_API_KEY != ''
+        if: always()
         run: cat evals/results/latest.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: The mark takes the verdict of this run
+        if: always() && env.AGENTS != ''
+        env:
+          VERDICT: ${{ job.status }}
+        run: |
+          state=failure; words="Failed or did not finish"
+          if [ "$VERDICT" = "success" ]; then state=success; words="Passed"; fi
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$HEAD_SHA" -X POST -f state="$state" -f context="$MARK" \
+            -f description="$words on this commit. Started by $GITHUB_ACTOR." \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > /dev/null
       - uses: actions/upload-artifact@v7
         if: always()
-        with: { name: eval-results, path: evals/results/ }
+        with:
+          # One artifact per run and attempt, so a later run never replaces an earlier one's answers.
+          name: eval-results-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evals/results/
