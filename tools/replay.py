@@ -23,6 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+from evals import shape  # noqa: E402
 from evals.run import cases, grade, met_the_bar  # noqa: E402
 
 REPLAY = ROOT / "tests" / "replay"
@@ -48,6 +49,9 @@ def verdicts(replay: Path = REPLAY) -> dict[str, dict]:
         checks = grade(agent, case, path.read_text(encoding="utf-8"))
         out[key] = {"met": met_the_bar(checks), "failed": sorted(str(n) for n, ok, _ in checks if not ok),
                     "held_out": held_out(key)}
+        unread = shape.problems(path.read_text(encoding="utf-8"))
+        if unread:                                # only where there is something to say, so a diff stays readable
+            out[key]["shape"] = unread
     return out
 
 
@@ -61,6 +65,8 @@ def differences(before: dict[str, dict], after: dict[str, dict]) -> list[str]:
         tag = " (held out)" if a["held_out"] else ""
         if b["met"] != a["met"]:
             lines.append(f"{key}{tag}: case {'met the bar' if b['met'] else 'failed'} -> {'meets the bar' if a['met'] else 'FAILS'}")
+        for why in sorted(set(b.get("shape", [])) ^ set(a.get("shape", []))):
+            lines.append(f"{key}{tag}: the reader {'now cannot make sense of' if why in a.get('shape', []) else 'now reads'}: {why}")
         for name in sorted(set(b["failed"]) ^ set(a["failed"])):
             lines.append(f"{key}{tag}: {name}: {'pass -> FAIL' if name in a['failed'] else 'fail -> pass'}")
     return lines

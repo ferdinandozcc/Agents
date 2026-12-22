@@ -64,6 +64,10 @@ The shared agent loop (`shared/base_agent.py`) is tested with a fake client: too
 
 Add an entry to `evals/cases/<agent>.json` and a good and bad reference under `evals/reference/<agent>/`. For a new kind of check, add it to the grader and make sure the bad reference fails it.
 
+## One reader for an answer's shape
+
+`evals/shape.py` reads an answer's titles, sections, tables, list items and code fences, and every grader asks it. `tests/test_shape.py` checks that reading against answers written out by hand, so a fault in the reader shows up there and not as a right answer failing a paid run. When the reader cannot make sense of part of an answer (a table row with the wrong number of cells, a code fence never closed), the run summary says so under the results. That line is not a verdict: it says where a check may have read the answer badly.
+
 ## Replay: what a grader change did, without paying for a run
 
 `tests/replay/` holds 216 real answers from four live runs, as the model wrote them. `sets.json` says which run each set is. `verdicts.json` holds what the graders said about each answer when it was last written.
