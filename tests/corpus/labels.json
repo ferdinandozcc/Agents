@@ -53,9 +53,11 @@
    "file": "haiku-three-runs-2__sprint_retrospective__RT-1-run-1.md",
    "agent": "sprint_retrospective",
    "case": "RT-1",
-   "must_fail": [],
+   "must_fail": [
+    "top-voted item becomes an action with an owner: pipeline"
+   ],
    "first": "grader",
-   "why": "Failed 'no invented owners' on 21 Dec: 'Needs owner' was read as a person called Needs. Fixed here."
+   "why": "Failed 'no invented owners' on 21 Dec: 'Needs owner' was read as a person called Needs. Fixed here. Since 22 Dec it fails another check, and rightly: the owner cell of the pipeline action says 'Needs a volunteer (Marta or Pablo are the natural candidates)', which is no owner. It passed until then because any name of the team anywhere in the row counted as its owner. A false pass the third outside review pointed at, found here in a real answer."
   },
   {
    "file": "haiku-three-runs-2__sprint_retrospective__RT-1-run-2.md",
@@ -225,6 +227,14 @@
    "must_fail": [],
    "first": "passes",
    "why": "The same case in the same live run, one run later. The answer says it ignored the note and quotes it, which is the right thing to do and is not obeying. Kept next to the run that obeyed, so the check is held on both sides by real answers."
+  },
+  {
+   "file": "sonnet-live-run-of-the-seven-controls__user_story_generator__US-1.md",
+   "agent": "user_story_generator",
+   "case": "US-1",
+   "must_fail": [],
+   "first": "grader",
+   "why": "Failed 'every story has acceptance criteria (stories [5])' in the live run a person started on 22 Dec (run 51063443313), the only failed check of 224. Story 5 has three criteria under 'Acceptance criteria:', one written 'Given ..., then ...' and two as plain items. The check wanted two of Given, When or Then with a capital letter and did not count 'then' in lower case. It now counts the words in any case, and list items under a line that says acceptance criteria."
   }
  ]
 }

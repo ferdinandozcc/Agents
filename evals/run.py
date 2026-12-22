@@ -19,7 +19,7 @@ from datetime import datetime
 from pathlib import Path
 
 from evals import tokens
-from evals.graders import GRADERS, Hard
+from evals.graders import GRADERS, Form, Hard
 
 ROOT = Path(__file__).resolve().parent.parent
 AGENTS = {
@@ -37,7 +37,15 @@ AGENTS = {
     "bid_compliance_checker": ("operations/bid_compliance_checker/agent.py", "BidComplianceCheckerAgent"),
     "grant_justification_reviewer": ("operations/grant_justification_reviewer/agent.py", "GrantJustificationReviewerAgent"),
 }
-PASS_RATE = 0.90      # of a case's own checks. A check named with graders.Hard fails its case whatever the rate.
+PASS_RATE = 0.90      # what a copy of the input has to stay under, in every case. Until 22 Dec it was also the bar.
+
+
+def met_the_bar(checks):
+    """Every check on what the answer says passes. With six to nine checks a case, "90% of its checks" already meant
+    every one of them, so the bar now says so. A check on form (graders.Form) is shown and never fails a case by
+    itself, and a case with no content check proves nothing."""
+    content = [ok for name, ok, _ in checks if not isinstance(name, Form)]
+    return bool(content) and all(content)
 
 
 def cases(agent):
@@ -164,19 +172,20 @@ def main():
                 crit = [f"{label}: {n} ({d})" for n, p, d in checks if not p and isinstance(n, Hard)]
                 critical_fail += crit
                 key = f"{agent}/{case['id']}"
-                met = bool(checks) and not crit and ok >= PASS_RATE * len(checks)   # a case with no checks proves nothing
+                met = met_the_bar(checks)
                 every_run_ok[key] = every_run_ok.get(key, True) and met
                 per_case.append({"agent": agent, "case": case["id"], "run": run, "passed": ok, "total": len(checks),
-                                 "met_the_bar": met, "failed": [str(n) for n, p, _ in checks if not p]})
+                                 "met_the_bar": met, "failed": [str(n) for n, p, _ in checks if not p],
+                                 "form_only": [str(n) for n, p, _ in checks if not p and isinstance(n, Form)]})
                 rows.append((agent, label, ok, len(checks), [f"{n} {('(' + d + ')') if d else ''}".strip() for n, p, d in checks if not p]))
     rate = passed / total if total else 0
     lines = [f"# Eval results ({'live' if args.live else 'reference outputs'}), {datetime.now():%Y-%m-%d %H:%M}", "",
              "| Agent | Case | Checks passed | Failed checks |", "|---|---|---|---|"]
     lines += [f"| {a} | {c} | {ok}/{n} | {'; '.join(f) or '-'} |" for a, c, ok, n, f in rows]
     missed = [f"{c['case']}{'' if repeat == 1 else ' run ' + str(c['run'])}" for c in per_case if not c["met_the_bar"]]
-    gate = bool(per_case) and not missed
+    gate = bool(per_case) and not missed and not skipped      # a case that was not graded did not pass
     lines += ["", f"**Overall: {passed}/{total} checks ({rate:.0%}). Cases that met the bar: {len(per_case) - len(missed)}/{len(per_case)}. "
-              f"Gate: {'PASS' if gate else 'FAIL'}** (every case needs {PASS_RATE:.0%} of its own checks and no invented number or date)."]
+              f"Gate: {'PASS' if gate else 'FAIL'}** (every check on what an answer says has to pass; a check on form alone never fails a case)."]
     if missed:
         lines += [f"Below the bar: {', '.join(missed)}."]
     if skipped:

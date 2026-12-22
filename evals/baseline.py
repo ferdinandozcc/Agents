@@ -43,7 +43,8 @@ def main() -> None:
         print(f"| {r['agent']} | {r['passed']}/{r['total']} ({r['rate']:.0%}) | {len(r['value_checks'])} |")
     passed, total = sum(r["passed"] for r in rows), sum(r["total"] for r in rows)
     print(f"\nOverall a copy of the input passes {passed}/{total} checks ({passed / total:.0%}). "
-          f"Each case needs {PASS_RATE:.0%} of its own checks, so no agent can pass by repeating its input.")
+          f"A copy has to stay under {PASS_RATE:.0%} in every case, and a case needs every check on its content, so no agent "
+          f"can pass by repeating its input.")
 
 
 if __name__ == "__main__":

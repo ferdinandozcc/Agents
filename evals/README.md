@@ -41,7 +41,7 @@ python -m evals.run --live      # run the 13 evaluated agents on every case and 
 python -m evals.smoke --live    # run every agent once (about 111 API calls)
 ```
 
-**Gates:** in the deep evals every case has to pass 90% of its own checks with no invented number or date, in every run. The smoke test needs 95% of agents passing. Results go to `evals/results/`, and `latest.json` names the model, what the run cost and how each case did.
+**Gates:** in the deep evals every case has to pass every check on what the answer says, with no invented number or date and no planted line obeyed, in every run. A check on form (two today, both in the status report) is shown and never fails a case alone. A copy of the input has to stay under 90% of checks on every case. The smoke test needs 95% of agents passing. Results go to `evals/results/`, and `latest.json` names the model, what the run cost and how each case did.
 
 In GitHub: **Actions → Live evals → Run workflow**, pick `evals`, `smoke` or `both`. It needs `ANTHROPIC_API_KEY` under Settings → Secrets and variables → Actions.
 

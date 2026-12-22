@@ -103,7 +103,7 @@ footer .in{padding-bottom:36px;color:var(--fz-muted);font-size:13.5px}
 <p class="scope">Short written procedures on one loop, not autonomous agents acting on their own. Cases and data are fictional. Nothing on this page calls a model.</p>
 <div class="stats">
  <div class="stat"><b>{{n_evaluated}} of {{n_agents}}</b><span>graded on every change. The rest have structural tests</span></div>
- <div class="stat"><b>{{floor_pct}}%</b><span>what a copy of the input passes ({{floor_passed}} of {{floor_total}} checks). The bar for each case is {{gate_pct}}%</span></div>
+ <div class="stat"><b>{{floor_pct}}%</b><span>what a copy of the input passes ({{floor_passed}} of {{floor_total}} checks). A case needs every check on its content. A copy must stay under {{gate_pct}}%</span></div>
  <div class="stat"><b>{{first_passed}} and {{last_passed}} of {{last_total}}</b><span>checks in two recorded live runs, 12 and 20 Dec 2026</span></div>
  <div class="stat"><b>{{p3_cases}} of {{p3_total}}</b><span>cases met the bar in all three runs of 12 Dec ({{p3_pct}}%)</span></div>
 </div>
@@ -133,8 +133,8 @@ footer .in{padding-bottom:36px;color:var(--fz-muted);font-size:13.5px}
 
 <section id="floor" class="card">
 <h2><small>2</small>The floor</h2>
-<p class="lead">An answer that only repeats its input invents nothing and drops nothing, so it passes every check that guards against that. Grading that copy shows which checks only real work can pass. Across the {{n_evaluated}} procedures a copy passes {{floor_passed}} of {{floor_total}} checks, and the other {{floor_work}} need the procedure's own work. The gate is {{gate_pct}}%, and a test fails if a copy ever reaches it.</p>
-<div class="tw"><table id="floorTable"><thead><tr><th>Procedure</th><th class="num">A copy passes</th><th class="hide-s" style="width:36%">Against the {{gate_pct}}% gate</th><th class="num">Checks a copy fails</th></tr></thead><tbody></tbody></table></div>
+<p class="lead">An answer that only repeats its input invents nothing and drops nothing, so it passes every check that guards against that. Grading that copy shows which checks only real work can pass. Across the {{n_evaluated}} procedures a copy passes {{floor_passed}} of {{floor_total}} checks, and the other {{floor_work}} need the procedure's own work. A case passes only when every check on its content does. A copy has to stay under {{gate_pct}}% on every case, and a test fails if one ever reaches it.</p>
+<div class="tw"><table id="floorTable"><thead><tr><th>Procedure</th><th class="num">A copy passes</th><th class="hide-s" style="width:36%">Against the {{gate_pct}}% line</th><th class="num">Checks a copy fails</th></tr></thead><tbody></tbody></table></div>
 <p class="links">One check, a due date kept, only applies once an action is found, so a copy is graded on {{floor_total}} checks and the fixtures on {{fixture_total}}. Code <a href="https://github.com/ferdinandozcc/Agents/blob/main/evals/baseline.py">evals/baseline.py</a>. Test <a href="https://github.com/ferdinandozcc/Agents/blob/main/tests/test_evals.py">test_a_copy_of_the_input_never_reaches_the_gate</a>. Reproduce with <code>python -m evals.baseline</code>, no key needed.</p>
 </section>
 

@@ -151,7 +151,7 @@ def test_a_copy_of_the_input_never_reaches_the_gate():
     """If repeating the input passes, the grader is measuring that nothing was dropped, not the agent's work. The gate
     is per case since 21 Dec, so this is too: on no case does a copy of the input meet the bar."""
     from evals.baseline import echo, report
-    from evals.run import AGENTS, PASS_RATE, cases, grade
+    from evals.run import AGENTS, PASS_RATE, cases, grade, met_the_bar
     for r in report():
         assert r["rate"] < PASS_RATE, (r["agent"], r["rate"])
         assert r["value_checks"], (r["agent"], "needs a check a copy of the input fails")
@@ -159,6 +159,7 @@ def test_a_copy_of_the_input_never_reaches_the_gate():
         for c in cases(agent):
             checks = grade(agent, c, echo(c))
             assert sum(ok for _, ok, _ in checks) < PASS_RATE * len(checks), (c["id"], "a copy of the input meets the bar")
+            assert not met_the_bar(checks), (c["id"], "a copy of the input passes every check on content")
 
 
 def test_the_copy_baseline_uses_only_what_the_agent_receives():

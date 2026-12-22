@@ -99,7 +99,7 @@ def scorecard(f: dict, c: dict) -> str:
     tiles = [(str(f["agents"]), "procedures", "on one shared, tested loop"),
              (str(f["evaluated"]), "graded on every change", f"{f['cases']} cases, {f['checks']} checks, in code"),
              (f"{f['floor']}%", "is what a copy scores", "so the checks need real work"),
-             (f"{f['gate']}%", "is the bar for each case", "and zero invented numbers")]
+             ("Every", "content check must pass", "and zero invented numbers")]
     pad, gap = 24, 16
     tw = (W - 2 * pad - gap * 3) / 4
     body = []
@@ -113,8 +113,8 @@ def scorecard(f: dict, c: dict) -> str:
     return svg(180, body, words, c)
 
 
-FLOW = [("A change", "to a prompt, a tool or the loop"), ("{cases} cases run", "on the model, with a spend cap"),
-        ("Code grades", "{checks} checks, no model judging"), ("The gate", "{gate}% a case, no invented number"),
+FLOW = [("A change", "to a prompt, a tool or the loop"), ("{cases} cases run", "on the model, when a person starts them"),
+        ("Code grades", "{checks} checks, no model judging"), ("The gate", "every content check, no invented number"),
         ("A person merges", "or the change is blocked")]
 
 
