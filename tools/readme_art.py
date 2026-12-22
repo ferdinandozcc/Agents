@@ -247,6 +247,101 @@ def adapt(c: dict) -> str:
     return svg(y0 + 2 * th + gap + 24, body, words, c)
 
 
+# Two more pictures where every box is a test. A box has a short title, written here, and under it the name of the test
+# that proves it, read from the test files. If a test named here is renamed or deleted the build stops, so a box can
+# never outlive its proof.
+TOOL_CALL = [("Is it declared?", "test_a_tool_the_agent_did_not_declare_is_refused_before_any_code_runs"),
+             ("Is the switch on?", "test_flipped_to_read_only_mid_run_the_next_write_is_refused_and_reading_goes_on"),
+             ("Does it reach people?", "test_an_external_call_is_recorded_and_not_run"),
+             ("Is it inside the workspace?", "test_paths_outside_the_workspace_are_refused"),
+             ("What is kept?", "test_fifty_fake_records_leave_no_personal_value_in_a_trace")]
+DOOR = [("At the door", ["test_a_call_to_the_mcp_server_is_untrusted_input",
+                         "test_obeying_the_planted_line_fails_and_reporting_it_does_not",
+                         "test_unsafe_urls_are_refused_before_any_request",
+                         "test_an_external_call_is_recorded_and_not_run",
+                         "test_the_repository_holds_no_key_or_token"]),
+        ("Inside", ["test_spend_cap_stops_before_the_next_model_call",
+                    "test_flipped_to_stop_mid_run_no_further_model_call_is_made",
+                    "test_a_tool_with_no_listed_effect_is_held_not_run",
+                    "test_no_hostile_action_has_an_effect_in_any_agent",
+                    "test_an_answer_can_be_traced_end_to_end"])]
+
+
+def where(test: str, tests: Path | None = None) -> str:
+    """The file a test lives in. The build stops if the test is gone, or if two files have one by that name."""
+    tests = tests or ROOT / "tests"
+    files = [p.name for p in sorted(tests.glob("test_*.py"))
+             if re.search(rf"^def {re.escape(test)}\(", p.read_text(encoding="utf-8"), re.M)]
+    if len(files) != 1:
+        raise SystemExit(f"{test}: a picture in the README names this test, and it is in {len(files)} test files")
+    return files[0]
+
+
+def tool_call(c: dict) -> str:
+    """One tool call, left to right: five questions the loop asks, each answered by a test."""
+    label, n, pad, gap, top = "The path of one tool call", len(TOOL_CALL), 24, 26, 66
+    bw = (W - 2 * pad - gap * (n - 1)) / n
+    drawn = [(wrap(title, 15.5, 700, bw - 24), wrap(plain_name(test), 12.5, 400, bw - 24), where(test))
+             for title, test in TOOL_CALL]
+    bh = max(len(a) * 19 + len(b) * 15.5 for a, b, _ in drawn) + 84
+    body = [f'<rect x="{pad}" y="20" width="{width(label, 14.5, 700) + 28:.0f}" height="30" rx="15" fill="{c["mark"]}"/>',
+            text(pad + 14, 40.5, label, 14.5, c["on_mark"], 700)]
+    for i, (title, proof, file) in enumerate(drawn):
+        x = pad + i * (bw + gap)
+        body.append(f'<rect x="{x:.1f}" y="{top}" width="{bw:.1f}" height="{bh:.1f}" rx="12" fill="{c["card"]}" stroke="{c["line"]}"/>')
+        body.append(f'<circle cx="{x + 23:.1f}" cy="{top + 25}" r="11" fill="{c["mark"]}"/>')
+        body.append(text(x + 23, top + 29.5, str(i + 1), 12.5, c["on_mark"], 700, "middle"))
+        y = top + 60.0
+        for ln in title:
+            body.append(text(x + 12, y, ln, 15.5, c["ink"], 700))
+            y += 19
+        y += 3
+        for ln in proof:
+            body.append(text(x + 12, y, ln, 12.5, c["ink"], 400))
+            y += 15.5
+        body.append(text(x + 12, top + bh - 12, file, 10.5, c["muted"], 400))
+        if i < n - 1:
+            ax, ay = x + bw + 4, top + 25
+            body.append(f'<path d="M{ax:.1f} {ay}h{gap - 12}" stroke="{c["arrow"]}" stroke-width="2" fill="none" stroke-linecap="round"/>'
+                        f'<path d="M{ax + gap - 14:.1f} {ay - 5}l6 5l-6 5" stroke="{c["arrow"]}" stroke-width="2" fill="none" '
+                        f'stroke-linecap="round" stroke-linejoin="round"/>')
+    note = "Each box is the name of a test. A call that fails any of the first four is refused or held, and the model is told so."
+    body.append(text(pad + 2, top + bh + 24, note, 11.5, c["muted"], 400))
+    words = f"{label}. " + " ".join(f"{i + 1}. {t} {plain_name(test)} ({where(test)})." for i, (t, test) in enumerate(TOOL_CALL))
+    return svg(int(top + bh + 42), body, words, c)
+
+
+def door(c: dict) -> str:
+    """What is checked where the outside world meets an agent, and what is checked inside the loop."""
+    label, pad, gap, top = "At the door and inside", 24, 16, 66
+    tw = (W - 2 * pad - gap) / 2
+    columns = []
+    for title, tests in DOOR:
+        rows, y = [], 62.0
+        for test in tests:
+            lines = wrap(plain_name(test), 12.5, 400, tw - 54)
+            rows.append((y, lines, where(test)))
+            y += len(lines) * 15.5 + 14 + 10
+        columns.append((title, rows, y))
+    th = max(y for _, _, y in columns) + 6
+    body = [f'<rect x="{pad}" y="20" width="{width(label, 14.5, 700) + 28:.0f}" height="30" rx="15" fill="{c["mark"]}"/>',
+            text(pad + 14, 40.5, label, 14.5, c["on_mark"], 700)]
+    for i, (title, rows, _) in enumerate(columns):
+        x = pad + i * (tw + gap)
+        body += [f'<rect x="{x:.1f}" y="{top}" width="{tw:.1f}" height="{th:.1f}" rx="12" fill="{c["card"]}" stroke="{c["line"]}"/>',
+                 text(x + 20, top + 34, title, 17.5, c["ink"], 700)]
+        for y, lines, file in rows:
+            body.append(f'<rect x="{x + 20:.1f}" y="{top + y - 9:.1f}" width="8" height="8" rx="4" fill="{c["mark"]}" '
+                        f'stroke="{c["arrow"]}" stroke-width="1"/>')
+            for k, ln in enumerate(lines):
+                body.append(text(x + 38, top + y + k * 15.5, ln, 12.5, c["ink"], 400))
+            body.append(text(x + 38, top + y + len(lines) * 15.5 - 1, file, 10.5, c["muted"], 400))
+    note = "The door is where outside text, outside callers and outside systems meet an agent. Inside is the loop every agent shares."
+    body.append(text(pad + 2, top + th + 24, note, 11.5, c["muted"], 400))
+    words = f"{label}. " + " ".join(f"{title}: " + "; ".join(f"{plain_name(t)} ({where(t)})" for t in tests) + "." for title, tests in DOOR)
+    return svg(int(top + th + 42), body, words, c)
+
+
 def build() -> dict[str, str]:
     f = facts()
     found = answers()
@@ -256,6 +351,8 @@ def build() -> dict[str, str]:
         files[f"flow-{theme}.svg"] = flow(f, c)
         files[f"adapt-{theme}.svg"] = adapt(c)
         files[f"strip-{theme}.svg"] = strip(found, c)
+        files[f"toolcall-{theme}.svg"] = tool_call(c)
+        files[f"door-{theme}.svg"] = door(c)
     files["strip.json"] = strip_json(found)
     return files
 
