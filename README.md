@@ -26,6 +26,12 @@ The gate has said no, and that is the point of it.
 
 Nothing in this image is written by hand. A test says which question it answers, a script collects the names, and CI fails if the image no longer matches. A question no test answers would read "not covered yet". [`SECURITY.md`](SECURITY.md) says what each control still lacks, and [`KILLSWITCH.md`](KILLSWITCH.md) says when to flip the switch and how to drill it.
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/toolcall-dark.svg"><img src="docs/readme/toolcall-light.svg" alt="The path of one tool call, in five steps. Is it declared, is the switch on, does it reach people, is it inside the workspace, and what is kept. Under each step is the name of the test that proves it." width="100%"></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/door-dark.svg"><img src="docs/readme/door-light.svg" alt="What is checked at the door, where outside text, callers and systems meet an agent, and what is checked inside the loop. Every line is the name of a test." width="100%"></picture>
+
+In these two pictures a box has a short title and, under it, the name of the test that proves it. If that test is renamed or deleted, the build stops.
+
 The agents here are hosts that call their own tools. The MCP server is the other side: a host it does not control calls it, so it treats every call as untrusted input.
 
 ## What it costs
