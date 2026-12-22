@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-22
+
+- **A pull request no longer spends by itself.** Until today every push to a pull request that touched an agent, `shared/` or `evals/` started live evals on the paid model. Nine such runs were paid for one after another while the graders were being fixed, and six failed, five of them on a grader fault and one on cost. Now the pull request only works out which agents the change touches and marks the commit red with the most a live run could cost. A person starts the run on the branch, and only that run turns the mark green. A new commit needs a new run.
+- **The gate fails when it could not judge.** Without the API key the job used to say "skipped" and pass. It now fails, and so does a run on a branch that changes no evaluated agent.
+- **A change to the gate or the catalog counts.** Both used to merge without the gate looking.
+- **A run says what it was.** Commit, branch, who started it, agents and cap are written next to the results, and each run keeps its own artifact, so a later run no longer replaces an earlier one's answers.
+- **A run that stopped at its spend cap is named as a cost finding** at the top of the summary. Its case still fails.
+- Three outside reviews asked for this. What they found in the graders themselves is not fixed here.
+
 ## 2026-12-21
 
 - **The tender chain, in plain code.** `operations/tender_pipeline/pipeline.py` reads a tender, checks the evidence against it and writes a decision memo. The order is fixed, so no model routes it. Code takes the requirement ids from the reader, hands its answer to the checker as marked material, and stops if a requirement comes back without a verdict, if a verdict appears for a requirement nobody found, if the decision is GO with an open gap, or if the checker states a number that is in none of its inputs. It is tested with scripted models and has not been run live.
