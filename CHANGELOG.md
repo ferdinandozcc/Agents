@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-23
+
+- **The release chain finished on a real model, and reading its notes found a fault the checks had not.** The file that would have been delivered still had the note labels, the writer's notes for the editor and the tracing block in it. Code now makes the readers' copy without them, sends what the writer told the editor to the trace, and stops if an internal id is still in the readers' copy. The run's real notes and stories are kept as tests. Two live runs so far, one finished.
+
 ## 2026-12-22
 
 - **The release chain met a real model and stopped, rightly.** In its first live run the story writer did what the task asked. The notes writer, handed all six stories and told one had not shipped, named that one, and the chain refused the notes. Two things changed: the notes writer now gets only the stories that shipped, and an answer the chain refuses is kept for a person to read, which the first run did not do. The real stories of that run are kept as a test.

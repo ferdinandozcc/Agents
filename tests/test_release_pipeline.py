@@ -139,7 +139,9 @@ def test_notes_are_written_from_the_shipped_stories_and_traced_back_to_the_prd(w
     assert res.notes == {"N1": ["US-1"], "N2": ["US-2"]} and res.unmentioned == []
     trace = (world.ws / "release" / "trace.md").read_text()
     assert "| N1 | US-1 | FR-1 |" in trace and "Not shipped: US-3." in trace
-    assert (world.ws / "release" / "notes.md").read_text().strip() == NOTES.strip()
+    public = (world.ws / "release" / "notes.md").read_text()
+    assert public.startswith("# Release 2.4") and "save a cart" in public and "DATA" not in public and "N1" not in public
+    assert (world.ws / "release" / "notes-as-written.md").read_text().strip() == NOTES.strip()
     assert res.held == "" and not world.out.exists()                           # nothing leaves unless asked
 
 
@@ -339,3 +341,36 @@ def test_a_refused_answer_is_kept_for_a_person_to_read_and_is_never_the_file_tha
 def test_an_accepted_answer_leaves_no_rejected_file(world):
     res = chain(world, shipped=["US-1", "US-2"], version="2.4")
     assert res.status == "done" and not list((world.ws / "release").glob("rejected-*"))
+
+
+# ------------------------------------------------------------------ after the first live run that finished (run 51192169753)
+
+LIVE_NOTES = (ROOT / "tests" / "chains" / "release-live-51192169753-notes.md").read_text(encoding="utf-8")
+
+
+def test_the_real_notes_of_the_live_run_are_split_into_what_readers_get_and_what_the_editor_was_told():
+    """That run finished, and the file it would have delivered still had the note labels, the writer's notes for the
+    editor and the tracing block in it."""
+    public, editor = P.publishable(LIVE_NOTES)
+    assert public.startswith("# What's new in 2.4") and "**Save your cart with a name.**" in public
+    assert "Notes for the editor" not in public and "DATA" not in public and not P.INTERNAL.search(public)
+    assert "Decide whether it belongs in public-facing notes" in editor and "please confirm before publishing" in editor
+    assert "DATA" not in editor and len(public) > 0.6 * len(LIVE_NOTES)
+
+
+def test_what_the_writer_told_the_editor_goes_to_the_trace_and_not_to_the_readers(world):
+    asked = swap(NOTES, "\nDATA\n", "\nNotes for the editor\n- Confirm the 30 days before publishing.\n\nDATA\n")
+    asked = swap(asked, "- You can now save", "- **N1: Saved carts.** You can now save")
+    res = chain(world, notes=asked, shipped=["US-1", "US-2"], version="2.4", deliver=True)
+    assert res.status == "done" and res.held
+    public = (world.ws / "release" / "notes.md").read_text()
+    assert "- **Saved carts.** You can now save" in public and "Confirm the 30 days" not in public and "N1" not in public
+    trace = (world.ws / "release" / "trace.md").read_text()
+    assert "## What the writer told the editor" in trace and "Confirm the 30 days before publishing." in trace
+    assert "release/notes-as-written.md" in res.files
+
+
+def test_notes_for_readers_that_still_name_an_internal_id_are_refused(world):
+    res = chain(world, notes=swap(NOTES, "within 30 days.", "within 30 days (US-1, FR-1)."), shipped=["US-1", "US-2"], version="2.4")
+    assert res.status == "stopped" and "still name internal ids: FR-1, US-1" in res.reason
+    assert not (world.ws / "release" / "notes.md").exists() and (world.ws / "release" / "rejected-notes.md").exists()

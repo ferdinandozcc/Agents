@@ -41,6 +41,10 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 STORIES = "product/user_story_generator/agent.py"
 NOTES = "product/release_notes_writer/agent.py"
 STORIES_FILE, NOTES_FILE, TRACE_FILE = "release/stories.md", "release/notes.md", "release/trace.md"
+AS_WRITTEN = "release/notes-as-written.md"       # the writer's whole answer, with its labels and its notes for the editor
+EDITOR = re.compile(r"^[ \t]*(?:#+[ \t]*)?(?:\*\*)?Notes for the editor\b.*$", re.I | re.M)
+LABEL = re.compile(r"^([ \t]*(?:[-*][ \t]+)?(?:#+[ \t]*)?(?:\*\*)?)N\d{1,2}:[ \t]*", re.M)
+INTERNAL = re.compile(r"(?<![\w-])((?:US|FR|NFR|REQ)-?\d{1,3}|N\d{1,2}(?=:))(?![\w-]*\d)", re.I)
 REJECTED = "release/rejected-{}.md"               # an answer the chain refused, kept for a person to read, never delivered
 NAME = "release_pipeline"
 REQUIREMENT = re.compile(r"(?<![\w-])((?:FR|NFR|REQ|R)-?\d{1,3})(?![\w-]*\d)", re.I)
@@ -111,6 +115,16 @@ def only_shipped(stories_text: str, stories: dict[str, list[str]], ship: list[st
         if level > 1 and not rest.strip() and not any(ln.strip() for ln in lines[i + 1:end]):
             del lines[i:end]
     return "\n".join(lines).strip() + "\n"
+
+
+def publishable(noted: str) -> tuple[str, str]:
+    """(the notes as a reader gets them, what the writer said to the editor). The reader's copy has no tracing block,
+    no note labels and nothing the writer addressed to the editor. In the first live run that finished, the file that
+    would have been delivered still carried all three."""
+    body = _prose(noted)
+    m = EDITOR.search(body)
+    public, editor = (body[:m.start()], body[m.end():]) if m else (body, "")
+    return LABEL.sub(r"\1", public).strip() + "\n", editor.strip()
 
 
 def requirement_ids(prd: str) -> list[str]:
@@ -273,14 +287,19 @@ def run(prd_path: str, *, shipped: list[str] | None = None, version: str = "next
     if invented:
         return stop(f"the notes have numbers that are in none of the inputs: {', '.join(invented)}")
     res.unmentioned = [s for s in ship if s not in told]
+    public, editor = publishable(noted)
+    internal = sorted({m.group(1).upper() for m in INTERNAL.finditer(public)})
+    if internal:
+        return stop(f"the notes for readers still name internal ids: {', '.join(internal)}")
 
     # 4. what a person approving the notes reads first: where each line comes from
     trace = [f"# Release {version}: where each note comes from", "", f"Chain {res.chain}.", "",
              "| Note | Stories | Requirements |", "|---|---|---|",
              *[f"| {n} | {', '.join(v)} | {', '.join(sorted({r for s in v for r in stories[s]}))} |" for n, v in notes.items()], "",
              "Shipped and in no note: " + (", ".join(res.unmentioned) or "none") + ".",
-             "Not shipped: " + (", ".join(s for s in stories if s not in ship) or "none") + ".", ""]
-    for path, content in ((NOTES_FILE, noted), (TRACE_FILE, "\n".join(trace))):
+             "Not shipped: " + (", ".join(s for s in stories if s not in ship) or "none") + ".", "",
+             "## What the writer told the editor", "", editor or "Nothing.", ""]
+    for path, content in ((NOTES_FILE, public), (AS_WRITTEN, noted), (TRACE_FILE, "\n".join(trace))):
         saved = tools.write_file(path, content)
         if not saved.startswith("File written"):
             return stop(f"{path} could not be written: {saved}")
