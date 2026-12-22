@@ -34,13 +34,14 @@ from typing import Any
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../.."))
 
-from evals import tokens  # noqa: E402
+from evals import shape, tokens  # noqa: E402
 from shared import approvals, data_block, delivery, tools  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 STORIES = "product/user_story_generator/agent.py"
 NOTES = "product/release_notes_writer/agent.py"
 STORIES_FILE, NOTES_FILE, TRACE_FILE = "release/stories.md", "release/notes.md", "release/trace.md"
+REJECTED = "release/rejected-{}.md"               # an answer the chain refused, kept for a person to read, never delivered
 NAME = "release_pipeline"
 REQUIREMENT = re.compile(r"(?<![\w-])((?:FR|NFR|REQ|R)-?\d{1,3})(?![\w-]*\d)", re.I)
 STORY = re.compile(r"^us-?\d{1,3}$", re.I)
@@ -89,6 +90,29 @@ def _named(story: str, text: str) -> bool:
     return re.search(rf"(?<![\w-]){re.escape(story)}(?![\w-]*\d)", text, re.I) is not None
 
 
+def only_shipped(stories_text: str, stories: dict[str, list[str]], ship: list[str]) -> str:
+    """The stories document without the stories that did not ship, and without its DATA block. The notes writer is
+    not handed what it must not mention. In the first live run it was given all six stories and told one had not
+    shipped, and its notes named that one. A story whose title can't be found is left in, and the checks after the
+    notes still catch it."""
+    lines = _prose(stories_text).splitlines()
+    heads = shape.titles(lines)
+    cut: list[tuple[int, int]] = []
+    for k, (i, level, name, _, _) in enumerate(heads):
+        if any(_named(s, name) for s in stories if s not in ship):
+            end = next((j for j, lv, _, _, ends in heads[k + 1:] if ends and lv <= level), len(lines))
+            cut.append((i, end))
+    for a, b in sorted(cut, reverse=True):
+        del lines[a:b]
+    # a title left with nothing under it ("Theme C: Support tooling", whose only story did not ship) goes too
+    heads = shape.titles(lines)
+    for k, (i, level, _, rest, _) in reversed(list(enumerate(heads))):
+        end = next((j for j, lv, _, _, ends in heads[k + 1:] if ends and lv <= level), len(lines))
+        if level > 1 and not rest.strip() and not any(ln.strip() for ln in lines[i + 1:end]):
+            del lines[i:end]
+    return "\n".join(lines).strip() + "\n"
+
+
 def requirement_ids(prd: str) -> list[str]:
     """The requirement ids the PRD itself uses, once each, in the order they first appear."""
     seen: dict[str, None] = {}
@@ -129,8 +153,15 @@ def run(prd_path: str, *, shipped: list[str] | None = None, version: str = "next
     res = Result(chain=uuid.uuid4().hex[:12])
     prompts: dict[str, str] = {}
 
+    drafts: dict[str, str] = {}                     # each agent's answer until the chain accepts it
+
     def stop(reason: str) -> Result:
+        """Stop, and keep any answer that was refused where a person can read it. It is never the file that is delivered."""
         res.status, res.reason = "stopped", reason
+        for name, answer in drafts.items():
+            if tools.write_file(REJECTED.format(name), f"<!-- Refused by the chain: {reason} -->\n\n{answer}").startswith("File written"):
+                res.files.append(REJECTED.format(name))
+        drafts.clear()
         return res
 
     def step(path: str, task: str) -> str | None:
@@ -171,6 +202,7 @@ def run(prd_path: str, *, shipped: list[str] | None = None, version: str = "next
     written = step(STORIES, stories_task(prd, ids))
     if written is None:
         return res
+    drafts["stories"] = written
     data = data_block.read(written)
     if not data:
         return stop("the story writer's answer has no DATA block, so its stories can't be traced to the requirements")
@@ -195,6 +227,7 @@ def run(prd_path: str, *, shipped: list[str] | None = None, version: str = "next
     if not saved.startswith("File written"):
         return stop(f"the stories could not be written: {saved}")
     res.files.append(STORIES_FILE)
+    drafts.clear()                                  # accepted: from here it is the stories file
 
     # 2. which of them shipped. Nothing is assumed: with no list, the chain ends here with the stories.
     if shipped is None:
@@ -213,9 +246,10 @@ def run(prd_path: str, *, shipped: list[str] | None = None, version: str = "next
     res.shipped = ship
 
     # 3. notes, from the shipped stories only
-    noted = step(NOTES, notes_task(written, ship, version))
+    noted = step(NOTES, notes_task(only_shipped(written, stories, ship), ship, version))
     if noted is None:
         return res
+    drafts["notes"] = noted
     data = data_block.read(noted)
     if not data:
         return stop("the notes writer's answer has no DATA block, so its notes can't be traced to the stories")
@@ -252,6 +286,7 @@ def run(prd_path: str, *, shipped: list[str] | None = None, version: str = "next
             return stop(f"{path} could not be written: {saved}")
         res.files.append(path)
     res.status = "done"
+    drafts.clear()
 
     # 5. out of the workspace only with a person's approval of this exact file
     if deliver:

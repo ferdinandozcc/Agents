@@ -85,6 +85,9 @@ def test_the_coding_agent_cannot_spend_or_rewrite_a_recorded_run():
         # a person switches the agents back on; a coding agent may only slow them down or stop them
         {"tool_name": "Bash", "tool_input": {"command": "python -m shared.switch run"}},
         {"tool_name": "Bash", "tool_input": {"command": "cd /repo && python3 -m shared.switch  run --by Someone"}},
+        # a person starts a live run of a chain, as with every run that spends
+        {"tool_name": "Bash", "tool_input": {"command": "python tools/chain_live.py --live --repeat 3"}},
+        {"tool_name": "Bash", "tool_input": {"command": "cd /repo && python3 tools/chain_live.py --repeat 1 --live"}},
     ]
     allowed = [
         {"tool_name": "Bash", "tool_input": {"command": "python -m evals.run"}},
@@ -95,6 +98,7 @@ def test_the_coding_agent_cannot_spend_or_rewrite_a_recorded_run():
         {"tool_name": "Bash", "tool_input": {"command": "python -m shared.approvals list"}},
         {"tool_name": "Bash", "tool_input": {"command": "python -m shared.approvals show ab12cd34ef567890"}},
         {"tool_name": "Bash", "tool_input": {"command": "python -m shared.switch read-only"}},
+        {"tool_name": "Bash", "tool_input": {"command": "python tools/chain_live.py"}},
         {"tool_name": "Bash", "tool_input": {"command": "python -m shared.switch stop"}},
         {"tool_name": "Bash", "tool_input": {"command": "python -m shared.switch"}},
         {"tool_name": "Bash", "tool_input": {"command": "python -m evals.run   # then run the tests"}},
