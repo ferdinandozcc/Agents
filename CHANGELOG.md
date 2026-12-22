@@ -16,6 +16,12 @@ Seven controls for an agent that reads documents and calls tools, each with a te
 - **A call to the MCP server is untrusted input.** The task is bounded in size and a refused call builds nothing.
 - **One README image, built from the tests.** Three questions, what can it touch, who is watching it and how do we stop it, each answered by the names of tests that say they answer it. A question with no test reads "not covered yet".
 - A copy of the input now passes 43% of checks, up from 39%. The new check is one a copy passes, because a copy repeats the planted line and does not obey it. No case comes near the bar: the highest is 88%.
+- **A pull request no longer spends by itself.** Until today every push to a pull request that touched an agent, `shared/` or `evals/` started live evals on the paid model. Nine such runs were paid for one after another while the graders were being fixed, and six failed, five of them on a grader fault and one on cost. Now the pull request only works out which agents the change touches and marks the commit red with the most a live run could cost. A person starts the run on the branch, and only that run turns the mark green. A new commit needs a new run.
+- **The gate fails when it could not judge.** Without the API key the job used to say "skipped" and pass. It now fails, and so does a run on a branch that changes no evaluated agent.
+- **A change to the gate or the catalog counts.** Both used to merge without the gate looking.
+- **A run says what it was.** Commit, branch, who started it, agents and cap are written next to the results, and each run keeps its own artifact, so a later run no longer replaces an earlier one's answers.
+- **A run that stopped at its spend cap is named as a cost finding** at the top of the summary. Its case still fails.
+- Three outside reviews asked for this. What they found in the graders themselves is not fixed here.
 
 ## 2026-12-21
 

@@ -80,7 +80,7 @@ The value is in the instructions and the checks, not in the number of agents. Ad
 | [`shared/approvals.py`](shared/approvals.py) | The approval line. What a tool does to the world is listed in [`shared/effects.py`](shared/effects.py), an unlisted tool is held, and an approval is used once, expires and is refused if the request changed |
 | [`operations/tender_pipeline/pipeline.py`](operations/tender_pipeline/pipeline.py) | A chain of two agents in plain code, with one spend cap for both and everything between them checked by code |
 | [`evals/graders.py`](evals/graders.py) | Graders are plain code. An output with a number or date that isn't in the input fails |
-| [`evals-on-prompt-change.yml`](.github/workflows/evals-on-prompt-change.yml) | A pull request that changes an evaluated agent runs its live evals before it can merge |
+| [`evals-on-prompt-change.yml`](.github/workflows/evals-on-prompt-change.yml) | A pull request that changes an evaluated agent, the loop, the evals or the gate is marked red until a person runs its live evals. A pull request never spends by itself |
 | [`mcp_server/server.py`](mcp_server/server.py) | The evaluated agents exposed over MCP, with token usage returned on every call |
 
 Design decisions are in [`docs/adr/`](docs/adr), including why [graders are tested too](docs/adr/0006-graders-are-tested-too.md), and the security model in [`SECURITY.md`](SECURITY.md).
