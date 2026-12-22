@@ -2,7 +2,7 @@
 
 <a href="https://ferdinandozcc.github.io/Agents/"><img src="docs/tour.gif" alt="A short tour of the live demo: one case with the checks that catch a bad answer, what a copy of the input scores, the live runs as recorded and the library" width="100%"></a>
 
-AI procedures for delivery work, with checks in code that can fail them.
+How you know a product team's agents are safe to ship: AI procedures for delivery work, with checks in code that can fail them.
 
 **[▶ Open the live demo](https://ferdinandozcc.github.io/Agents/)** · no install, no key, nothing calls a model · [![CI](https://github.com/ferdinandozcc/Agents/actions/workflows/ci.yml/badge.svg)](https://github.com/ferdinandozcc/Agents/actions/workflows/ci.yml)
 
@@ -70,7 +70,7 @@ Most of the work in this repo is deciding what the model is not trusted with.
 - **It doesn't act outside its workspace.** Tool arguments come from the model, so they are treated as untrusted: files stay in the workspace and requests to private or metadata addresses are refused.
 - **It doesn't send anything on its own.** A tool that reaches people is never run by the loop. The request is written down and a person approves it at a terminal, which runs exactly what was held. One tool in the library does this today, a simulated calendar invite. [`tests/test_approval_line.py`](tests/test_approval_line.py) attacks the line with a scripted model that retries, obeys text planted in a file and tries to write its own approval.
 - **It doesn't decide the order of a fixed job.** Reading a tender, checking the evidence and writing the memo always happen in that order, so [`operations/tender_pipeline/pipeline.py`](operations/tender_pipeline/pipeline.py) is plain code that calls two graded agents. Code checks that every requirement the reader found comes back with a verdict and that no other appears, refuses a GO with an open gap, stops on a number that is in none of the inputs, and holds the memo until a person approves that exact file. Both agents are graded live one by one. The chain as a whole is tested with scripted models and has not been run live.
-- **It doesn't approve its own changes.** A pull request that changes an evaluated agent runs its live evals before it can merge, and a person reviews it.
+- **It doesn't approve its own changes.** A pull request that changes an evaluated agent is marked red until a person runs its live evals, and a person reviews it.
 - **It doesn't spend without a limit.** With `AGENT_MAX_COST_USD` set, a run stops before the next model call once it reaches the cap. Both workflows that call the paid model set it, and a test fails if one stops.
 
 The value is in the instructions and the checks, not in the number of agents. Adding one is a prompt, a few tools and, if others depend on it, eval cases; the loop stays the same.
@@ -85,6 +85,7 @@ The value is in the instructions and the checks, not in the number of agents. Ad
 | [`shared/tools.py`](shared/tools.py) | Tool arguments come from the model, so they are treated as untrusted: files stay in the workspace, no requests to private or metadata addresses |
 | [`shared/approvals.py`](shared/approvals.py) | The approval line. What a tool does to the world is listed in [`shared/effects.py`](shared/effects.py), an unlisted tool is held, and an approval is used once, expires and is refused if the request changed |
 | [`operations/tender_pipeline/pipeline.py`](operations/tender_pipeline/pipeline.py) | A chain of two agents in plain code, with one spend cap for both and everything between them checked by code |
+| [`product/release_pipeline/pipeline.py`](product/release_pipeline/pipeline.py) | From a PRD to user stories and, once they ship, to release notes held for a person. Every requirement is traced to a story and every note to a story that shipped |
 | [`evals/graders.py`](evals/graders.py) | Graders are plain code. An output with a number or date that isn't in the input fails |
 | [`evals-on-prompt-change.yml`](.github/workflows/evals-on-prompt-change.yml) | A pull request that changes an evaluated agent, the loop, the evals or the gate is marked red until a person runs its live evals. A pull request never spends by itself |
 | [`mcp_server/server.py`](mcp_server/server.py) | The evaluated agents exposed over MCP, with token usage returned on every call |

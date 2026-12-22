@@ -2,6 +2,8 @@
 
 ## 2026-12-22
 
+- **A second chain, for a product team.** `product/release_pipeline/pipeline.py` goes from a PRD to user stories and, once they ship, to release notes held for a person. It is plain code that calls two graded agents. Every requirement is traced to a story and every note to a story that shipped, a number from nowhere stops it, and a file shows where each note comes from. Tested with scripted models. It has not been run on a real model.
+
 - **A count of overrules per check.** Each right answer a grader failed now names the check that failed it, and `tools/overruled.py` counts them: eleven overrules over six checks, five of them the invented-number check. A check overruled twice needs a decision on record (rewritten, moved to form, or retired), and CI fails if it is overruled again after that.
 
 - **One reader for an answer's shape.** Titles, sections, tables, list items and code fences are read in `evals/shape.py`, once, and `tests/test_shape.py` checks the reading itself against answers written out by hand, apart from any grader. Moving the code changed no verdict on the 216 saved answers. The first of those tests then found a fault in the reader: asked for "Action items" or, failing that, "Next steps", it took a closing "Next steps" section over "Proposed action items". That is the fault that failed a right answer in a paid run on 22 Dec and was patched in one grader only. It is fixed in the reader, for every grader, and the patch is gone.
