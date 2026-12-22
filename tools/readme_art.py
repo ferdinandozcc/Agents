@@ -1,4 +1,5 @@
-"""Draws the README's images: the scorecard, the animated flow of a change through the gate, and how to adapt it.
+"""Draws the README's images: the scorecard, the animated flow of a change through the gate, the three questions
+answered by tests, and how to adapt it.
 
   python tools/readme_art.py            # rewrite docs/readme/*.svg
   python tools/readme_art.py --check    # exit 1 if docs/readme/ is out of date (CI)
@@ -10,6 +11,7 @@ Each image comes in a light and a dark version. Needs fonttools and brotli (in t
 from __future__ import annotations
 
 import json
+import re
 import sys
 from functools import lru_cache
 from html import escape
@@ -117,10 +119,13 @@ FLOW = [("A change", "to a prompt, a tool or the loop"), ("{cases} cases run", "
 
 
 def flow(f: dict, c: dict) -> str:
-    boxes = [(a.format(**f), b.format(**f)) for a, b in FLOW]
+    return walk([(a.format(**f), b.format(**f)) for a, b in FLOW], "What happens to every change", c)
+
+
+def walk(boxes: list[tuple[str, str]], label: str, c: dict) -> str:
+    """Boxes in a row with a highlight that walks them."""
     n, pad, gap, top, bh = len(boxes), 24, 30, 66, 112
     bw = (W - 2 * pad - gap * (n - 1)) / n
-    label = "What happens to every change"
     lw = width(label, 14.5, 700) + 28
     body = [f'<rect x="{pad}" y="20" width="{lw:.0f}" height="30" rx="15" fill="{c["mark"]}"/>',
             text(pad + 14, 40.5, label, 14.5, c["on_mark"], 700)]
@@ -149,8 +154,74 @@ def flow(f: dict, c: dict) -> str:
             body.append(f'<path d="M{ax:.1f} {ay}h{gap - 14}" stroke="{c["arrow"]}" stroke-width="2.2" fill="none" stroke-linecap="round"/>'
                         f'<path d="M{ax + gap - 16:.1f} {ay - 5.5}l7 5.5l-7 5.5" stroke="{c["arrow"]}" stroke-width="2.2" fill="none" '
                         f'stroke-linecap="round" stroke-linejoin="round"/>')
-    words = "What happens to every change. " + ", then ".join(f"{a} ({b})" for a, b in boxes) + "."
+    words = f"{label}. " + ", then ".join(f"{a} ({b})" for a, b in boxes) + "."
     return svg(top + bh + 26, body, words, c)
+
+
+# Three questions, each answered by the names of tests. Nothing here is written by hand: a test says which question it
+# answers with a comment on the line above it ("# answers: stop"), and this collects them. A question no test answers
+# is drawn as "not covered yet". It is never left out.
+QUESTIONS = [("touch", "What can it touch?"), ("watch", "Who is watching it?"), ("stop", "How do we stop it?")]
+NOT_COVERED = "not covered yet"
+TAG = re.compile(r"^# answers: (\w+)\n(?:@.*\n)*def (test_\w+)\(", re.M)
+
+
+def answers(tests: Path | None = None) -> dict[str, list[dict[str, str]]]:
+    """question -> the tests that say they answer it, in file order."""
+    tests = tests or ROOT / "tests"
+    found: dict[str, list[dict[str, str]]] = {key: [] for key, _ in QUESTIONS}
+    for path in sorted(tests.glob("test_*.py")):
+        for key, name in TAG.findall(path.read_text(encoding="utf-8")):
+            if key not in found:
+                raise SystemExit(f"{path.name}: '{key}' is not one of the questions ({', '.join(found)})")
+            found[key].append({"file": f"tests/{path.name}", "test": name})
+    return found
+
+
+def plain_name(test: str) -> str:
+    words = test.removeprefix("test_").replace("_", " ")
+    return words[:1].upper() + words[1:]
+
+
+def strip(found: dict[str, list[dict[str, str]]], c: dict) -> str:
+    label = "Three questions, answered by tests"
+    pad, gap, top = 24, 16, 66
+    tw = (W - 2 * pad - gap * 2) / 3
+    columns = []
+    for key, question in QUESTIONS:
+        rows, y = [], 62.0
+        for item in found[key]:
+            lines = wrap(plain_name(item["test"]), 12.5, 400, tw - 54)
+            rows.append((y, lines, item["file"].removeprefix("tests/")))
+            y += len(lines) * 15.5 + 14 + 10
+        columns.append((question, rows, y))
+    th = max(max(y for _, _, y in columns) + 6, 112)
+    body = [f'<rect x="{pad}" y="20" width="{width(label, 14.5, 700) + 28:.0f}" height="30" rx="15" fill="{c["mark"]}"/>',
+            text(pad + 14, 40.5, label, 14.5, c["on_mark"], 700)]
+    for i, (question, rows, _) in enumerate(columns):
+        x = pad + i * (tw + gap)
+        body += [f'<rect x="{x:.1f}" y="{top}" width="{tw:.1f}" height="{th:.1f}" rx="12" fill="{c["card"]}" stroke="{c["line"]}"/>',
+                 text(x + 20, top + 34, question, 17.5, c["ink"], 700)]
+        if not rows:
+            chip = width(NOT_COVERED, 12.5, 700) + 20
+            body += [f'<rect x="{x + 20:.1f}" y="{top + 52}" width="{chip:.1f}" height="24" rx="12" fill="none" '
+                     f'stroke="{c["arrow"]}" stroke-width="1.4"/>', text(x + 30, top + 68.5, NOT_COVERED, 12.5, c["arrow"], 700)]
+        for y, lines, file in rows:
+            body.append(f'<rect x="{x + 20:.1f}" y="{top + y - 9:.1f}" width="8" height="8" rx="4" fill="{c["mark"]}" stroke="{c["arrow"]}" stroke-width="1"/>')
+            for k, ln in enumerate(lines):
+                body.append(text(x + 38, top + y + k * 15.5, ln, 12.5, c["ink"], 400))
+            body.append(text(x + 38, top + y + len(lines) * 15.5 - 1, file, 10.5, c["muted"], 400))
+    note = "Each line is the name of a test. Built by tools/readme_art.py, and CI fails if it no longer matches."
+    body.append(text(pad + 2, top + th + 24, note, 11.5, c["muted"], 400))
+    words = f"{label}. " + " ".join(
+        f"{question} " + ("; ".join(f"{plain_name(i['test'])} ({i['file']})" for i in found[key]) or NOT_COVERED) + "."
+        for key, question in QUESTIONS)
+    return svg(int(top + th + 42), body, words, c)
+
+
+def strip_json(found: dict[str, list[dict[str, str]]]) -> str:
+    """The same answers as data, for a page that lists several repos."""
+    return json.dumps({"questions": [{"key": k, "question": q, "tests": found[k]} for k, q in QUESTIONS]}, indent=2) + "\n"
 
 
 ADAPT = [("Your procedures", "A folder with instructions and a few tools. The loop, the cost cap and the sandbox come with it."),
@@ -178,11 +249,14 @@ def adapt(c: dict) -> str:
 
 def build() -> dict[str, str]:
     f = facts()
+    found = answers()
     files = {}
     for theme, c in (("light", LIGHT), ("dark", DARK)):
         files[f"scorecard-{theme}.svg"] = scorecard(f, c)
         files[f"flow-{theme}.svg"] = flow(f, c)
         files[f"adapt-{theme}.svg"] = adapt(c)
+        files[f"strip-{theme}.svg"] = strip(found, c)
+    files["strip.json"] = strip_json(found)
     return files
 
 

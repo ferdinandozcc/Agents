@@ -12,6 +12,10 @@ Design choices
 * `run_agent` runs one agent on one task and returns its answer plus token usage, so the caller
   can see what each delegation cost.
 * The catalog is also a resource, so a client can read what exists without calling anything.
+* The agents in this repo are hosts that call tools. This server is the other side: a host it does not
+  control calls it, so every call is untrusted input. The agent id must be one that is exposed, the task is
+  bounded in size, and the agent's limits (workspace, effects, approvals, switch, spend cap) apply as for
+  any run. The caller is not identified, so the trace cannot say who asked.
 * The caller can't approve anything. An action that needs a person is held (shared/approvals.py) and comes
   back in `held`; a person at the machine that runs this server decides it at a terminal.
 """
@@ -25,6 +29,10 @@ from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 
 from shared.catalog import CATALOG
+
+# The server is called by a host it does not control, so every call is untrusted input: the agent id is checked
+# against what is exposed, and the task is text of a bounded size that the agent treats as material to work on.
+MAX_TASK_CHARS = int(os.environ.get("AGENTS_MCP_MAX_TASK_CHARS", "20000"))
 
 server = MCPServer(
     name="agents",
@@ -66,6 +74,10 @@ def run_agent(agent_id: str, task: str) -> dict:
     if rec is None:
         known = ", ".join(r["id"] for r in exposed())
         raise ToolError(f"unknown or unexposed agent '{agent_id}'. Exposed: {known}")
+    if not isinstance(task, str) or not task.strip():
+        raise ToolError("the task must be a text")
+    if len(task) > MAX_TASK_CHARS:
+        raise ToolError(f"the task is too long ({len(task)} characters, limit {MAX_TASK_CHARS})")
     agent = make_agent(rec)
     answer = agent.run(task)
     return {"agent": agent_id, "answer": answer, "usage": agent.usage.as_dict(),

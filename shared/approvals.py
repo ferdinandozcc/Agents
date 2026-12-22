@@ -195,6 +195,9 @@ def release(request_id: str) -> str:
     payload = json.loads(text)
     if canonical(payload) != text or not isinstance(payload, dict):
         raise ApprovalError("this request changed after it was approved")
+    from shared import effects, switch
+    if switch.blocks(effects.EXTERNAL):
+        raise ApprovalError(f"the switch is on ({switch.state()}), so nothing is sent; the approval is not used up")
     run = _executor(tool, str(req.get("module") or ""))
     done = {"id": request_id, "at": round(time.time(), 3), "by": approval.get("by")}
     _write_once(_path(request_id, "done"), done)   # before it runs: a second release finds this and stops

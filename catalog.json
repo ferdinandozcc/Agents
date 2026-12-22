@@ -10,6 +10,10 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -24,6 +28,10 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -38,6 +46,10 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -52,6 +64,10 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -66,6 +82,10 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -80,6 +100,10 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -94,6 +118,10 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -108,6 +136,10 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -123,6 +155,10 @@
       "get_current_time"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -137,6 +173,10 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -152,6 +192,10 @@
       "get_current_time"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -166,6 +210,10 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -180,6 +228,10 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -195,6 +247,10 @@
       "get_current_time"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -209,6 +265,10 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -223,6 +283,10 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -237,6 +301,10 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -252,6 +320,10 @@
       "get_current_time"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -266,6 +338,10 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -280,6 +356,10 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -295,6 +375,11 @@
       "search_web"
     ],
     "works_with": "your input + the public web",
+    "touches": [
+      "read",
+      "write",
+      "network"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -310,6 +395,10 @@
       "get_current_time"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -324,6 +413,10 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -339,6 +432,10 @@
       "get_current_time"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -353,6 +450,10 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -368,6 +469,10 @@
       "get_current_time"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -382,6 +487,10 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -396,6 +505,10 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -411,6 +524,10 @@
       "get_current_time"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "evaluated",
     "eval_cases": "evals/cases/sprint_velocity_tracker.json"
   },
@@ -425,6 +542,10 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -438,6 +559,9 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -452,6 +576,10 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -466,6 +594,10 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -480,6 +612,10 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -494,6 +630,9 @@
       "get_current_time"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -508,6 +647,10 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -521,6 +664,9 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -535,6 +681,9 @@
       "get_current_time"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -550,6 +699,10 @@
       "write_file"
     ],
     "works_with": "your input + the public web",
+    "touches": [
+      "write",
+      "network"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -564,6 +717,10 @@
       "write_file"
     ],
     "works_with": "your input + the public web",
+    "touches": [
+      "write",
+      "network"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -577,6 +734,9 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -592,6 +752,10 @@
       "write_file"
     ],
     "works_with": "your input + the public web",
+    "touches": [
+      "write",
+      "network"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -606,6 +770,9 @@
       "get_current_time"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -621,6 +788,10 @@
       "write_file"
     ],
     "works_with": "your input + the public web",
+    "touches": [
+      "write",
+      "network"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -637,6 +808,10 @@
       "get_current_time"
     ],
     "works_with": "your input + the public web",
+    "touches": [
+      "write",
+      "network"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -652,6 +827,10 @@
       "get_current_time"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -666,6 +845,10 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "evaluated",
     "eval_cases": "evals/cases/bid_compliance_checker.json"
   },
@@ -681,6 +864,10 @@
       "get_current_time"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -694,6 +881,9 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "write"
+    ],
     "tested": "evaluated",
     "eval_cases": "evals/cases/change_management_planner.json"
   },
@@ -708,6 +898,10 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "evaluated",
     "eval_cases": "evals/cases/grant_justification_reviewer.json"
   },
@@ -723,6 +917,10 @@
       "get_current_time"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -740,6 +938,10 @@
       "get_current_time"
     ],
     "works_with": "your input + its own local tools",
+    "touches": [
+      "write",
+      "state"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -756,6 +958,9 @@
       "write_file"
     ],
     "works_with": "your input + its own local tools",
+    "touches": [
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -773,6 +978,10 @@
       "write_file"
     ],
     "works_with": "your input + its own local tools",
+    "touches": [
+      "write",
+      "external"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -788,6 +997,10 @@
       "get_current_time"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -806,6 +1019,12 @@
       "get_current_time"
     ],
     "works_with": "your input + the public web + its own local tools",
+    "touches": [
+      "read",
+      "write",
+      "state",
+      "network"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -819,6 +1038,9 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -833,6 +1055,10 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -847,6 +1073,10 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -862,6 +1092,10 @@
       "get_current_time"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "evaluated",
     "eval_cases": "evals/cases/risk_register_manager.json"
   },
@@ -877,6 +1111,10 @@
       "get_current_time"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -893,6 +1131,10 @@
       "get_current_time"
     ],
     "works_with": "your input + its own local tools",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "evaluated",
     "eval_cases": "evals/cases/status_report.json"
   },
@@ -907,6 +1149,10 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "evaluated",
     "eval_cases": "evals/cases/tender_requirements_reader.json"
   },
@@ -924,6 +1170,10 @@
       "write_file"
     ],
     "works_with": "your input + its own local tools",
+    "touches": [
+      "write",
+      "state"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -939,6 +1189,10 @@
       "get_current_time"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -955,6 +1209,10 @@
       "get_briefing_topics"
     ],
     "works_with": "your input + the public web + its own local tools",
+    "touches": [
+      "write",
+      "network"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -969,6 +1227,10 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -983,6 +1245,10 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -999,6 +1265,9 @@
       "get_current_time"
     ],
     "works_with": "your input + its own local tools",
+    "touches": [
+      "state"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -1014,6 +1283,10 @@
       "get_current_time"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -1030,6 +1303,11 @@
       "search_web"
     ],
     "works_with": "your input + the public web",
+    "touches": [
+      "read",
+      "write",
+      "network"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -1045,6 +1323,10 @@
       "write_file"
     ],
     "works_with": "your input + the public web",
+    "touches": [
+      "write",
+      "network"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -1061,6 +1343,10 @@
       "extract_action_items"
     ],
     "works_with": "your input + its own local tools",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "evaluated",
     "eval_cases": "evals/cases/meeting_note_taker.json"
   },
@@ -1076,6 +1362,10 @@
       "get_current_time"
     ],
     "works_with": "your input + the public web",
+    "touches": [
+      "write",
+      "network"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -1090,6 +1380,10 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -1105,6 +1399,10 @@
       "write_file"
     ],
     "works_with": "your input + the public web",
+    "touches": [
+      "write",
+      "network"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -1119,6 +1417,9 @@
       "get_current_time"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -1134,6 +1435,10 @@
       "write_file"
     ],
     "works_with": "your input + the public web",
+    "touches": [
+      "write",
+      "network"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -1147,6 +1452,9 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -1161,6 +1469,10 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -1178,6 +1490,10 @@
       "save_intel_report"
     ],
     "works_with": "your input + the public web + its own local tools",
+    "touches": [
+      "write",
+      "network"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -1192,6 +1508,10 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -1207,6 +1527,10 @@
       "get_current_time"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -1223,6 +1547,10 @@
       "analyze_sentiment"
     ],
     "works_with": "your input + its own local tools",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -1237,6 +1565,10 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -1252,6 +1584,10 @@
       "get_current_time"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -1266,6 +1602,10 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -1280,6 +1620,10 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -1294,6 +1638,10 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -1309,6 +1657,9 @@
       "get_prd_template"
     ],
     "works_with": "your input + its own local tools",
+    "touches": [
+      "write"
+    ],
     "tested": "evaluated",
     "eval_cases": "evals/cases/prd_writer.json"
   },
@@ -1324,6 +1675,10 @@
       "write_file"
     ],
     "works_with": "your input + the public web",
+    "touches": [
+      "write",
+      "network"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -1340,6 +1695,10 @@
       "parse_commits"
     ],
     "works_with": "your input + its own local tools",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "evaluated",
     "eval_cases": "evals/cases/release_notes_writer.json"
   },
@@ -1355,6 +1714,10 @@
       "write_file"
     ],
     "works_with": "your input + its own local tools",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "evaluated",
     "eval_cases": "evals/cases/roadmap_assistant.json"
   },
@@ -1370,6 +1733,10 @@
       "get_current_time"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "evaluated",
     "eval_cases": "evals/cases/sprint_retrospective.json"
   },
@@ -1384,6 +1751,10 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -1398,6 +1769,9 @@
       "estimate_story_points"
     ],
     "works_with": "your input + its own local tools",
+    "touches": [
+      "write"
+    ],
     "tested": "evaluated",
     "eval_cases": "evals/cases/user_story_generator.json"
   },
@@ -1413,6 +1787,10 @@
       "write_file"
     ],
     "works_with": "your input + the public web",
+    "touches": [
+      "write",
+      "network"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -1428,6 +1806,10 @@
       "get_current_time"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -1442,6 +1824,10 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -1456,6 +1842,10 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -1471,6 +1861,10 @@
       "get_current_time"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -1485,6 +1879,10 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -1499,6 +1897,9 @@
       "get_current_time"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -1514,6 +1915,11 @@
       "search_web"
     ],
     "works_with": "your input + the public web",
+    "touches": [
+      "read",
+      "write",
+      "network"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -1528,6 +1934,10 @@
       "write_file"
     ],
     "works_with": "your input + the public web",
+    "touches": [
+      "write",
+      "network"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -1543,6 +1953,10 @@
       "get_current_time"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -1557,6 +1971,10 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -1572,6 +1990,11 @@
       "write_file"
     ],
     "works_with": "your input + the public web",
+    "touches": [
+      "read",
+      "write",
+      "network"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -1586,6 +2009,10 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -1600,6 +2027,10 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   },
@@ -1614,6 +2045,10 @@
       "write_file"
     ],
     "works_with": "your input (text or files)",
+    "touches": [
+      "read",
+      "write"
+    ],
     "tested": "structural",
     "eval_cases": null
   }

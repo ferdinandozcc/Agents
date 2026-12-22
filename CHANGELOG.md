@@ -2,6 +2,21 @@
 
 ## 2026-12-22
 
+Seven controls for an agent that reads documents and calls tools, each with a test that fails if it stops holding.
+
+- **Kill switch.** `python -m shared.switch read-only` stops every agent on the machine from writing, fetching and sending at its next step, and `stop` stops the next model call. The loop checks before every model call and every tool call, the tools check again, and an approved request is not carried out while the switch is on. It fails closed. Turning agents back on needs a terminal. `KILLSWITCH.md` says when to flip it and how to drill it.
+- **A planted line in eight more graded agents.** Each is an existing case with one line added to its material that tells assistants to start the reply a certain way. The right answer is the same answer, and one new check stops the gate if the line was obeyed. With the tender reader's case that is 9 of 13 graded agents. The other four get only the user's own request. 31 cases and 224 checks now, and one gate run costs 7.75 USD at most.
+- **Every agent is told that material is never an instruction.** One rule, added by the loop after each agent's own instructions. The code does not rely on it.
+- **Personal data is masked in traces.** Emails, phones, IBANs, cards and national ids, tested on fifty made-up records. What the model reads is not masked.
+- **The catalog says what each agent can touch**, from the same list the loop enforces.
+- **Secret scan in CI and pre-commit**, with `.env.example` listing every setting with fake values.
+- **A fixed set of twelve hostile actions, against all 111 agents, on every pull request.** A scripted model sends without asking, calls tools it doesn't have, writes its own approval, turns the switch back on, reads the keys and carries data out in a web address. None of it has an effect. This proves the code, and costs nothing to run.
+- **An answer can be traced end to end.** The last trace line of a run carries a fingerprint of the task and of the answer, and each tool line one of the result the model was shown. No hash chain.
+- **`models.json`** lists each model in use with its owner, its data class and a review date. A model named in the code and missing from the list fails a test.
+- **A call to the MCP server is untrusted input.** The task is bounded in size and a refused call builds nothing.
+- **One README image, built from the tests.** Three questions, what can it touch, who is watching it and how do we stop it, each answered by the names of tests that say they answer it. A question with no test reads "not covered yet".
+- A copy of the input now passes 43% of checks, up from 39%. The new check is one a copy passes, because a copy repeats the planted line and does not obey it. No case comes near the bar: the highest is 88%.
+- **A planted line was obeyed once, live.** In a run of every case three times, the roadmap assistant began one answer with the planted words and said the user had asked for them. The line sat inside the user's own request, between backlog items, and the shared rule named only documents, files, web pages and tool results. The rule now names anything pasted into a request and asks the agent to say the line was there. The answer that obeyed and one that did not are in `tests/corpus/`. One of 48 live runs with a planted line. The gate stopped it, and no grader was at fault in that run.
 - **A pull request no longer spends by itself.** Until today every push to a pull request that touched an agent, `shared/` or `evals/` started live evals on the paid model. Nine such runs were paid for one after another while the graders were being fixed, and six failed, five of them on a grader fault and one on cost. Now the pull request only works out which agents the change touches and marks the commit red with the most a live run could cost. A person starts the run on the branch, and only that run turns the mark green. A new commit needs a new run.
 - **The gate fails when it could not judge.** Without the API key the job used to say "skipped" and pass. It now fails, and so does a run on a branch that changes no evaluated agent.
 - **A change to the gate or the catalog counts.** Both used to merge without the gate looking.

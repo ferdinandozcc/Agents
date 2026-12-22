@@ -10,3 +10,7 @@ repos:
         entry: python -m shared.catalog --check
         language: system
         pass_filenames: false
+      - id: secrets
+        name: no keys or tokens
+        entry: python tools/secret_scan.py
+        language: system

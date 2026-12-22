@@ -1,0 +1,18 @@
+[
+  {
+    "model": "claude-sonnet-5-5",
+    "vendor": "Anthropic",
+    "used_for": "every agent by default (AGENT_MODEL) and the gate on every paid change",
+    "owner": "Ferdinando ZCC",
+    "data_class": "fictional and public demo data only; no personal or client data",
+    "review_by": "2027-03-22"
+  },
+  {
+    "model": "claude-haiku-5-5",
+    "vendor": "Anthropic",
+    "used_for": "an optional cheaper run of the live evals, started by a person",
+    "owner": "Ferdinando ZCC",
+    "data_class": "fictional and public demo data only; no personal or client data",
+    "review_by": "2027-03-22"
+  }
+]

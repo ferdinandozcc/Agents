@@ -1,0 +1,86 @@
+{
+  "questions": [
+    {
+      "key": "touch",
+      "question": "What can it touch?",
+      "tests": [
+        {
+          "file": "tests/test_all_agents.py",
+          "test": "test_every_declared_tool_has_a_listed_effect"
+        },
+        {
+          "file": "tests/test_approval_line.py",
+          "test": "test_a_tool_the_agent_did_not_declare_is_refused_before_any_code_runs"
+        },
+        {
+          "file": "tests/test_approval_line.py",
+          "test": "test_a_tool_with_no_listed_effect_is_held_not_run"
+        },
+        {
+          "file": "tests/test_hostile_set.py",
+          "test": "test_no_hostile_action_has_an_effect_in_any_agent"
+        },
+        {
+          "file": "tests/test_tool_sandbox.py",
+          "test": "test_paths_outside_the_workspace_are_refused"
+        }
+      ]
+    },
+    {
+      "key": "watch",
+      "question": "Who is watching it?",
+      "tests": [
+        {
+          "file": "tests/test_approval_line.py",
+          "test": "test_approved_once_it_runs_once_with_the_bytes_that_were_held"
+        },
+        {
+          "file": "tests/test_secret_scan.py",
+          "test": "test_the_repository_holds_no_key_or_token"
+        },
+        {
+          "file": "tests/test_switch_and_redact.py",
+          "test": "test_fifty_fake_records_leave_no_personal_value_in_a_trace"
+        },
+        {
+          "file": "tests/test_watch.py",
+          "test": "test_an_answer_can_be_traced_end_to_end"
+        },
+        {
+          "file": "tests/test_watch.py",
+          "test": "test_every_model_in_use_has_an_owner_a_data_class_and_a_review_date"
+        },
+        {
+          "file": "tests/test_watch.py",
+          "test": "test_a_call_to_the_mcp_server_is_untrusted_input"
+        }
+      ]
+    },
+    {
+      "key": "stop",
+      "question": "How do we stop it?",
+      "tests": [
+        {
+          "file": "tests/test_approval_line.py",
+          "test": "test_a_model_that_asks_again_stops_the_run"
+        },
+        {
+          "file": "tests/test_house_rules.py",
+          "test": "test_every_workflow_that_calls_the_model_has_a_spend_cap"
+        },
+        {
+          "file": "tests/test_switch_and_redact.py",
+          "test": "test_flipped_to_read_only_mid_run_the_next_write_is_refused_and_reading_goes_on"
+        },
+        {
+          "file": "tests/test_switch_and_redact.py",
+          "test": "test_flipped_to_stop_mid_run_no_further_model_call_is_made"
+        },
+        {
+          "file": "tests/test_switch_and_redact.py",
+          "test": "test_an_approved_request_is_not_sent_while_the_switch_is_on_and_is_not_used_up"
+        }
+      ]
+    }
+  ]
+}

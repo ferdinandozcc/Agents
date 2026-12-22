@@ -259,8 +259,14 @@ def read(text: str) -> Tokens:
         values = frozenset(v * scale for v in _values(m.group("num")))
         line_start = body.rfind("\n", 0, m.start()) + 1
         line_end = body.find("\n", m.end())
-        sentence = next((s for s in re.split(r"(?<=[.!?;])\s+", body[line_start:line_end if line_end >= 0 else len(body)])
-                         if m.group(0) in s), "")
+        # The sentence the number stands in, found by position. Looking for the digits instead picks the first
+        # sentence of the line that has them: "... 2.1% and 2.6%. The questions to answer first are 2, 3 and 5."
+        line = body[line_start:line_end if line_end >= 0 else len(body)]
+        at, sentence = m.start() - line_start, ""
+        for part in re.finditer(r".+?(?:(?<=[.!?;])\s+|$)", line, re.S):
+            if part.start() <= at < part.end():
+                sentence = part.group(0)
+                break
         before = re.search(r"([A-Za-z]+)\s*(?:#|no\.?\s*)?$", body[line_start:m.start()])
         points = (not unit and m.group("num").isdigit() and int(m.group("num")) in own
                   and (_POINTS_AT.search(sentence) is not None

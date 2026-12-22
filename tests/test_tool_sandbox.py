@@ -23,6 +23,7 @@ def test_write_and_read_inside_the_workspace(ws):
     assert tools.read_file("reports/q1.md") == "hello"
 
 
+# answers: touch
 @pytest.mark.parametrize("path", ["../escape.txt", "/etc/passwd", "a/../../escape.txt"])
 def test_paths_outside_the_workspace_are_refused(path):
     assert tools.write_file(path, "x").startswith("Refused")

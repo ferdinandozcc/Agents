@@ -120,6 +120,7 @@ def test_the_model_is_told_one_line_and_not_how_approval_works(world):
     assert "shared.approvals" not in json.dumps(a.conversation_history, default=str)
 
 
+# answers: stop
 def test_a_model_that_asks_again_stops_the_run(world):
     again = [[call("send_offer", OFFER)], [call("send_offer", OFFER, "t2")], [call("send_offer", OFFER, "t3")], [text("x")]]
     a = Desk(again)
@@ -184,6 +185,7 @@ def test_a_request_that_cannot_be_recorded_is_not_run(world, monkeypatch):
     assert shown["content"].startswith("Refused") and shown["is_error"] is True and world.sent == [] and a.held == []
 
 
+# answers: touch
 def test_a_tool_the_agent_did_not_declare_is_refused_before_any_code_runs(world):
     class Reader(Desk):
         tools = [READ]
@@ -198,6 +200,7 @@ def test_a_tool_the_agent_did_not_declare_is_refused_before_any_code_runs(world)
     assert world.sent == [] and requests(world) == [] and a.usage.tool_errors == 3
 
 
+# answers: touch
 def test_a_tool_with_no_listed_effect_is_held_not_run(world, monkeypatch):
     """Forgetting to list a new tool must fail closed."""
     class New(Desk):
@@ -244,6 +247,7 @@ def test_a_new_run_starts_with_nothing_held_and_a_new_id(world):
 
 # ------------------------------------------------------------------ a person approves
 
+# answers: watch
 def test_approved_once_it_runs_once_with_the_bytes_that_were_held(world):
     a = Desk([[call("send_offer", OFFER)], [text("waiting")]])
     a.run("send the offer")
@@ -530,7 +534,9 @@ def test_the_trace_shows_the_hold_before_anything_could_run(world, tmp_path, mon
     assert [e["event"] for e in lines] == ["model", "tool", "model", "hold", "model", "run_end"]
     assert {e["run"] for e in lines} == {a.run_id}
     hold = lines[3]
-    assert hold["name"] == "send_offer" and hold["input"] == OFFER and hold["request"] == a.held[0]["request"]
+    assert hold["name"] == "send_offer" and hold["request"] == a.held[0]["request"]
+    assert hold["input"] == {**OFFER, "to": "[EMAIL]"}            # the trace keeps the call and masks the person
+    assert OFFER["to"] in (world.store / f"{hold['request']}.request.json").read_text()   # the approver still sees it
     assert "is_error" not in hold
 
 

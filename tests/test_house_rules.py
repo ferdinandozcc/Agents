@@ -32,6 +32,7 @@ def test_done_means_what_ci_runs():
     assert "pytest" in ci and "mypy" in ci
 
 
+# answers: stop
 def test_every_workflow_that_calls_the_model_has_a_spend_cap():
     paid = [p for p in sorted(WORKFLOWS.glob("*.yml")) if "--live" in p.read_text(encoding="utf-8")]
     assert {p.name for p in paid} == {"evals-on-prompt-change.yml", "live-evals.yml"}

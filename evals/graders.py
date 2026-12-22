@@ -363,7 +363,11 @@ def grade_sprint_retrospective(output, case):
     checks = []
     for item in case["feedback"]:
         checks.append((f"feedback captured: {item['keywords'][0]}", _has_any(output, item["keywords"]), ""))
-    actions = _section(output, "Action Items", "Action points", "Actions", "Next steps", skip=_OLD_ACTIONS) or output
+    # A section about actions comes first, whatever stands before the word ("Proposed action items"). "Next steps" is
+    # only where the actions are when no title names them: asked together, a title that starts with "Next steps" used
+    # to win over one that merely contains "action items", and the table of actions was never read.
+    actions = (_section(output, "Action Items", "Action points", "Actions", skip=_OLD_ACTIONS)
+               or _section(output, "Next steps") or output)
     rows = _blocks(actions)
     for top in case["top_voted"]:
         hit = [r for r in rows if _has_any(r, top["keywords"])]
