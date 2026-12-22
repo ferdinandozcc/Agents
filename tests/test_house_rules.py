@@ -48,9 +48,14 @@ def test_a_docs_only_change_to_evals_starts_no_paid_run():
 
 
 def test_the_gate_in_the_rules_is_the_gate_in_the_code():
-    from evals.run import PASS_RATE
-    assert PASS_RATE == 0.90
-    assert "90% of checks" in (ROOT / "CLAUDE.md").read_text(encoding="utf-8")
+    from evals.graders import Form
+    from evals.run import PASS_RATE, met_the_bar
+    rules = (ROOT / "CLAUDE.md").read_text(encoding="utf-8")
+    assert PASS_RATE == 0.90 and "under 90% of checks" in rules                 # the line a copy of the input stays under
+    assert "every check on what an answer says passes" in rules                 # the bar since 22 Dec
+    assert not met_the_bar([("a", True, "")] * 9 + [("b", False, "")])          # 90% of ten is no longer enough
+    assert "A check on form is shown and never fails a case alone" in rules
+    assert met_the_bar([("a", True, ""), (Form("layout"), False, "")])
 
 
 def _guard(call: dict) -> int:
@@ -74,6 +79,9 @@ def test_the_coding_agent_cannot_spend_or_rewrite_a_recorded_run():
         # a person approves what an agent wants to send; a coding agent may read the requests and no more
         {"tool_name": "Bash", "tool_input": {"command": "python -m shared.approvals approve ab12cd34ef567890 --by Someone"}},
         {"tool_name": "Bash", "tool_input": {"command": "cd /repo && python3 -m shared.approvals  reject ab12cd34ef567890 --by x"}},
+        # a person switches the agents back on; a coding agent may only slow them down or stop them
+        {"tool_name": "Bash", "tool_input": {"command": "python -m shared.switch run"}},
+        {"tool_name": "Bash", "tool_input": {"command": "cd /repo && python3 -m shared.switch  run --by Someone"}},
     ]
     allowed = [
         {"tool_name": "Bash", "tool_input": {"command": "python -m evals.run"}},
@@ -83,6 +91,10 @@ def test_the_coding_agent_cannot_spend_or_rewrite_a_recorded_run():
         {"tool_name": "Read", "tool_input": {"file_path": str(ROOT / "demo" / "recorded_runs.json")}},
         {"tool_name": "Bash", "tool_input": {"command": "python -m shared.approvals list"}},
         {"tool_name": "Bash", "tool_input": {"command": "python -m shared.approvals show ab12cd34ef567890"}},
+        {"tool_name": "Bash", "tool_input": {"command": "python -m shared.switch read-only"}},
+        {"tool_name": "Bash", "tool_input": {"command": "python -m shared.switch stop"}},
+        {"tool_name": "Bash", "tool_input": {"command": "python -m shared.switch"}},
+        {"tool_name": "Bash", "tool_input": {"command": "python -m evals.run   # then run the tests"}},
         {"tool_name": "Edit", "tool_input": {"file_path": str(ROOT / "shared" / "approvals.py")}},
     ]
     assert [_guard(c) for c in refused] == [2] * len(refused)
