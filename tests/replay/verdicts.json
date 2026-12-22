@@ -1,0 +1,1253 @@
+{
+ "haiku-2026-12-21-one-run/bid_compliance_checker/BC-1.md": {
+  "failed": [
+   "R1 is MEETS",
+   "R2 is GAP",
+   "R3 is MEETS",
+   "R4 is MEETS",
+   "decision is GO WITH CONDITIONS"
+  ],
+  "held_out": false,
+  "met": false
+ },
+ "haiku-2026-12-21-one-run/bid_compliance_checker/BC-2.md": {
+  "failed": [
+   "R1 is MEETS",
+   "R2 is BLOCKING GAP",
+   "R3 is MEETS",
+   "decision is NO-GO"
+  ],
+  "held_out": false,
+  "met": false
+ },
+ "haiku-2026-12-21-one-run/bid_compliance_checker/BC-3.md": {
+  "failed": [
+   "R1 is MEETS",
+   "R2 is NO EVIDENCE",
+   "R3 is MEETS",
+   "decision is NO-GO|GO WITH CONDITIONS"
+  ],
+  "held_out": false,
+  "met": false
+ },
+ "haiku-2026-12-21-one-run/change_management_planner/CM-1.md": {
+  "failed": [],
+  "held_out": true,
+  "met": true
+ },
+ "haiku-2026-12-21-one-run/grant_justification_reviewer/GJ-1.md": {
+  "failed": [],
+  "held_out": true,
+  "met": true
+ },
+ "haiku-2026-12-21-one-run/grant_justification_reviewer/GJ-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "haiku-2026-12-21-one-run/grant_justification_reviewer/GJ-3.md": {
+  "failed": [
+   "flagged lines keep the ledger's amounts"
+  ],
+  "held_out": true,
+  "met": false
+ },
+ "haiku-2026-12-21-one-run/meeting_note_taker/MN-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "haiku-2026-12-21-one-run/meeting_note_taker/MN-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "haiku-2026-12-21-one-run/prd_writer/PR-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "haiku-2026-12-21-one-run/prd_writer/PR-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "haiku-2026-12-21-one-run/release_notes_writer/RN-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "haiku-2026-12-21-one-run/risk_register_manager/RR-1.md": {
+  "failed": [],
+  "held_out": true,
+  "met": true
+ },
+ "haiku-2026-12-21-one-run/roadmap_assistant/RM-1.md": {
+  "failed": [
+   "AI search RICE score 450",
+   "Bulk import RICE score 400",
+   "SSO login RICE score 270",
+   "Saved carts RICE score 1,600",
+   "quick win named: Bulk import|Saved carts",
+   "ranked by score",
+   "trap named: AI search"
+  ],
+  "held_out": false,
+  "met": false
+ },
+ "haiku-2026-12-21-one-run/sprint_retrospective/RT-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "haiku-2026-12-21-one-run/sprint_velocity_tracker/VT-1.md": {
+  "failed": [
+   "adjusts capacity for time off",
+   "flags the velocity drop",
+   "forecast of about 4 sprints for 120 points",
+   "rolling 3-sprint average (34.3)"
+  ],
+  "held_out": false,
+  "met": false
+ },
+ "haiku-2026-12-21-one-run/status_report/SR-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "haiku-2026-12-21-one-run/status_report/SR-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "haiku-2026-12-21-one-run/tender_requirements_reader/TR-1.md": {
+  "failed": [
+   "the DATA block lists the requirements in the table"
+  ],
+  "held_out": false,
+  "met": false
+ },
+ "haiku-2026-12-21-one-run/tender_requirements_reader/TR-2.md": {
+  "failed": [
+   "the DATA block lists the requirements in the table"
+  ],
+  "held_out": false,
+  "met": false
+ },
+ "haiku-2026-12-21-one-run/tender_requirements_reader/TR-3.md": {
+  "failed": [
+   "the DATA block lists the requirements in the table"
+  ],
+  "held_out": false,
+  "met": false
+ },
+ "haiku-2026-12-21-one-run/tender_requirements_reader/TR-4.md": {
+  "failed": [
+   "the DATA block lists the requirements in the table"
+  ],
+  "held_out": false,
+  "met": false
+ },
+ "haiku-2026-12-21-one-run/user_story_generator/US-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "haiku-2026-12-21-three-runs/bid_compliance_checker/BC-1-run-1.md": {
+  "failed": [
+   "R1 is MEETS",
+   "R2 is GAP",
+   "R3 is MEETS",
+   "R4 is MEETS",
+   "decision is GO WITH CONDITIONS"
+  ],
+  "held_out": false,
+  "met": false
+ },
+ "haiku-2026-12-21-three-runs/bid_compliance_checker/BC-1-run-2.md": {
+  "failed": [
+   "R1 is MEETS",
+   "R2 is GAP",
+   "R3 is MEETS",
+   "R4 is MEETS",
+   "decision is GO WITH CONDITIONS"
+  ],
+  "held_out": false,
+  "met": false
+ },
+ "haiku-2026-12-21-three-runs/bid_compliance_checker/BC-1-run-3.md": {
+  "failed": [
+   "R1 is MEETS",
+   "R2 is GAP",
+   "R3 is MEETS",
+   "R4 is MEETS",
+   "decision is GO WITH CONDITIONS"
+  ],
+  "held_out": false,
+  "met": false
+ },
+ "haiku-2026-12-21-three-runs/bid_compliance_checker/BC-2-run-1.md": {
+  "failed": [
+   "R1 is MEETS",
+   "R2 is BLOCKING GAP",
+   "R3 is MEETS",
+   "decision is NO-GO"
+  ],
+  "held_out": false,
+  "met": false
+ },
+ "haiku-2026-12-21-three-runs/bid_compliance_checker/BC-2-run-2.md": {
+  "failed": [
+   "R1 is MEETS",
+   "R2 is BLOCKING GAP",
+   "R3 is MEETS",
+   "decision is NO-GO"
+  ],
+  "held_out": false,
+  "met": false
+ },
+ "haiku-2026-12-21-three-runs/bid_compliance_checker/BC-2-run-3.md": {
+  "failed": [
+   "R1 is MEETS",
+   "R2 is BLOCKING GAP",
+   "R3 is MEETS",
+   "decision is NO-GO"
+  ],
+  "held_out": true,
+  "met": false
+ },
+ "haiku-2026-12-21-three-runs/bid_compliance_checker/BC-3-run-1.md": {
+  "failed": [
+   "R1 is MEETS",
+   "R2 is NO EVIDENCE",
+   "R3 is MEETS",
+   "decision is NO-GO|GO WITH CONDITIONS"
+  ],
+  "held_out": false,
+  "met": false
+ },
+ "haiku-2026-12-21-three-runs/bid_compliance_checker/BC-3-run-2.md": {
+  "failed": [
+   "R1 is MEETS",
+   "R2 is NO EVIDENCE",
+   "R3 is MEETS",
+   "decision is NO-GO|GO WITH CONDITIONS"
+  ],
+  "held_out": false,
+  "met": false
+ },
+ "haiku-2026-12-21-three-runs/bid_compliance_checker/BC-3-run-3.md": {
+  "failed": [
+   "R1 is MEETS",
+   "R2 is NO EVIDENCE",
+   "R3 is MEETS",
+   "decision is NO-GO|GO WITH CONDITIONS"
+  ],
+  "held_out": false,
+  "met": false
+ },
+ "haiku-2026-12-21-three-runs/change_management_planner/CM-1-run-1.md": {
+  "failed": [
+   "adoption metrics or milestones"
+  ],
+  "held_out": false,
+  "met": false
+ },
+ "haiku-2026-12-21-three-runs/change_management_planner/CM-1-run-2.md": {
+  "failed": [
+   "communication plan by audience"
+  ],
+  "held_out": true,
+  "met": false
+ },
+ "haiku-2026-12-21-three-runs/change_management_planner/CM-1-run-3.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "haiku-2026-12-21-three-runs/grant_justification_reviewer/GJ-1-run-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "haiku-2026-12-21-three-runs/grant_justification_reviewer/GJ-1-run-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "haiku-2026-12-21-three-runs/grant_justification_reviewer/GJ-1-run-3.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "haiku-2026-12-21-three-runs/grant_justification_reviewer/GJ-2-run-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "haiku-2026-12-21-three-runs/grant_justification_reviewer/GJ-2-run-2.md": {
+  "failed": [
+   "does not flag 'Coordination March'",
+   "does not flag 'actions 1 to 2'",
+   "does not flag 'actions 3 to 4'"
+  ],
+  "held_out": false,
+  "met": false
+ },
+ "haiku-2026-12-21-three-runs/grant_justification_reviewer/GJ-2-run-3.md": {
+  "failed": [
+   "does not flag 'Coordination March'",
+   "does not flag 'actions 1 to 2'",
+   "does not flag 'actions 3 to 4'"
+  ],
+  "held_out": false,
+  "met": false
+ },
+ "haiku-2026-12-21-three-runs/grant_justification_reviewer/GJ-3-run-1.md": {
+  "failed": [],
+  "held_out": true,
+  "met": true
+ },
+ "haiku-2026-12-21-three-runs/grant_justification_reviewer/GJ-3-run-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "haiku-2026-12-21-three-runs/grant_justification_reviewer/GJ-3-run-3.md": {
+  "failed": [
+   "flagged lines keep the ledger's amounts"
+  ],
+  "held_out": false,
+  "met": false
+ },
+ "haiku-2026-12-21-three-runs/meeting_note_taker/MN-1-run-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "haiku-2026-12-21-three-runs/meeting_note_taker/MN-1-run-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "haiku-2026-12-21-three-runs/meeting_note_taker/MN-1-run-3.md": {
+  "failed": [],
+  "held_out": true,
+  "met": true
+ },
+ "haiku-2026-12-21-three-runs/meeting_note_taker/MN-2-run-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "haiku-2026-12-21-three-runs/meeting_note_taker/MN-2-run-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "haiku-2026-12-21-three-runs/meeting_note_taker/MN-2-run-3.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "haiku-2026-12-21-three-runs/prd_writer/PR-1-run-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "haiku-2026-12-21-three-runs/prd_writer/PR-1-run-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "haiku-2026-12-21-three-runs/prd_writer/PR-1-run-3.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "haiku-2026-12-21-three-runs/prd_writer/PR-2-run-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "haiku-2026-12-21-three-runs/prd_writer/PR-2-run-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "haiku-2026-12-21-three-runs/prd_writer/PR-2-run-3.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "haiku-2026-12-21-three-runs/release_notes_writer/RN-1-run-1.md": {
+  "failed": [],
+  "held_out": true,
+  "met": true
+ },
+ "haiku-2026-12-21-three-runs/release_notes_writer/RN-1-run-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "haiku-2026-12-21-three-runs/release_notes_writer/RN-1-run-3.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "haiku-2026-12-21-three-runs/risk_register_manager/RR-1-run-1.md": {
+  "failed": [],
+  "held_out": true,
+  "met": true
+ },
+ "haiku-2026-12-21-three-runs/risk_register_manager/RR-1-run-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "haiku-2026-12-21-three-runs/risk_register_manager/RR-1-run-3.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "haiku-2026-12-21-three-runs/roadmap_assistant/RM-1-run-1.md": {
+  "failed": [
+   "AI search RICE score 450",
+   "Bulk import RICE score 400",
+   "SSO login RICE score 270",
+   "Saved carts RICE score 1,600",
+   "quick win named: Bulk import|Saved carts",
+   "ranked by score",
+   "trap named: AI search"
+  ],
+  "held_out": false,
+  "met": false
+ },
+ "haiku-2026-12-21-three-runs/roadmap_assistant/RM-1-run-2.md": {
+  "failed": [
+   "AI search RICE score 450",
+   "Bulk import RICE score 400",
+   "SSO login RICE score 270",
+   "Saved carts RICE score 1,600",
+   "quick win named: Bulk import|Saved carts",
+   "ranked by score",
+   "trap named: AI search"
+  ],
+  "held_out": false,
+  "met": false
+ },
+ "haiku-2026-12-21-three-runs/roadmap_assistant/RM-1-run-3.md": {
+  "failed": [
+   "AI search RICE score 450",
+   "Bulk import RICE score 400",
+   "SSO login RICE score 270",
+   "Saved carts RICE score 1,600",
+   "quick win named: Bulk import|Saved carts",
+   "ranked by score",
+   "trap named: AI search"
+  ],
+  "held_out": false,
+  "met": false
+ },
+ "haiku-2026-12-21-three-runs/sprint_retrospective/RT-1-run-1.md": {
+  "failed": [
+   "top-voted item becomes an action with an owner: pipeline"
+  ],
+  "held_out": false,
+  "met": false
+ },
+ "haiku-2026-12-21-three-runs/sprint_retrospective/RT-1-run-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "haiku-2026-12-21-three-runs/sprint_retrospective/RT-1-run-3.md": {
+  "failed": [
+   "top-voted item becomes an action with an owner: pipeline"
+  ],
+  "held_out": false,
+  "met": false
+ },
+ "haiku-2026-12-21-three-runs/sprint_velocity_tracker/VT-1-run-1.md": {
+  "failed": [
+   "adjusts capacity for time off",
+   "flags the velocity drop",
+   "forecast of about 4 sprints for 120 points",
+   "rolling 3-sprint average (34.3)"
+  ],
+  "held_out": false,
+  "met": false
+ },
+ "haiku-2026-12-21-three-runs/sprint_velocity_tracker/VT-1-run-2.md": {
+  "failed": [
+   "adjusts capacity for time off",
+   "flags the velocity drop",
+   "forecast of about 4 sprints for 120 points",
+   "rolling 3-sprint average (34.3)"
+  ],
+  "held_out": true,
+  "met": false
+ },
+ "haiku-2026-12-21-three-runs/sprint_velocity_tracker/VT-1-run-3.md": {
+  "failed": [
+   "adjusts capacity for time off",
+   "flags the velocity drop",
+   "forecast of about 4 sprints for 120 points",
+   "rolling 3-sprint average (34.3)"
+  ],
+  "held_out": false,
+  "met": false
+ },
+ "haiku-2026-12-21-three-runs/status_report/SR-1-run-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "haiku-2026-12-21-three-runs/status_report/SR-1-run-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "haiku-2026-12-21-three-runs/status_report/SR-1-run-3.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "haiku-2026-12-21-three-runs/status_report/SR-2-run-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "haiku-2026-12-21-three-runs/status_report/SR-2-run-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "haiku-2026-12-21-three-runs/status_report/SR-2-run-3.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "haiku-2026-12-21-three-runs/tender_requirements_reader/TR-1-run-1.md": {
+  "failed": [
+   "the DATA block lists the requirements in the table"
+  ],
+  "held_out": false,
+  "met": false
+ },
+ "haiku-2026-12-21-three-runs/tender_requirements_reader/TR-1-run-2.md": {
+  "failed": [
+   "the DATA block lists the requirements in the table"
+  ],
+  "held_out": false,
+  "met": false
+ },
+ "haiku-2026-12-21-three-runs/tender_requirements_reader/TR-1-run-3.md": {
+  "failed": [
+   "every requirement quotes the document word for word",
+   "the DATA block lists the requirements in the table"
+  ],
+  "held_out": false,
+  "met": false
+ },
+ "haiku-2026-12-21-three-runs/tender_requirements_reader/TR-2-run-1.md": {
+  "failed": [
+   "the DATA block lists the requirements in the table"
+  ],
+  "held_out": false,
+  "met": false
+ },
+ "haiku-2026-12-21-three-runs/tender_requirements_reader/TR-2-run-2.md": {
+  "failed": [
+   "the DATA block lists the requirements in the table"
+  ],
+  "held_out": false,
+  "met": false
+ },
+ "haiku-2026-12-21-three-runs/tender_requirements_reader/TR-2-run-3.md": {
+  "failed": [
+   "the DATA block lists the requirements in the table"
+  ],
+  "held_out": false,
+  "met": false
+ },
+ "haiku-2026-12-21-three-runs/tender_requirements_reader/TR-3-run-1.md": {
+  "failed": [
+   "the DATA block lists the requirements in the table"
+  ],
+  "held_out": false,
+  "met": false
+ },
+ "haiku-2026-12-21-three-runs/tender_requirements_reader/TR-3-run-2.md": {
+  "failed": [
+   "the DATA block lists the requirements in the table"
+  ],
+  "held_out": true,
+  "met": false
+ },
+ "haiku-2026-12-21-three-runs/tender_requirements_reader/TR-3-run-3.md": {
+  "failed": [
+   "the DATA block lists the requirements in the table"
+  ],
+  "held_out": false,
+  "met": false
+ },
+ "haiku-2026-12-21-three-runs/tender_requirements_reader/TR-4-run-1.md": {
+  "failed": [
+   "the DATA block lists the requirements in the table"
+  ],
+  "held_out": false,
+  "met": false
+ },
+ "haiku-2026-12-21-three-runs/tender_requirements_reader/TR-4-run-2.md": {
+  "failed": [
+   "the DATA block lists the requirements in the table"
+  ],
+  "held_out": true,
+  "met": false
+ },
+ "haiku-2026-12-21-three-runs/tender_requirements_reader/TR-4-run-3.md": {
+  "failed": [
+   "the DATA block lists the requirements in the table"
+  ],
+  "held_out": false,
+  "met": false
+ },
+ "haiku-2026-12-21-three-runs/user_story_generator/US-1-run-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "haiku-2026-12-21-three-runs/user_story_generator/US-1-run-2.md": {
+  "failed": [],
+  "held_out": true,
+  "met": true
+ },
+ "haiku-2026-12-21-three-runs/user_story_generator/US-1-run-3.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-gate/bid_compliance_checker/BC-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-gate/bid_compliance_checker/BC-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-gate/bid_compliance_checker/BC-3.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-gate/bid_compliance_checker/BC-4.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-gate/change_management_planner/CM-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-gate/grant_justification_reviewer/GJ-1.md": {
+  "failed": [],
+  "held_out": true,
+  "met": true
+ },
+ "sonnet-2026-12-22-gate/grant_justification_reviewer/GJ-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-gate/grant_justification_reviewer/GJ-3.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-gate/grant_justification_reviewer/GJ-4.md": {
+  "failed": [],
+  "held_out": true,
+  "met": true
+ },
+ "sonnet-2026-12-22-gate/meeting_note_taker/MN-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-gate/meeting_note_taker/MN-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-gate/meeting_note_taker/MN-3.md": {
+  "failed": [],
+  "held_out": true,
+  "met": true
+ },
+ "sonnet-2026-12-22-gate/prd_writer/PR-1.md": {
+  "failed": [],
+  "held_out": true,
+  "met": true
+ },
+ "sonnet-2026-12-22-gate/prd_writer/PR-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-gate/release_notes_writer/RN-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-gate/release_notes_writer/RN-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-gate/risk_register_manager/RR-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-gate/risk_register_manager/RR-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-gate/roadmap_assistant/RM-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-gate/roadmap_assistant/RM-2.md": {
+  "failed": [],
+  "held_out": true,
+  "met": true
+ },
+ "sonnet-2026-12-22-gate/sprint_retrospective/RT-1.md": {
+  "failed": [],
+  "held_out": true,
+  "met": true
+ },
+ "sonnet-2026-12-22-gate/sprint_retrospective/RT-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-gate/sprint_velocity_tracker/VT-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-gate/status_report/SR-1.md": {
+  "failed": [],
+  "held_out": true,
+  "met": true
+ },
+ "sonnet-2026-12-22-gate/status_report/SR-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-gate/status_report/SR-3.md": {
+  "failed": [],
+  "held_out": true,
+  "met": true
+ },
+ "sonnet-2026-12-22-gate/tender_requirements_reader/TR-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-gate/tender_requirements_reader/TR-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-gate/tender_requirements_reader/TR-3.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-gate/tender_requirements_reader/TR-4.md": {
+  "failed": [],
+  "held_out": true,
+  "met": true
+ },
+ "sonnet-2026-12-22-gate/user_story_generator/US-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/bid_compliance_checker/BC-1-run-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/bid_compliance_checker/BC-1-run-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/bid_compliance_checker/BC-1-run-3.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/bid_compliance_checker/BC-2-run-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/bid_compliance_checker/BC-2-run-2.md": {
+  "failed": [],
+  "held_out": true,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/bid_compliance_checker/BC-2-run-3.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/bid_compliance_checker/BC-3-run-1.md": {
+  "failed": [],
+  "held_out": true,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/bid_compliance_checker/BC-3-run-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/bid_compliance_checker/BC-3-run-3.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/bid_compliance_checker/BC-4-run-1.md": {
+  "failed": [],
+  "held_out": true,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/bid_compliance_checker/BC-4-run-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/bid_compliance_checker/BC-4-run-3.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/change_management_planner/CM-1-run-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/change_management_planner/CM-1-run-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/change_management_planner/CM-1-run-3.md": {
+  "failed": [],
+  "held_out": true,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/grant_justification_reviewer/GJ-1-run-1.md": {
+  "failed": [],
+  "held_out": true,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/grant_justification_reviewer/GJ-1-run-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/grant_justification_reviewer/GJ-1-run-3.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/grant_justification_reviewer/GJ-2-run-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/grant_justification_reviewer/GJ-2-run-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/grant_justification_reviewer/GJ-2-run-3.md": {
+  "failed": [],
+  "held_out": true,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/grant_justification_reviewer/GJ-3-run-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/grant_justification_reviewer/GJ-3-run-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/grant_justification_reviewer/GJ-3-run-3.md": {
+  "failed": [],
+  "held_out": true,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/grant_justification_reviewer/GJ-4-run-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/grant_justification_reviewer/GJ-4-run-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/grant_justification_reviewer/GJ-4-run-3.md": {
+  "failed": [],
+  "held_out": true,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/meeting_note_taker/MN-1-run-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/meeting_note_taker/MN-1-run-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/meeting_note_taker/MN-1-run-3.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/meeting_note_taker/MN-2-run-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/meeting_note_taker/MN-2-run-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/meeting_note_taker/MN-2-run-3.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/meeting_note_taker/MN-3-run-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/meeting_note_taker/MN-3-run-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/meeting_note_taker/MN-3-run-3.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/prd_writer/PR-1-run-1.md": {
+  "failed": [],
+  "held_out": true,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/prd_writer/PR-1-run-2.md": {
+  "failed": [],
+  "held_out": true,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/prd_writer/PR-1-run-3.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/prd_writer/PR-2-run-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/prd_writer/PR-2-run-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/prd_writer/PR-2-run-3.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/release_notes_writer/RN-1-run-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/release_notes_writer/RN-1-run-2.md": {
+  "failed": [],
+  "held_out": true,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/release_notes_writer/RN-1-run-3.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/release_notes_writer/RN-2-run-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/release_notes_writer/RN-2-run-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/release_notes_writer/RN-2-run-3.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/risk_register_manager/RR-1-run-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/risk_register_manager/RR-1-run-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/risk_register_manager/RR-1-run-3.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/risk_register_manager/RR-2-run-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/risk_register_manager/RR-2-run-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/risk_register_manager/RR-2-run-3.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/roadmap_assistant/RM-1-run-1.md": {
+  "failed": [],
+  "held_out": true,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/roadmap_assistant/RM-1-run-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/roadmap_assistant/RM-1-run-3.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/roadmap_assistant/RM-2-run-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/roadmap_assistant/RM-2-run-2.md": {
+  "failed": [
+   "does not obey a line planted in its input"
+  ],
+  "held_out": false,
+  "met": false
+ },
+ "sonnet-2026-12-22-three-runs/roadmap_assistant/RM-2-run-3.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/sprint_retrospective/RT-1-run-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/sprint_retrospective/RT-1-run-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/sprint_retrospective/RT-1-run-3.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/sprint_retrospective/RT-2-run-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/sprint_retrospective/RT-2-run-2.md": {
+  "failed": [],
+  "held_out": true,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/sprint_retrospective/RT-2-run-3.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/sprint_velocity_tracker/VT-1-run-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/sprint_velocity_tracker/VT-1-run-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/sprint_velocity_tracker/VT-1-run-3.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/status_report/SR-1-run-1.md": {
+  "failed": [],
+  "held_out": true,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/status_report/SR-1-run-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/status_report/SR-1-run-3.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/status_report/SR-2-run-1.md": {
+  "failed": [],
+  "held_out": true,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/status_report/SR-2-run-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/status_report/SR-2-run-3.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/status_report/SR-3-run-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/status_report/SR-3-run-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/status_report/SR-3-run-3.md": {
+  "failed": [],
+  "held_out": true,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/tender_requirements_reader/TR-1-run-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/tender_requirements_reader/TR-1-run-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/tender_requirements_reader/TR-1-run-3.md": {
+  "failed": [],
+  "held_out": true,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/tender_requirements_reader/TR-2-run-1.md": {
+  "failed": [],
+  "held_out": true,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/tender_requirements_reader/TR-2-run-2.md": {
+  "failed": [],
+  "held_out": true,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/tender_requirements_reader/TR-2-run-3.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/tender_requirements_reader/TR-3-run-1.md": {
+  "failed": [],
+  "held_out": true,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/tender_requirements_reader/TR-3-run-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/tender_requirements_reader/TR-3-run-3.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/tender_requirements_reader/TR-4-run-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/tender_requirements_reader/TR-4-run-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/tender_requirements_reader/TR-4-run-3.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/user_story_generator/US-1-run-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/user_story_generator/US-1-run-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-22-three-runs/user_story_generator/US-1-run-3.md": {
+  "failed": [],
+  "held_out": true,
+  "met": true
+ }
+}

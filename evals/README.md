@@ -63,3 +63,18 @@ The shared agent loop (`shared/base_agent.py`) is tested with a fake client: too
 ## Adding a case
 
 Add an entry to `evals/cases/<agent>.json` and a good and bad reference under `evals/reference/<agent>/`. For a new kind of check, add it to the grader and make sure the bad reference fails it.
+
+## Replay: what a grader change did, without paying for a run
+
+`tests/replay/` holds 216 real answers from four live runs, as the model wrote them. `sets.json` says which run each set is. `verdicts.json` holds what the graders said about each answer when it was last written.
+
+```
+python tools/replay.py --check      # fails, answer by answer, if a verdict moved
+python tools/replay.py              # writes the new verdicts, to commit with the change
+python tools/replay.py --check --working   # the same, without printing the held-out answers
+```
+
+A change to a grader that moves any verdict fails CI until the new verdicts are committed, so the pull request shows the before and after of every answer it touched, and a person reads them. This is what clears a grader-only change. It never clears a change to an agent, a prompt or the loop: those answers do not exist yet, so that still takes a live run.
+
+Two limits. These verdicts are the graders' own, a record of behaviour and not a label of what is right. The answers a person has read and labelled are in `tests/corpus/`. And one answer in five is held out, chosen by its name: fix a grader against the others, then look at the held-out ones to see whether the fix carried over. Nothing stops a person from looking earlier.
+

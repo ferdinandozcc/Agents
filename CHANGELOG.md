@@ -2,6 +2,7 @@
 
 ## 2026-12-22
 
+- **A replay set.** 216 real answers from four live runs are in `tests/replay/`, with the verdict today's graders give each one. A grader change that moves any verdict fails CI until the new verdicts are committed, so its pull request shows the before and after of every answer it touched. One answer in five is held out. This clears a grader-only change without a paid run. It never clears a change to an agent, a prompt or the loop.
 - **Two pictures in the README where every box is a test.** The path of one tool call in five steps, and what is checked at the door and inside the loop. A box has a short title and, under it, the name of the test that proves it, read from the test files. If that test is renamed or deleted, the build stops.
 
 **The bar, and six ways the graders passed a wrong answer.** After three outside reviews of the gate.
