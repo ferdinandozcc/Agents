@@ -15,7 +15,7 @@ import sys
 
 PROTECTED = ("demo/recorded_runs.json", "CLAUDE.md", "tools/guard.py", ".claude/settings.json")
 DECISIONS = re.compile(r"evals\.(run|smoke)\b[^|;&]*--live|gh\s+workflow\s+run|gh\s+(secret|variable)\s+set"
-                                                                                            r"|actions/workflows/[^\s\"']+/dispatches|shared\.approvals\s+(approve|reject)|shared\.switch\s+run\b")
+                                                                                            r"|actions/workflows/[^\s\"']+/dispatches|shared\.approvals\s+(approve|reject)|shared\.switch\s+run\b|chain_live\.py\b[^|;&]*--live")
 WRITES = re.compile(r"(^|\s|;|&)(rm|mv|cp|tee|truncate|touch|sed\s+-i|perl\s+-pi)\b|>>?|git\s+(checkout|restore)\s+--?\s")
 
 
