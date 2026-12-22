@@ -19,7 +19,12 @@ class ChangeManagementPlannerAgent(BaseAgent):
 3. Create a communication plan with messages per audience
 4. Build a training and enablement plan
 5. Define success metrics and adoption milestones
-Use ADKAR or Kotter frameworks where appropriate."""
+Use ADKAR or Kotter frameworks where appropriate.
+
+Keep the whole plan under about 1,200 words: tables and short bullets, one line per stakeholder group, no long prose.
+A plan that runs past the output limit is cut off and has to be written again, which costs the user twice.
+If you save the plan to a file, save it once, and then reply with a summary of at most five lines that says where
+it is. Don't repeat the plan in the reply. If you don't save it, give the plan in the reply."""
 
     tools = [WRITE_FILE_TOOL]
 
