@@ -2,6 +2,8 @@
 
 ## 2026-12-22
 
+- **A live run for a chain, started by a person.** The "Chain, live" workflow runs the release chain on an example PRD on the real model, one or three times, each run under one spend cap. It reports how many runs finished and why the others stopped, and keeps what the model wrote. Nothing starts it but the Run workflow button.
+
 - **A second chain, for a product team.** `product/release_pipeline/pipeline.py` goes from a PRD to user stories and, once they ship, to release notes held for a person. It is plain code that calls two graded agents. Every requirement is traced to a story and every note to a story that shipped, a number from nowhere stops it, and a file shows where each note comes from. Tested with scripted models. It has not been run on a real model.
 
 - **A count of overrules per check.** Each right answer a grader failed now names the check that failed it, and `tools/overruled.py` counts them: eleven overrules over six checks, five of them the invented-number check. A check overruled twice needs a decision on record (rewritten, moved to form, or retired), and CI fails if it is overruled again after that.

@@ -23,6 +23,13 @@ one thing it asks of a PRD is an id on each requirement (FR-1, REQ-02).
 
 One spend cap (`AGENT_MAX_COST_USD`) covers both steps.
 
+## A live run
+
+The "Chain, live" workflow runs this chain on the example PRD in `example/prd.md`, on the real model, one or three times.
+A person starts it from the Actions tab and nothing else does. Each run of the chain has one spend cap, 0.50 USD unless
+changed, so three runs cost 1.50 USD at most. The summary says how many runs finished and why the others stopped, and
+the stories, notes and trace of every run are kept with it.
+
 ## What is proven and what is not
 
 - Each agent is graded live on its own cases whenever it changes.

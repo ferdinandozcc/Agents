@@ -201,6 +201,10 @@ def run(prd_path: str, *, shipped: list[str] | None = None, version: str = "next
         res.status = "done"
         return res
     ship = [s.upper() for s in shipped]
+    if ship == ["ALL"]:                             # for a trial run, where the story ids are not known beforehand
+        ship = list(stories)
+    elif ship == ["ALL-BUT-LAST"]:                  # the same, leaving one story out so the notes have something to leave out
+        ship = list(stories)[:-1]
     unknown = sorted(set(ship) - set(stories))
     if unknown:
         return stop(f"{', '.join(unknown)} is said to have shipped and is not one of the stories")
@@ -261,7 +265,8 @@ def run(prd_path: str, *, shipped: list[str] | None = None, version: str = "next
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="From a PRD to user stories and, once they ship, to release notes held for a person.")
     ap.add_argument("prd", help="the PRD, a file in the agent workspace, with an id on each requirement")
-    ap.add_argument("--shipped", help="the stories that shipped, by id and separated by commas. Without it the chain ends at the stories")
+    ap.add_argument("--shipped", help="the stories that shipped, by id and separated by commas, or all, or all-but-last. "
+                                      "Without it the chain ends at the stories")
     ap.add_argument("--version", default="next", help="the version the notes are for")
     ap.add_argument("--deliver", action="store_true", help="ask for the notes to be delivered; a person approves them")
     args = ap.parse_args(argv)
