@@ -293,3 +293,49 @@ def test_the_trial_keeps_what_each_run_wrote_and_counts_the_ones_that_finished(w
     words = T.summary(results)
     assert words.startswith("# Chain, live: 1 of 2 runs finished") and "no story serves" in words
     assert T.EXAMPLE.read_text().count("fictional") >= 1
+
+
+# ------------------------------------------------------------------ after the first live run, 22 Dec (run 51190571985)
+
+LIVE_STORIES = (ROOT / "tests" / "chains" / "release-live-51190571985-stories.md").read_text(encoding="utf-8")
+
+
+def test_the_notes_writer_is_not_handed_a_story_that_did_not_ship(world):
+    """In the first live run the writer got all six stories, was told one had not shipped, and named it in its notes."""
+    chain(world, shipped=["US-1", "US-2"], version="2.4")
+    task = world.agents[P.NOTES].client.calls[0]["messages"][0]["content"]
+    task = task if isinstance(task, str) else "".join(b.get("text", "") for b in task)
+    material = task.split("The stories of this release:\n<<<\n", 1)[1].split("\n>>>", 1)[0]
+    assert "US-1: Save a cart" in material and "US-2: Price change notice" in material
+    assert "US-3" not in material and "Support view" not in material and "DATA" not in material
+
+
+def test_the_real_stories_of_the_first_live_run_lose_only_the_story_that_did_not_ship():
+    data = P.data_block.read(LIVE_STORIES)
+    stories = {k.upper(): P._ids(v) for k, v in data.items()}
+    assert list(stories) == ["US-1", "US-2", "US-3", "US-4", "US-5", "US-6"]
+    kept = P.only_shipped(LIVE_STORIES, stories, list(stories)[:-1])
+    assert "US-6" not in kept and "Support staff view" not in kept
+    assert "Support tooling" not in kept and "Theme A" in kept and "Theme B" in kept      # a theme left empty goes with its story
+    for story in list(stories)[:-1]:
+        assert P._named(story, kept), story
+    assert len(kept) > 0.7 * len(P._prose(LIVE_STORIES))                # five of six stories are still there
+    assert P.only_shipped(LIVE_STORIES, stories, list(stories)).strip() == P._prose(LIVE_STORIES).strip()   # nothing cut when all shipped
+
+
+def test_a_refused_answer_is_kept_for_a_person_to_read_and_is_never_the_file_that_leaves(world):
+    """The first live run stopped on its notes and kept none of them, so nobody could read what the model had written."""
+    bad = swap(NOTES, "## New\n", "## New\n- Support can now see saved carts (US-3).\n")
+    res = chain(world, notes=bad, shipped=["US-1", "US-2"], version="2.4", deliver=True)
+    assert res.status == "stopped" and res.held == "" and not world.out.exists()
+    kept = (world.ws / "release" / "rejected-notes.md").read_text()
+    assert kept.startswith("<!-- Refused by the chain: the notes mention US-3") and "Support can now see saved carts" in kept
+    assert "release/rejected-notes.md" in res.files and not (world.ws / "release" / "notes.md").exists()
+    assert not (world.ws / "release" / "rejected-stories.md").exists()      # the stories were accepted: only the notes were refused
+    res = chain(world, stories=swap(STORIES, "US-3: FR-3", "US-3: FR-2"))
+    assert "release/rejected-stories.md" in res.files and "no story serves FR-3" in (world.ws / "release" / "rejected-stories.md").read_text()
+
+
+def test_an_accepted_answer_leaves_no_rejected_file(world):
+    res = chain(world, shipped=["US-1", "US-2"], version="2.4")
+    assert res.status == "done" and not list((world.ws / "release").glob("rejected-*"))

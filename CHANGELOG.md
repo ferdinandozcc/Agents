@@ -2,6 +2,8 @@
 
 ## 2026-12-22
 
+- **The release chain met a real model and stopped, rightly.** In its first live run the story writer did what the task asked. The notes writer, handed all six stories and told one had not shipped, named that one, and the chain refused the notes. Two things changed: the notes writer now gets only the stories that shipped, and an answer the chain refuses is kept for a person to read, which the first run did not do. The real stories of that run are kept as a test.
+
 - **A live run for a chain, started by a person.** The "Chain, live" workflow runs the release chain on an example PRD on the real model, one or three times, each run under one spend cap. It reports how many runs finished and why the others stopped, and keeps what the model wrote. Nothing starts it but the Run workflow button.
 
 - **A second chain, for a product team.** `product/release_pipeline/pipeline.py` goes from a PRD to user stories and, once they ship, to release notes held for a person. It is plain code that calls two graded agents. Every requirement is traced to a story and every note to a story that shipped, a number from nowhere stops it, and a file shows where each note comes from. Tested with scripted models. It has not been run on a real model.
