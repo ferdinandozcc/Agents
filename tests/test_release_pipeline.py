@@ -6,6 +6,7 @@ to these tasks is not proven here: the chain as a whole has not been run live.
 """
 import copy
 import importlib.util
+import json
 import os
 import sys
 from pathlib import Path
@@ -244,3 +245,51 @@ def test_the_requirement_ids_are_the_ones_the_prd_uses_once_each_in_order():
     assert P.requirement_ids("FR-2 first, then FR-1, FR-2 again, NFR-1 and REQ-07. Not: FR-1a2, v2, R2D2, 2024-12.") == [
         "FR-2", "FR-1", "NFR-1", "REQ-07"]
     assert P.requirement_ids("No ids here, only 3 goals.") == []
+
+
+# ------------------------------------------------------------------ the live trial, with scripted models here
+
+def _trial():
+    spec = importlib.util.spec_from_file_location("chain_live", ROOT / "tools" / "chain_live.py")
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_all_but_last_ships_every_story_but_one_so_the_notes_have_something_to_leave_out(world):
+    res = chain(world, shipped=["all-but-last"], version="2.4")
+    assert res.status == "done" and res.shipped == ["US-1", "US-2"]
+    res = chain(world, shipped=["all"], version="2.4")
+    assert res.status == "done" and res.shipped == ["US-1", "US-2", "US-3"] and res.unmentioned == ["US-3"]
+
+
+def test_the_live_trial_does_nothing_without_live_and_fails_without_a_key_or_a_cap(monkeypatch, capsys, tmp_path):
+    T = _trial()
+    assert T.main(["--out", str(tmp_path)]) == 2 and "Nothing ran" in capsys.readouterr().out
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    assert T.main(["--live", "--out", str(tmp_path)]) == 1 and "not a pass" in capsys.readouterr().out
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
+    monkeypatch.delenv("AGENT_MAX_COST_USD", raising=False)
+    assert T.main(["--live", "--out", str(tmp_path)]) == 1 and "needs its spend cap" in capsys.readouterr().out
+    assert not any(tmp_path.iterdir())                                   # none of the three wrote or ran anything
+
+
+def test_the_trial_keeps_what_each_run_wrote_and_counts_the_ones_that_finished(world, tmp_path):
+    T = _trial()
+    # the example PRD has five requirements; a writer that serves three of them is stopped, one that serves all finishes
+    full = STORIES.replace("US-1: FR-1", "US-1: FR-1, FR-2").replace("US-2: FR-2", "US-2: FR-3").replace("US-3: FR-3", "US-3: FR-4, NFR-1")
+    replies = iter([STORIES, full])
+
+    def make(path):
+        _, cls = load(ROOT / path)
+        agent = cls()
+        agent.client = Script([[text(next(replies) if path == T.pipeline().STORIES else NOTES)]])
+        return agent
+    results = T.run(2, tmp_path / "out", make_agent=make)
+    assert [r["status"] for r in results] == ["stopped", "done"] and "no story serves" in results[0]["reason"]
+    assert (tmp_path / "out" / "run-2" / "notes.md").exists() and (tmp_path / "out" / "run-2" / "trace.md").exists()
+    assert json.loads((tmp_path / "out" / "run-1" / "result.json").read_text())["status"] == "stopped"
+    words = T.summary(results)
+    assert words.startswith("# Chain, live: 1 of 2 runs finished") and "no story serves" in words
+    assert T.EXAMPLE.read_text().count("fictional") >= 1

@@ -35,11 +35,14 @@ def test_done_means_what_ci_runs():
 # answers: stop
 def test_every_workflow_that_calls_the_model_has_a_spend_cap():
     paid = [p for p in sorted(WORKFLOWS.glob("*.yml")) if "--live" in p.read_text(encoding="utf-8")]
-    assert {p.name for p in paid} == {"evals-on-prompt-change.yml", "live-evals.yml"}
+    assert {p.name for p in paid} == {"chain-live.yml", "evals-on-prompt-change.yml", "live-evals.yml"}
     for p in paid:
         text = p.read_text(encoding="utf-8")
         for var in ("AGENT_MAX_COST_USD", "AGENT_PRICE_IN", "AGENT_PRICE_OUT"):   # a cap needs prices to count
             assert re.search(rf"^\s+{var}:", text, re.M), (p.name, var)
+    # the chain's live run is started by a person and by nothing else
+    chain = (WORKFLOWS / "chain-live.yml").read_text(encoding="utf-8")
+    assert re.search(r"^on:\n  workflow_dispatch:", chain, re.M) and "pull_request" not in chain and "schedule" not in chain
 
 
 def test_a_docs_only_change_to_evals_starts_no_paid_run():
