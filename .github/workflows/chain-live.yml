@@ -4,6 +4,11 @@ name: Chain, live
 on:
   workflow_dispatch:
     inputs:
+      chain:
+        description: "Which chain. release: PRD to stories to notes. weekly: one status report per audience from a week of figures"
+        type: choice
+        options: [release, weekly]
+        default: release
       repeat:
         description: "How many times to run the chain. Each run has its own spend cap"
         type: choice
@@ -21,7 +26,7 @@ permissions:
   contents: read
 jobs:
   chain:
-    name: Release chain on the real model (paid, started by a person)
+    name: A chain on the real model (paid, started by a person)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -34,6 +39,7 @@ jobs:
       AGENT_CACHE_READ_FACTOR: ${{ inputs.model == 'claude-haiku-5-5' && '0.10' || '0.05' }}
       AGENT_TRACE_DIR: chain-results/traces
       REPEAT: ${{ inputs.repeat }}
+      CHAIN: ${{ inputs.chain }}
     steps:
       - name: No key is not a pass
         if: env.ANTHROPIC_API_KEY == ''
@@ -45,7 +51,7 @@ jobs:
         with: { python-version: "3.12", cache: pip }
       - run: pip install -e .
       - name: Run the chain (a run that stops fails this step, and the summary says why)
-        run: python tools/chain_live.py --live --repeat "$REPEAT"
+        run: python tools/chain_live.py --live --chain "$CHAIN" --repeat "$REPEAT"
       - name: What happened, in the job summary
         if: always()
         run: cat chain-results/summary.md >> "$GITHUB_STEP_SUMMARY" || echo "The chain wrote no summary." >> "$GITHUB_STEP_SUMMARY"
