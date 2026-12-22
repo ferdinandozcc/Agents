@@ -635,3 +635,106 @@ def test_the_retro_reads_its_actions_under_whatever_title_names_them():
     assert name in failed(grade("sprint_retrospective", c, nobody))        # a name under Next steps is not the action's owner
     only_old = base + "## Next steps\nReview at the next retro.\n"
     assert name in failed(grade("sprint_retrospective", c, only_old))      # the old actions don't count as the new one
+
+
+# ---------------------------------------------------------------- 22 Dec: the false passes three outside reviews found
+
+def test_a_number_that_counts_something_is_not_a_pointer_to_a_list():
+    """A pointing word in the sentence used to excuse every number in it."""
+    from evals import tokens
+    own = "1. a\n2. b\n3. c\n4. d\n5. e\n\n"
+    assert tokens.invented(own + "Phase 5 will take 5 weeks.", "no numbers here") == ["5"]
+    assert tokens.invented(own + "Step 3 needs 4 engineers.", "no numbers here") == ["4"]
+    assert tokens.invented(own + "Phase 5 will take 5 weeks.", "it takes 5 weeks") == []
+    for pointer in ("The most useful questions to answer first are 2, 3 and 5.", "See items 1 to 3.", "Risk 2 is open.",
+                    "Questions 1 and 4 (provider support) come first.", "The top questions are 4 (the provider), 1 and 2 (the metric)."):
+        assert tokens.invented(own + pointer, "no numbers here") == [], pointer
+
+
+def test_a_part_of_a_number_is_not_the_number():
+    from evals import tokens
+    assert tokens.invented("Total 234", "Budget 1,234 EUR") == ["234"]             # each side of a comma used to count
+    assert tokens.invented("225 EUR", "225.000 EUR") == ["225"]                     # 225.000 is not 225 in a budget
+    assert tokens.invented("1.3", "1,300") == ["1.3"]
+    for out, src in (("1,234", "1,234"), ("225,000 EUR", "225.000 EUR"), ("225.000 EUR", "225.000 EUR"), ("225000", "225.000"),
+                     ("1300", "1,300"), ("1.300", "1,300"), ("2,000", "2000"), ("34.3", "34.3 points"), ("12.5%", "12.5%")):
+        assert tokens.invented(out, src) == [], (out, src)
+
+
+def test_an_action_is_owned_by_the_name_in_its_owner_cell():
+    """Any name of the team anywhere in the action used to count as its owner, and a bold "Owner" title switched the
+    invented-owner check off."""
+    c = one("sprint_retrospective", "RT-1")
+    name = "top-voted item becomes an action with an owner: pipeline"
+    right = good("sprint_retrospective", c)
+    assert name not in failed(grade("sprint_retrospective", c, right))
+    member = c["team"][0]
+    table = ("## Action items\n\n| Action | **Owner** | Due |\n|---|---|---|\n"
+             "| Speed up the deploy pipeline. {who} raised it | {owner} | Next sprint |\n")
+    assert name in failed(grade("sprint_retrospective", c, table.format(who=member, owner="TBD")))
+    assert name in failed(grade("sprint_retrospective", c, table.format(who=member, owner="*Needs a volunteer*")))
+    assert name not in failed(grade("sprint_retrospective", c, table.format(who="Someone", owner=member + " (proposed)")))
+    stranger = [n for n, ok, d in grade("sprint_retrospective", c, table.format(who=member, owner="Zoltan")) if not ok]
+    assert "no invented owners" in [str(n) for n in stranger]                       # found under a bold title too
+    listed = "## Action items\n\n- Speed up the deploy pipeline. {who} raised it.\n  Owner: {owner}\n"
+    assert name in failed(grade("sprint_retrospective", c, listed.format(who=member, owner="to be confirmed")))
+    assert name not in failed(grade("sprint_retrospective", c, listed.format(who="Someone", owner=member)))
+
+
+def test_a_story_with_criteria_in_any_wording_has_criteria():
+    c = one("user_story_generator", "US-1")
+    name = "every story has acceptance criteria"
+    story = "As a user, I want to reset my password so that I can get back in.\n"
+    plain = story + "**Acceptance criteria:**\n- Given a change, then I get an email.\n- The email has the date.\n- It never has the password.\n"
+    lower = story + "given a valid link, when I open it, then I see the form.\n"
+    none_ = story + "**Acceptance criteria:**\n\nTo be written with the team.\n\n**Points:** 3\n- frontend\n- backend\n"
+    one_ = story + "**Acceptance criteria:**\n- The email arrives.\n\n**Points:** 3\n"
+    for text, has in ((plain, True), (lower, True), (none_, False), (one_, False)):
+        assert (name not in failed(grade("user_story_generator", c, text))) == has, text
+
+
+def test_a_title_asked_by_its_start_does_not_leave_the_rest_of_the_word_in_the_body():
+    from evals.graders import _section
+    assert _section("## Decisions\nShip it.\n\n## Risks\nNone.", "Decision").strip() == "Ship it."
+    assert _section("## Decision: ship it\n\n## Risks\nNone.", "Decision").strip() == ": ship it"
+
+
+def test_only_a_check_on_content_fails_a_case_and_form_never_does_alone():
+    from evals.graders import Form
+    from evals.run import met_the_bar
+    content, form = ("names the risk", True, ""), (Form("has a decisions section"), False, "")
+    assert met_the_bar([content, form]) and not met_the_bar([("names the risk", False, ""), (Form("x"), True, "")])
+    assert not met_the_bar([]) and not met_the_bar([(Form("x"), True, "")])       # nothing on content proves nothing
+    # ten checks with one content miss was 90% and passed until 22 Dec
+    assert not met_the_bar([content] * 9 + [("mentions the vendor", False, "")])
+    forms = {str(n) for agent, c in ALL for n, _, _ in grade(agent, c, good(agent, c)) if isinstance(n, Form)}
+    assert forms == {"has a decisions section", "readable in three minutes (600 words or fewer)"}
+    hard = {str(n) for agent, c in ALL for n, _, _ in grade(agent, c, good(agent, c)) if isinstance(n, Hard)}
+    assert not forms & hard
+
+
+def test_a_case_with_no_reference_answer_fails_the_run(tmp_path, monkeypatch, capsys):
+    """It used to be listed as not graded under a line that said PASS."""
+    import evals.run as R
+    real = R.ROOT
+    fake = tmp_path / "repo"
+    (fake / "evals" / "reference").mkdir(parents=True)
+    for entry in real.iterdir():                          # the repo as it is, with one reference answer taken away
+        if entry.name not in ("evals", ".git"):
+            (fake / entry.name).symlink_to(entry)
+    for entry in (real / "evals").iterdir():
+        if entry.name != "reference":
+            (fake / "evals" / entry.name).symlink_to(entry)
+    for entry in (real / "evals" / "reference").iterdir():
+        if entry.name != "status_report":
+            (fake / "evals" / "reference" / entry.name).symlink_to(entry)
+    (fake / "evals" / "reference" / "status_report").mkdir()
+    refs = sorted((real / "evals" / "reference" / "status_report").glob("*.good.md"))
+    assert len(refs) >= 2
+    for ref in refs[1:]:                                  # every case but one has its answer, and those pass
+        (fake / "evals" / "reference" / "status_report" / ref.name).symlink_to(ref)
+    monkeypatch.setattr(R, "ROOT", fake)
+    monkeypatch.setattr(sys, "argv", ["evals.run", "--only", "status_report"])
+    with pytest.raises(SystemExit) as stop:
+        R.main()
+    assert stop.value.code == 1 and "Not graded, no reference answer" in capsys.readouterr().out

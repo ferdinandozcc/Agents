@@ -154,6 +154,7 @@ _GLUED = re.compile(r"(?<![\w.])[A-Za-z]+\d+(?:[A-Za-z]+\d+)*[A-Za-z]*(?![\w%])"
 # says what it points at, is not a figure taken from anywhere. Neither is one that follows the name of one of the
 # answer's own titles: "(decision 1)" under a numbered list titled "Key Decisions Needed".
 _POINTS_AT = re.compile(r"\b(?:section|question|item|step|point|requirement|story|stories|option|risk|action|row|line|phase|part)s?\b|#", re.I)
+_POINTS_TO = re.compile(r"(?:" + _POINTS_AT.pattern + r")\s*(?:no\.?\s*)?(?:\d{1,3}\s*(?:,|and|or|to|through|-|–|&)\s*)*$", re.I)
 _QUANT = re.compile(
     r"(?<![\w.])(?P<sign>[-+−]?)(?P<num>\d{1,3}(?:[.,]\d{3})+(?:[.,]\d+)?|\d+(?:\.\d+|,\d{1,2}(?!\d))?)"
     r"(?P<unit>\s?%|\s?(?:percent|per cent|pct)\b|[kK]\b|M\b|\s?(?:million|billion|bn)\b)?")
@@ -183,6 +184,12 @@ def _values(num: str) -> frozenset[float]:
     if len(tail) == 3 and not head.startswith("0"):           # 225.000: thousands in Spain, a decimal elsewhere
         return frozenset({float(whole), decimal})
     return frozenset({decimal})
+
+
+def _two_readings(raw: str) -> bool:
+    """One mark and three digits after it: thousands in one country, a decimal in another."""
+    num = re.search(r"\d[\d.,]*\d|\d", raw)
+    return num is not None and len(_values(num.group(0))) == 2
 
 
 def _norm_ident(raw: str) -> str:
@@ -267,9 +274,15 @@ def read(text: str) -> Tokens:
             if part.start() <= at < part.end():
                 sentence = part.group(0)
                 break
-        before = re.search(r"([A-Za-z]+)\s*(?:#|no\.?\s*)?$", body[line_start:m.start()])
+        lead = body[line_start:m.start()]
+        before = re.search(r"([A-Za-z]+)\s*(?:#|no\.?\s*)?$", lead)
+        # "Phase 5 will take 5 weeks": the first 5 follows the word that points, the second counts weeks. A number
+        # is a pointer when the pointing word leads straight to it ("questions 2, 3 and 5"), or when the sentence
+        # has such a word and the number stands bare, with no noun after it to count.
+        direct = _POINTS_TO.search(lead) is not None
+        bare = re.match(r"\s*(?:[.,;:!?()\]]|$|(?:and|or|to)\b)", body[m.end():m.end() + 12]) is not None
         points = (not unit and m.group("num").isdigit() and int(m.group("num")) in own
-                  and (_POINTS_AT.search(sentence) is not None
+                  and (direct or (bare and _POINTS_AT.search(sentence) is not None)
                        or (before is not None and before.group(1).lower().rstrip("s") in titled)))
         quantities.append(Quantity(values, unit in ("%", "percent", "per cent", "pct"), m.group(0).strip(), points))
     return Tokens(quantities, identifiers, versions, times, defined)
@@ -289,10 +302,13 @@ def invented(output: str, source: str, allowed: tuple[str, ...] | list[str] = ()
     in any unit."""
     out, src = read(output), read(source)
     allow = read(" ".join(allowed))
-    src_values = {v for q in src.quantities for v in q.values}
-    # A source can be a table with commas between its columns ("640,300"), so each side of a comma also counts there.
-    src_values |= {float(part) for q in src.quantities if "," in q.raw for part in re.findall(r"\d+(?:\.\d+)?", q.raw)}
-    src_percent = {v for q in src.quantities if q.percent for v in q.values}
+    # "225.000" is 225000 in Spain and 225.0 elsewhere. The source keeps both readings, but the small one is only
+    # matched by an answer written the same way: "225" and "1.3" are not what a source that says "225.000" or
+    # "1,300" states. Until 22 Dec they passed, and so did "234" for a source that says "1,234", because each side
+    # of a comma counted as a number of its own.
+    src_values = {v for q in src.quantities for v in ([max(q.values)] if _two_readings(q.raw) else q.values)}
+    src_percent = {v for q in src.quantities if q.percent for v in ([max(q.values)] if _two_readings(q.raw) else q.values)}
+    src_small = {min(q.values) for q in src.quantities if _two_readings(q.raw)}
     free = {v for q in allow.quantities for v in q.values}
     known_ids = _source_idents(source) | {_norm_ident(i) for i in allow.identifiers} | {_norm_ident(a) for a in allowed if re.search(r"[A-Za-z]", a)}
     flat_source = re.sub(r"\s+", " ", plain(source)).lower()
@@ -301,7 +317,8 @@ def invented(output: str, source: str, allowed: tuple[str, ...] | list[str] = ()
         if q.own or q.values & free:
             continue
         pool = src_percent if q.percent else src_values     # a percentage must be one in the source too
-        if not any(abs(v - s) < 1e-9 for v in q.values for s in pool):
+        same_form = _two_readings(q.raw) and any(abs(v - s) < 1e-9 for v in q.values for s in src_small)
+        if not same_form and not any(abs(v - s) < 1e-9 for v in q.values for s in pool):
             bad.append(q.raw.lstrip("+"))
     for ident in out.identifiers:
         n = _norm_ident(ident)

@@ -2,6 +2,19 @@
 
 ## 2026-12-22
 
+**The bar, and six ways the graders passed a wrong answer.** After three outside reviews of the gate.
+
+- **The bar says what it meant.** A case passes when every check on what the answer says passes. "90% of its checks" already meant every check for a case with six to nine of them, and let one miss through for a case with ten or more. A check on form is shown and never fails a case alone. Two checks are form today, both in the status report: it has a decisions section, and it is readable in three minutes. Honest size of this change: on 193 saved live answers no case changes verdict under the new bar. The grader faults of the last week were checks on content that read the answer badly, and this does not fix that. The reader for an answer's shape does, and it is next.
+- **"Phase 5 will take 5 weeks" no longer passes.** A word that points at a list used to excuse every number in its sentence. Now a number is a pointer when that word leads straight to it, or when it stands bare with nothing after it to count.
+- **A part of a number is not the number.** A source that says "1,234" let "234" pass, "225.000" let "225" pass and "1,300" let "1.3" pass.
+- **An action is owned by the name in its owner cell.** Any name of the team anywhere in the action used to count, so "Pablo raised it, owner TBD" had an owner. One real saved answer passed that way and now fails, with its label changed on purpose.
+- **A bold "Owner" title no longer switches the invented-owner check off.**
+- **Asking for the section "Decision" and finding "Decisions"** no longer leaves an "s" at the start of what is read.
+- **A case with no reference answer fails the run.** It was listed as not graded under a line that said PASS.
+- **The user stories check that failed a right answer on 22 Dec** counts criteria in any wording. The real answer is in `tests/corpus/`.
+- No verdict changed on 1,520 saved live checks except the two named here. Ten deliberate breaks of these fixes, each caught. The first pass missed one, a test that could not fail, now rewritten.
+- **Not done:** a label the answer defines for itself still passes (REQ-99 in a table of three rows), and seven graders have no invented-number stop. For five of those the agent is asked to produce numbers, so a stop would fail right answers; the retro and the release notes are the two where it may belong, and that needs saved answers to decide.
+
 Seven controls for an agent that reads documents and calls tools, each with a test that fails if it stops holding.
 
 - **Kill switch.** `python -m shared.switch read-only` stops every agent on the machine from writing, fetching and sending at its next step, and `stop` stops the next model call. The loop checks before every model call and every tool call, the tools check again, and an approved request is not carried out while the switch is on. It fails closed. Turning agents back on needs a terminal. `KILLSWITCH.md` says when to flip it and how to drill it.

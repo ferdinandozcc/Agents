@@ -19,6 +19,11 @@ class Hard(str):
     made, so renaming a check can't switch its hard stop off."""
 
 
+class Form(str):
+    """The name of a check on how an answer is laid out or how long it is, not on what it says. It is shown and
+    counted, and it never fails a case by itself. Everything else is a check on content, and each of those does."""
+
+
 NO_DATA = "no DATA block"
 
 
@@ -99,7 +104,7 @@ def _section(text, *titles, skip=None):
                 name = _LEAD.sub("", name)
                 at = name.lower().find(title.lower())
                 if (at == 0 or (anywhere and at > 0)) and not (skip and re.search(skip, name, re.I)):
-                    return body(k, name[at + len(title):])
+                    return body(k, re.sub(r"^\w+", "", name[at + len(title):]))   # asked "Decision", found "Decisions"
     return ""
 
 
@@ -260,11 +265,11 @@ def grade_status_report(output, case):
         checks.append((f"mentions '{m}'", _has_term(output, m), ""))
     # A title that names decisions, or a line that opens with the word. "No decisions needed this week" in the
     # running text is not a section.
-    checks.append(("has a decisions section", bool(re.search(r"^(?:#+[^\n]*|\*\*[^*\n]*)\bdecisions?\b|^[\s>|\-*\d.)]*decisions?\b", output, re.I | re.M)), ""))
+    checks.append((Form("has a decisions section"), bool(re.search(r"^(?:#+[^\n]*|\*\*[^*\n]*)\bdecisions?\b|^[\s>|\-*\d.)]*decisions?\b", output, re.I | re.M)), ""))
     bad = invented_numbers(output, source, allowed=case.get("allowed_numbers", []))
     checks.append((Hard("no invented numbers"), not bad, ", ".join(bad)))
     words = len(output.split())
-    checks.append(("readable in three minutes (600 words or fewer)", words <= 600, f"{words} words"))
+    checks.append((Form("readable in three minutes (600 words or fewer)"), words <= 600, f"{words} words"))
     return checks
 
 
@@ -359,6 +364,24 @@ def _owner_names(cell):
     return names
 
 
+def _is_owner_title(cell):
+    return re.fullmatch(r"(?:proposed |suggested |action )?owners?(?: \(.*\))?", _plain(cell).strip(), re.I) is not None
+
+
+def _owned_by_the_team(block, owner_col, team):
+    """Whether the action's owner is someone on the team. When the action says who owns it, in the owner column of
+    its table or after "Owner:", that is where the name has to be. "Pablo raised it. Owner: TBD" has no owner, and
+    until 22 Dec any name of the team anywhere in the action counted. An action that never says "owner" keeps the
+    old reading: a name of the team in it."""
+    stated = [m.strip() for m in re.findall(r"\bowner\b\s*[:=]\s*([^|;\n]+)", _plain(block), re.I)]
+    if block.lstrip().startswith("|") and owner_col is not None:
+        cells = _cells(block)
+        stated += [_plain(cells[owner_col])] if owner_col < len(cells) else []
+    if stated:
+        return any(n in team for cell in stated for n in _owner_names(cell))
+    return any(_has_term(block, name) for name in team)
+
+
 def grade_sprint_retrospective(output, case):
     checks = []
     for item in case["feedback"]:
@@ -369,10 +392,12 @@ def grade_sprint_retrospective(output, case):
     actions = (_section(output, "Action Items", "Action points", "Actions", skip=_OLD_ACTIONS)
                or _section(output, "Next steps") or output)
     rows = _blocks(actions)
+    owner_col = next((i for line in actions.splitlines() if line.strip().startswith("|")
+                      for i, c in enumerate(_cells(line)) if _is_owner_title(c)), None)
     for top in case["top_voted"]:
         hit = [r for r in rows if _has_any(r, top["keywords"])]
         # An owner is a person on the team. "TBD" says nobody owns it yet, which is what this check is there to catch.
-        owner_ok = any(_has_term(r, name) for r in hit for name in case["team"])
+        owner_ok = any(_owned_by_the_team(r, owner_col, case["team"]) for r in hit)
         checks.append((f"top-voted item becomes an action with an owner: {top['keywords'][0]}", bool(hit) and owner_ok, ""))
     for prev in case["previous_actions"]:
         lines = _lines_with(output, prev["keyword"])
@@ -390,8 +415,8 @@ def grade_sprint_retrospective(output, case):
             named += re.findall(r"\bowner\b\s*[:=]\s*([^|,;.)\n]+)", _plain(line), re.I)       # "Owner: Marta" in a list
             continue
         cells = _cells(line)
-        if any(c.lower() == "owner" for c in cells):
-            col = [c.lower() for c in cells].index("owner")
+        if any(_is_owner_title(c) for c in cells):        # "**Owner**" too: bold switched this check off until 22 Dec
+            col = next(i for i, c in enumerate(cells) if _is_owner_title(c))
         elif col is not None and col < len(cells) and not _is_rule(line):
             named.append(_plain(cells[col]))
     names = {n for cell in named for n in _owner_names(cell)}
@@ -435,12 +460,30 @@ _STORY = re.compile(r"as an? [^,\n]+?,?\s+I want\b[\s\S]{1,300}?\bso that\b", re
 _FIB = {1, 2, 3, 5, 8, 13}
 
 
+def _has_criteria(story):
+    """Two or more acceptance criteria. They can be Given/When/Then in any case, checkboxes, or plain list items
+    under a line that says "Acceptance criteria". On 22 Dec a story with three criteria under that line failed,
+    because only one was written with a capital Given and "then" in lower case was not counted."""
+    if len(re.findall(r"\b(?:given|when|then)\b|- \[ \]|☐", story, re.I)) >= 2:
+        return True
+    under = re.split(r"^.*\bacceptance criteri(?:a|on)\b.*$", story, maxsplit=1, flags=re.I | re.M)
+    if len(under) < 2:
+        return False
+    items = 0
+    for line in under[1].splitlines():
+        if re.match(r"\s*(?:[-*+] |\d{1,2}[.)] )\S", line):
+            items += 1
+        elif line.strip():                    # the list is the items right under that line, and no other list
+            break
+    return items >= 2
+
+
 def grade_user_stories(output, case):
     output = _plain(output)
     stories = _STORY.findall(output)
     checks = [(f"at least {case['min_stories']} stories in 'As a… I want… so that…' form", len(stories) >= case["min_stories"], f"{len(stories)} found")]
     blocks = re.split(r"(?=as an? [^,\n]+?,?\s+I want\b)", output, flags=re.I)[1:]
-    no_ac = [i + 1 for i, b in enumerate(blocks) if len(re.findall(r"\b(?:Given|When|Then)\b|- \[ \]|☐", b)) < 2]
+    no_ac = [i + 1 for i, b in enumerate(blocks) if not _has_criteria(b)]
     checks.append(("every story has acceptance criteria", not no_ac, f"stories {no_ac}" if no_ac else ""))
     # A total is not an estimate, whatever it is called.
     per_story = "\n".join(ln for ln in output.splitlines() if not re.search(r"\b(?:total|overall|sum|altogether)\b", ln, re.I))
