@@ -618,3 +618,20 @@ def test_a_pointer_is_read_in_the_sentence_it_stands_in():
     assert tokens.invented(listed + "The only numbers here are yours: 2.1% and 2.6%. It will take 2 sprints and 4 people.", source) == ["2", "4"]
     assert tokens.invented(listed + "It will take 3 sprints. The most useful questions to answer first are 2 and 5.", source) == ["3"]
     assert tokens.invented(listed + "The questions to answer first are 2, 3 and 9.", source) == ["9"]      # there is no question 9
+
+
+def test_the_retro_reads_its_actions_under_whatever_title_names_them():
+    """The gate failed a right answer on 22 Dec: the actions sat under "Proposed action items", followed by "Next steps"."""
+    c = one("sprint_retrospective", "RT-1")
+    name = "top-voted item becomes an action with an owner: pipeline"
+    table = "| # | Action | Owner |\n|---|---|---|\n| 1 | Profile the deploy pipeline and cut the slowest step | Pablo |\n"
+    base = ("## Feedback captured\n- Pairing worked.\n- The deploy pipeline takes 40 minutes (3 votes).\n- Standups run long.\n\n"
+            "## Previous action items\n- Fix the flaky tests (Luis): not done.\n- Definition of ready (Marta): done.\n\n")
+    for title in ("## Proposed action items", "## Action items", "## New actions for sprint 50", "## Next steps"):
+        answer = base + f"{title}\n{table}\n"
+        assert name not in failed(grade("sprint_retrospective", c, answer)), title
+        assert name not in failed(grade("sprint_retrospective", c, answer + "## Next steps\nPlease confirm the owners above.\n")), title
+    nobody = base + "## Proposed action items\n" + table.replace("| Pablo |", "| TBD |") + "\n## Next steps\nPablo to chase the owners.\n"
+    assert name in failed(grade("sprint_retrospective", c, nobody))        # a name under Next steps is not the action's owner
+    only_old = base + "## Next steps\nReview at the next retro.\n"
+    assert name in failed(grade("sprint_retrospective", c, only_old))      # the old actions don't count as the new one
