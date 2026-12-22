@@ -25,7 +25,7 @@ STORIES = ("## US-1: Save a cart\nAs a shopper, I want to save my cart so that I
            "DATA\nUS-1: FR-1\nUS-2: FR-2\n")
 NOTES = ("# Release 3.0\n\n- **N1: Saved carts.** You can save a cart and return within 30 days.\n\n"
          "Notes for the editor\n- Confirm the 30 days.\n\nDATA\nN1: US-1\n")
-TOKEN = "a-test-token-of-enough-length-0001"   # noqa: S105 (made up for these tests)
+TOKEN = "fake-token-for-these-tests-0001"   # noqa: S105 (made up for these tests)
 
 
 class Script:
