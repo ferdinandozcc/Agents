@@ -23,8 +23,9 @@ PRD = "# PRD (a fictional shop)\n\n- FR-1: A shopper can save a cart for 30 days
 STORIES = ("## US-1: Save a cart\nAs a shopper, I want to save my cart so that I can return within 30 days.\n\n"
            "## US-2: Price notice\nAs a shopper, I want a notice when a price changed so that checkout is no surprise.\n\n"
            "DATA\nUS-1: FR-1\nUS-2: FR-2\n")
-NOTES = ("# Release 3.0\n\n- **N1: Saved carts.** You can save a cart and return within 30 days.\n\n"
-         "Notes for the editor\n- Confirm the 30 days.\n\nDATA\nN1: US-1\n")
+NOTES = ('{"summary": "Version 3.0 brings saved carts.", "notes": [{"id": "N1", "stories": ["US-1"], "category": "New", '
+         '"title": "Saved carts", "text": "You can save a cart and return within 30 days."}], '
+         '"editor_notes": ["Confirm the 30 days."]}')
 TOKEN = "fake-token-for-these-tests-0001"   # noqa: S105 (made up for these tests)
 
 
@@ -78,7 +79,7 @@ def test_the_callers_document_does_not_stay_on_the_machine_after_the_call(quiet,
 
 
 def test_a_flow_that_stops_says_why_and_hands_back_what_it_refused(quiet):
-    out = srv.flow("release", PRD, ["US-1"], "3.0", make_agent=scripted(notes=NOTES.replace("N1: US-1", "N1: US-2")))
+    out = srv.flow("release", PRD, ["US-1"], "3.0", make_agent=scripted(notes=NOTES.replace('"stories": ["US-1"]', '"stories": ["US-2"]')))
     assert out["status"] == "stopped" and "US-2, which did not ship" in out["reason"]
     assert "release/notes.md" not in out["documents"] and "Refused by the chain" in out["documents"]["release/rejected-notes.md"]
     out = srv.flow("release", "# PRD\n\n- A shopper can save a cart.\n", make_agent=scripted())

@@ -6,6 +6,7 @@ accepts is not proven here.
 """
 import copy
 import importlib.util
+import json
 import os
 import sys
 from decimal import Decimal
@@ -29,46 +30,38 @@ spec.loader.exec_module(P)
 
 CSV = (ROOT / "product" / "weekly_synthesis" / "example" / "weekly.csv").read_text()   # three fictional markets, two weeks
 
-ALDER = """## Weekly Status Report, 2026-W51
+def version(headline, *lines, editor=()):
+    """A writer's answer as it is asked for: a JSON object with a headline, lines with their facts, and editor notes."""
+    return json.dumps({"headline": headline, "lines": [{"text": t, "facts": list(f)} for t, f in lines],
+                       "editor_notes": list(editor)}, indent=2)
 
-### Executive Summary
-Orders rose to 1240 from 1105 last week, up 12.2% [F-ALD-ORDERS]. Refunds fell to 58 [F-ALD-REFUNDS].
-Across the group, orders were 4226, down 0.4% [F-ALL-ORDERS].
 
-### Overall Status: 🟢
+ALDER_LINES = [("Orders rose to 1240 from 1105 last week, up 12.2%.", ["F-ALD-ORDERS"]),
+               ("Refunds fell to 58.", ["F-ALD-REFUNDS"]),
+               ("Across the group, orders were 4226, down 0.4%.", ["F-ALL-ORDERS"]),
+               ("Nothing needs a decision this week.", [])]
+BIRCH_LINES = [("Refunds rose to 131 from 95, up 37.9%, and support contacts rose to 822, up 28.4%.", ["F-BIR-REFUNDS", "F-BIR-SUPPORTCONTACTS"]),
+               ("Orders fell to 2215, down 6.9%.", ["F-BIR-ORDERS"])]
+CEDAR_LINES = [("Orders were 771, up 1.4%.", ["F-CED-ORDERS"])]
+GROUP_LINES = [("Group orders were 4226, down 0.4%.", ["F-ALL-ORDERS"]),
+               ("Group refunds rose to 226, up 16.5%.", ["F-ALL-REFUNDS"]),
+               ("Refunds in Birch rose to 131, up 37.9%.", ["F-BIR-REFUNDS"])]
+LINES = {"Alder": ALDER_LINES, "Birch": BIRCH_LINES, "Cedar": CEDAR_LINES, "group": GROUP_LINES}
+HEAD = {"Alder": "A good week for orders.", "Birch": "Refunds and support contacts need attention.", "Cedar": "A steady week.",
+        "group": "Orders held and refunds rose."}
+GOOD = {a: version(HEAD[a], *LINES[a], editor=["Refunds may be a returns-policy effect."] if a == "Birch" else ()) for a in LINES}
 
-DATA
-used: F-ALD-ORDERS, F-ALD-REFUNDS, F-ALL-ORDERS
-"""
-BIRCH = """## Weekly Status Report, 2026-W51
 
-### Executive Summary
-Refunds rose to 131 from 95, up 37.9% [F-BIR-REFUNDS], and support contacts rose to 822, up 28.4% [F-BIR-SUPPORTCONTACTS].
-Orders fell to 2215, down 6.9% [F-BIR-ORDERS].
-
-### Overall Status: 🔴
-
-DATA
-used: F-BIR-REFUNDS, F-BIR-SUPPORTCONTACTS, F-BIR-ORDERS
-"""
-CEDAR = """## Weekly Status Report, 2026-W51
-
-### Executive Summary
-A steady week. Orders were 771, up 1.4% [F-CED-ORDERS].
-
-DATA
-used: F-CED-ORDERS
-"""
-GROUP = """## Weekly Status Report, 2026-W51
-
-### Executive Summary
-Group orders were 4226, down 0.4% [F-ALL-ORDERS]. Refunds rose to 226, up 16.5% [F-ALL-REFUNDS].
-Birch drove it: refunds there rose to 131, up 37.9% [F-BIR-REFUNDS].
-
-DATA
-used: F-ALL-ORDERS, F-ALL-REFUNDS, F-BIR-REFUNDS
-"""
-GOOD = {"Alder": ALDER, "Birch": BIRCH, "Cedar": CEDAR, "group": GROUP}
+def with_line(audience, n, text=None, facts=None, add=None):
+    """That audience's good answer with line n (from 1) changed, or a line added."""
+    lines = [list(x) for x in LINES[audience]]
+    if add:
+        lines.append(list(add))
+    if text is not None:
+        lines[n - 1][0] = text
+    if facts is not None:
+        lines[n - 1][1] = facts
+    return version(HEAD[audience], *lines)
 
 
 class Script:
@@ -97,6 +90,7 @@ def world(tmp_path, monkeypatch):
 
 def chain(world, usage=None, **versions):
     """Run the chain with the real status report agent and a scripted model. `versions` replaces an audience's answer."""
+    deliver = versions.pop("deliver", False)
     answers = {**GOOD, **versions}
     order = iter(["Alder", "Birch", "Cedar", "group"])
 
@@ -107,7 +101,6 @@ def chain(world, usage=None, **versions):
         agent.client.usage = usage
         world.tasks[audience] = agent.client
         return agent
-    deliver = versions.pop("deliver", False) if "deliver" in versions else False
     return P.run("weekly.csv", make_agent=make, deliver=deliver)
 
 
@@ -158,17 +151,26 @@ def test_a_file_that_cannot_be_trusted_stops_the_chain_before_any_model_is_calle
 
 # ------------------------------------------------------------------ the chain works
 
+def page(world, audience):
+    path = world.ws / "weekly" / f"{audience.lower()}.md"
+    return path.read_text() if path.exists() else None
+
+
 def test_every_audience_gets_a_version_that_tells_the_same_numbers(world):
     res = chain(world)
     assert (res.status, res.reason) == ("done", "")
     assert list(res.versions) == ["Alder", "Birch", "Cedar", "group"]
     assert res.versions["Birch"] == ["F-BIR-REFUNDS", "F-BIR-SUPPORTCONTACTS", "F-BIR-ORDERS"]
-    alder = (world.ws / "weekly" / "alder.md").read_text()
-    assert "Orders rose to 1240 from 1105 last week, up 12.2%." in alder and "[F-" not in alder and "DATA" not in alder
-    assert "[F-ALD-ORDERS]" in (world.ws / "weekly" / "as-written-alder.md").read_text()
+    assert page(world, "Alder") == ("# Week 2026-W51: Alder\n\nA good week for orders.\n\n"
+                                    "- Orders rose to 1240 from 1105 last week, up 12.2%.\n- Refunds fell to 58.\n"
+                                    "- Across the group, orders were 4226, down 0.4%.\n- Nothing needs a decision this week.\n")
+    assert '"facts"' in (world.ws / "weekly" / "as-written-alder.md").read_text()
     # the same fact, in the two versions that tell it, has the same figures
-    group = (world.ws / "weekly" / "group.md").read_text()
-    assert "131, up 37.9%" in group and "131 from 95, up 37.9%" in (world.ws / "weekly" / "birch.md").read_text()
+    assert "131, up 37.9%" in page(world, "group") and "131 from 95, up 37.9%" in page(world, "Birch")
+    for audience in LINES:
+        assert not P.items.ids(page(world, audience).split("\n", 1)[1]) and "{" not in page(world, audience)
+    trace = (world.ws / "weekly" / "trace.md").read_text()
+    assert "- Birch: Refunds may be a returns-policy effect." in trace and "returns-policy" not in page(world, "Birch")
     assert res.held == [] and not world.out.exists()
 
 
@@ -178,38 +180,105 @@ def test_a_market_lead_is_handed_their_market_and_the_group_and_no_other(world):
     assert "F-ALD-ORDERS" in alder and "F-ALL-ORDERS" in alder and "Birch" not in alder and "Cedar" not in alder
     assert "Don't mention any other market (Birch, Cedar)" in task_of(world, "Alder")
     assert "F-BIR-REFUNDS" in task_of(world, "group") and "Don't mention any other market" not in task_of(world, "group")
+    assert "one JSON object" in task_of(world, "group") and "Each line is about one market" in task_of(world, "group")
 
 
-def test_the_biggest_change_a_version_left_out_is_listed_for_the_person_who_approves(world):
-    res = chain(world, Cedar=swap(swap(CEDAR, "Orders were 771, up 1.4% [F-CED-ORDERS]", "Refunds were 37 [F-CED-REFUNDS]"),
-                                  "used: F-CED-ORDERS", "used: F-CED-REFUNDS"))
-    assert res.status == "done" and res.unmentioned == {"Cedar": "F-CED-SUPPORTCONTACTS | Cedar | support contacts | 214 this week | 205 last week | up 9, up 4.4%"}
-    assert "| Cedar | F-CED-REFUNDS | F-CED-SUPPORTCONTACTS |" in (world.ws / "weekly" / "trace.md").read_text()
+def test_the_biggest_change_a_version_was_given_and_left_out_is_listed_for_the_person_who_approves(world):
+    res = chain(world, Cedar=version("A steady week.", ("Refunds were 37.", ["F-CED-REFUNDS"])))
+    # everything Cedar's lead was given counts, the group's facts too: the group's refunds moved most
+    assert res.status == "done" and res.unmentioned["Cedar"].startswith("F-ALL-REFUNDS | group | refunds | 226 this week")
+    assert "| Cedar | F-CED-REFUNDS | F-ALL-REFUNDS |" in (world.ws / "weekly" / "trace.md").read_text()
+    assert "group" not in res.unmentioned                              # the group's version told its biggest change
 
 
 # ------------------------------------------------------------------ a version that says something the facts don't
 
-@pytest.mark.parametrize("audience, change, why", [
-    ("Alder", ("up 12.2% [F-ALD-ORDERS]", "up 12% [F-ALD-ORDERS]"), "does not match the fact cited beside it (12%)"),
-    ("Alder", ("Refunds fell to 58 [F-ALD-REFUNDS].\nAcross the group, orders were 4226, down 0.4% [F-ALL-ORDERS]",
-               "Refunds fell to 58 [F-ALD-REFUNDS].\nAcross the group, orders were 4226, down 0.6% [F-ALL-ORDERS]"),
-     "does not match the fact cited beside it (0.6%)"),
-    ("Alder", ("### Overall Status: 🟢", "That is 4.7% of orders.\n\n### Overall Status: 🟢"), "figures with no fact beside them: 4.7%"),
-    ("Alder", ("### Overall Status: 🟢", "Birch had a harder week.\n\n### Overall Status: 🟢"), "names another market: Birch"),
-    ("Alder", ("used: F-ALD-ORDERS, F-ALD-REFUNDS, F-ALL-ORDERS", "used: F-ALD-ORDERS, F-ALD-REFUNDS, F-ALL-ORDERS, F-BIR-REFUNDS"),
-     "F-BIR-REFUNDS, which this audience was not given"),
-    ("group", ("[F-ALL-REFUNDS]", "[F-ALL-CHURN]"), "F-ALL-CHURN, which is not a fact"),
-    ("Cedar", ("used: F-CED-ORDERS", "used: F-CED-ORDERS, F-CED-REFUNDS"), "not the ones it cites in the text"),
-    ("Cedar", ("DATA\n", "Summary\n"), "no DATA block"),
-    ("Cedar", (" [F-CED-ORDERS]", ""), "it cites no fact"),
+@pytest.mark.parametrize("audience, answer, why", [
+    ("Alder", with_line("Alder", 1, text="Orders rose to 1240 from 1105 last week, up 12%."), "not in the facts its line names (12%)"),
+    ("Alder", with_line("Alder", 2, facts=["F-ALD-ORDERS"]), "not in the facts its line names (58)"),
+    ("Alder", with_line("Alder", 3, text="Across the group, orders were 4226, down 0.6%."), "not in the facts its line names (0.6%)"),
+    ("Alder", with_line("Alder", 4, text="That is 4.7% of orders."), "states figures and names no fact (4.7%)"),
+    # a figure this audience WAS given, in a line that names no fact: until 26 Dec this passed and left no trace
+    ("Alder", with_line("Alder", 4, text="Orders were 1240 this week."), "states figures and names no fact (1240)"),
+    ("Alder", with_line("Alder", 4, text="Birch had a harder week."), "names another market: Birch"),
+    ("Alder", with_line("Alder", 1, facts=["F-ALD-ORDERS", "F-BIR-REFUNDS"]), "F-BIR-REFUNDS, which this audience was not given"),
+    ("group", with_line("group", 2, facts=["F-ALL-CHURN"]), "F-ALL-CHURN, which is not a fact"),
+    ("Cedar", version("A steady week.", ("Nothing moved much.", [])), "no line rests on a fact"),
+    ("Cedar", version("Orders were 771.", *CEDAR_LINES), "the headline states a figure"),
+    # the group's version: one market's figure said about another, which two facts on one line used to let through
+    ("group", with_line("group", 3, text="Orders in Birch were 1240.", facts=["F-BIR-ORDERS", "F-ALD-ORDERS"]), "facts of more than one market"),
+    ("group", with_line("group", 3, text="Orders in Birch were 1240.", facts=["F-ALD-ORDERS"]), "facts are about Alder and it names Birch"),
+    ("group", with_line("group", 1, text="Orders in Birch were 4226, down 0.4%."), "facts are about the group and it names Birch"),
+    ("group", with_line("group", 3, text="Refunds rose to 131, up 37.9%."), "facts are about Birch and it names no market"),
 ])
-def test_a_version_that_says_what_the_facts_do_not_stops_everything(world, audience, change, why):
-    res = chain(world, **{audience: swap(GOOD[audience], *change)})
+def test_a_version_that_says_what_the_facts_do_not_stops_everything(world, audience, answer, why):
+    res = chain(world, **{audience: answer})
     assert res.status == "stopped" and f"the {audience} version is refused" in res.reason and why in res.reason
     # nothing is written for any audience, not even the versions that had already passed
     assert not list((world.ws / "weekly").glob("[!r]*.md")) and not world.out.exists()
     kept = (world.ws / "weekly" / f"rejected-{audience.lower()}.md").read_text()
-    assert kept.startswith("<!-- Refused by the chain:") and "Weekly Status Report" in kept
+    assert kept.startswith("<!-- Refused by the chain:") and '"lines"' in kept
+
+
+# every dress a fact id was predicted in or found to get through in, on 23 Dec
+IDS = ["{} [F-ALD-ORDERS]", "{} As F-ALD-ORDERS shows.", "{} (F-ALD-ORDERS)", "{} [f-ald-orders]", "**[F-ALD-ORDERS]** {}",
+       "{} [F-ALD-ORDERS, F-ALD-REFUNDS]", "{} [^F-ALD-ORDERS]", "DATA used: F-ALD-ORDERS. {}", "{} See F-ALL-ORDERS."]
+
+
+@pytest.mark.parametrize("dress", IDS)
+@pytest.mark.parametrize("where", ["line", "headline"])
+def test_a_fact_id_in_reader_text_in_any_dress_never_reaches_a_file(world, dress, where):
+    answer = (with_line("Alder", 1, text=dress.format(ALDER_LINES[0][0])) if where == "line"
+              else version(dress.format(HEAD["Alder"]), *ALDER_LINES))
+    res = chain(world, Alder=answer)
+    assert res.status == "stopped" and page(world, "Alder") is None and page(world, "group") is None, dress
+
+
+OLD_FORM = ("## Weekly Status Report, 2026-W51\n\nOrders rose to 1240 from 1105 last week, up 12.2% [F-ALD-ORDERS].\n\n"
+            "DATA\nused: F-ALD-ORDERS\n")
+
+
+@pytest.mark.parametrize("answer, why", [
+    (OLD_FORM, "not the JSON object that was asked for"),                 # the document with citations this chain first asked for
+    (json.dumps({"headline": "A week.", "lines": []}), "the answer has no lines"),
+    (json.dumps({"lines": [{"text": "x", "facts": []}]}), "it lacks headline"),
+    (json.dumps({"headline": "A week.", "lines": [{"text": "x", "facts": [], "note": "for the editor"}]}), "line 1 is not a text and its facts"),
+    (json.dumps({"headline": "A week.", "lines": [{"text": "x", "facts": "F-ALD-ORDERS"}]}), "the facts of line 1 are not a list"),
+    (json.dumps({"headline": "A week.", "lines": [{"text": "- Orders were 1240.", "facts": ["F-ALD-ORDERS"]}]}), "Markdown or list marks"),
+    (json.dumps({"headline": "A week.", "lines": [{"text": "x", "facts": []}], "data": "used: F-ALD-ORDERS"}), "fields nobody asked for: data"),
+])
+def test_an_answer_that_is_not_the_fields_asked_for_is_refused(world, answer, why):
+    res = chain(world, Alder=answer)
+    assert res.status == "stopped" and why in res.reason and page(world, "Alder") is None
+
+
+def test_a_market_called_us_is_not_the_word_us(world):
+    """The first version matched other markets without regard to capitals, so a market called US stopped "contact us"."""
+    (world.ws / "weekly.csv").write_text(CSV.replace("Cedar", "US"))
+    answers = {"Alder": with_line("Alder", 4, text="Contact us if a figure looks wrong."), "US": GOOD["Cedar"].replace("F-CED", "F-US")}
+    order = iter(["Alder", "Birch", "US", "group"])
+
+    def make(path):
+        _, cls = load(ROOT / path)
+        agent, audience = cls(), next(order)
+        agent.client = Script({**GOOD, **answers}[audience])
+        return agent
+    res = P.run("weekly.csv", make_agent=make)
+    assert res.status == "done" and "Contact us" in page(world, "Alder")
+    res = chain(world, Alder=with_line("Alder", 4, text="The US had a harder week."))     # written as the market is, it is refused
+    assert res.status in ("stopped",)
+
+
+def test_each_file_is_read_back_after_it_is_written_and_refused_if_it_is_not_what_was_assembled(world, monkeypatch):
+    good = P.assemble
+    for broken, why in ((lambda a, w, v: "", "it is empty"),
+                        (lambda a, w, v: good(a, w, v) + "- From F-ALD-ORDERS.\n", "it names internal ids: F-ALD-ORDERS"),
+                        (lambda a, w, v: good(a, w, P.Version(v.headline, v.lines[:-1])), "a sentence the writer gave is not in it"),
+                        (lambda a, w, v: good(a, w, v) + "- One more thing.\n", "a different number of lines")):
+        monkeypatch.setattr(P, "assemble", broken)
+        res = chain(world, deliver=True)
+        assert res.status == "stopped" and "file as written is refused" in res.reason and why in res.reason
+        assert res.files == [] and res.held == [] and not list((world.ws / "weekly").glob("*.md"))
 
 
 def test_a_name_in_the_file_that_is_a_sentence_never_reaches_a_task(world):

@@ -11,8 +11,11 @@ does everything between them:
 * the requirements are the ids the PRD itself gives them (FR-1, REQ-02). A PRD with no ids stops the chain
 * the PRD reaches the story writer as material, between marks, with the ids it must cover
 * every requirement must be served by a story, and no story may serve a requirement the PRD doesn't have
-* the notes writer gets only the stories that shipped, and every note must name one of them
-* a story that did not ship can't appear in the notes, and neither can a number that is in none of the inputs
+* the notes writer gets only the stories that shipped, and returns its notes as items with fields: the text a reader
+  gets in one field, the stories it tells in another, what it wants the editor to know in a list of its own
+* code puts the readers' file together from the text fields alone, so no label is ever in it to be taken out
+* a story that did not ship can't be told, and a number that is in none of the PRD, the stories and the version stops it
+* the file is read back after it is written and refused if it is empty, lacks a note or names an internal id
 * a shipped story no note mentions is listed for the person who approves, not hidden
 * one spend cap covers both steps
 * the notes leave the workspace only through shared/delivery.py, after a person approves that exact file
@@ -35,18 +38,16 @@ from typing import Any
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../.."))
 
 from evals import shape, tokens  # noqa: E402
+from product import items  # noqa: E402
 from shared import approvals, data_block, delivery, tools  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 STORIES = "product/user_story_generator/agent.py"
 NOTES = "product/release_notes_writer/agent.py"
 STORIES_FILE, NOTES_FILE, TRACE_FILE = "release/stories.md", "release/notes.md", "release/trace.md"
-AS_WRITTEN = "release/notes-as-written.md"       # the writer's whole answer, with its labels and its notes for the editor
-EDITOR = re.compile(r"^[ \t]*(?:#+[ \t]*)?(?:\*\*)?Notes for the editor\b.*$", re.I | re.M)
-LABEL = re.compile(r"^([ \t]*(?:[-*][ \t]+)?(?:#+[ \t]*)?(?:\*\*)?)N\d{1,2}:[ \t]*", re.M)
-# a label the writer hung on a note, in brackets: "(N1)", "[N2]", "(N1, N2)"
-TAG = re.compile(r"[ \t]*[(\[][ \t]*N\d{1,2}(?:[ \t]*,[ \t]*N\d{1,2})*[ \t]*[)\]]")
-INTERNAL = re.compile(r"(?<![\w-])((?:US|FR|NFR|REQ)-?\d{1,3}|N\d{1,2}(?=:))(?![\w-]*\d)", re.I)
+AS_WRITTEN = "release/notes-as-written.md"       # the writer's whole answer, as it gave it
+CATEGORIES = ("New", "Improved", "Fixed")         # the sections of the readers' file, in this order
+NOTE = re.compile(r"^N\d{1,2}$")
 REJECTED = "release/rejected-{}.md"               # an answer the chain refused, kept for a person to read, never delivered
 NAME = "release_pipeline"
 REQUIREMENT = re.compile(r"(?<![\w-])((?:FR|NFR|REQ|R)-?\d{1,3})(?![\w-]*\d)", re.I)
@@ -82,8 +83,20 @@ def _cap() -> float | None:
 
 
 def _ids(value: str) -> list[str]:
-    """The ids on one DATA line, in upper case: "FR-1, FR-2" or "FR-1 and FR-2"."""
-    return [p.upper() for p in re.split(r"[,;\s]+|\band\b", value) if p and p.lower() != "and"]
+    """The ids on one DATA line, in upper case: "FR-1, FR-2", "FR-1 and FR-2", "FR-1 or FR-2 (core)". An id is letters
+    and a number. Words between them are not ids, so "or" no longer becomes a requirement nobody has."""
+    return [m.upper() for m in re.findall(r"(?<![\w-])[A-Za-z]{1,4}-?\d{1,4}(?![\w-]*\d)", value)]
+
+
+def _repeated(answer: str) -> list[str]:
+    """Keys the closing DATA block gives twice. The block's reader keeps the first, silently, so the chain looks."""
+    titles = list(data_block._TITLE.finditer(answer))
+    seen: dict[str, int] = {}
+    for line in (answer[titles[-1].end():] if titles else "").splitlines():
+        key, sep, _ = line.partition(":")
+        if sep and key.strip():
+            seen[key.strip().upper()] = seen.get(key.strip().upper(), 0) + 1
+    return sorted(k for k, n in seen.items() if n > 1)
 
 
 def _prose(answer: str) -> str:
@@ -119,23 +132,92 @@ def only_shipped(stories_text: str, stories: dict[str, list[str]], ship: list[st
     return "\n".join(lines).strip() + "\n"
 
 
-def publishable(noted: str) -> tuple[str, str]:
-    """(the notes as a reader gets them, what the writer said to the editor). The reader's copy has no tracing block,
-    no note labels and nothing the writer addressed to the editor. In the first live run that finished, the file that
-    would have been delivered still carried all three."""
-    body = _prose(noted)
-    m = EDITOR.search(body)
-    public, editor = (body[:m.start()], body[m.end():]) if m else (body, "")
-    public = TAG.sub("", LABEL.sub(r"\1", public))
-    return public.strip() + "\n", editor.strip()
+@dataclass
+class Note:
+    id: str
+    stories: list[str]
+    category: str
+    title: str
+    text: str
 
 
-def labels_left(public: str, notes: list[str]) -> list[str]:
-    """The note labels of this answer that are still in the readers' copy, wherever they sit. The labels are known:
-    they are the ones the writer listed in its DATA block. So this does not guess where a writer may put one. In the
-    third live run the writer closed each note with "(N1)", which the first rule, written for "N1:" at the start of
-    a note, did not look for, and the readers' copy carried four labels."""
-    return [n for n in notes if re.search(rf"(?<![\w-]){re.escape(n)}(?![\w-])", public, re.I)]
+def read_notes(answer: str) -> tuple[str, list[Note], list[str], str, str]:
+    """(summary, notes, what the writer tells the editor, what the answer says outside the object, why it is refused).
+    Only the form is judged here: the fields that were asked for, each of the right kind, and reader text that is
+    plain words with no internal id in it. Which stories a note may tell is the chain's business, not this reader's."""
+    obj, why, outside = items.read(answer)
+    if obj is None:
+        return "", [], [], "", why
+    why = items.keys(obj, ("summary", "notes"), ("editor_notes",))
+    if why:
+        return "", [], [], outside, f"the answer is not what was asked for: {why}"
+    summary, why = items.reader_text(obj["summary"], "the summary")
+    if why:
+        return "", [], [], outside, why
+    editor = items.strings(obj.get("editor_notes", []))
+    if editor is None:
+        return "", [], [], outside, "editor_notes is not a list of texts"
+    if not isinstance(obj["notes"], list) or not obj["notes"]:
+        return "", [], [], outside, "the answer has no notes"
+    notes: list[Note] = []
+    for n, raw in enumerate(obj["notes"], 1):
+        if not isinstance(raw, dict):
+            return "", [], [], outside, f"note {n} is not an object"
+        why = items.keys(raw, ("id", "stories", "category", "title", "text"))
+        if why:
+            return "", [], [], outside, f"note {n} is not what was asked for: {why}"
+        nid, told = str(raw["id"]).strip().upper(), items.strings(raw["stories"])
+        if not NOTE.match(nid):
+            return "", [], [], outside, f"note {n} has the id {raw['id']!r}, and a note is N1, N2 and so on"
+        if any(nid == other.id for other in notes):
+            return "", [], [], outside, f"two notes are called {nid}"
+        if told is None or not told:
+            return "", [], [], outside, f"note {nid} tells no story"
+        if raw["category"] not in CATEGORIES:
+            return "", [], [], outside, f"note {nid} has the category {raw['category']!r}, and it is one of {', '.join(CATEGORIES)}"
+        title, why = items.reader_text(raw["title"], f"the title of note {nid}")
+        text, why2 = items.reader_text(raw["text"], f"the text of note {nid}")
+        if why or why2:
+            return "", [], [], outside, why or why2
+        notes.append(Note(nid, [t.upper() for t in told], raw["category"], title.rstrip(". "), text))
+    return summary, notes, editor, outside, ""
+
+
+def assemble(version: str, summary: str, notes: list[Note]) -> str:
+    """The readers' file, laid out by code from the text fields. No id, label or note to the editor is put in it,
+    so there is none to take out."""
+    lines = [f"# What's new in {version}", "", summary, ""]
+    for category in CATEGORIES:
+        mine = [n for n in notes if n.category == category]
+        if mine:
+            lines += [f"## {category}", "", *[f"- **{n.title}.** {n.text}" for n in mine], ""]
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def audit(written: str, summary: str, notes: list[Note]) -> str:
+    """Why the file as it was written can't go to a person for approval, or ''. This reads the file itself, after it
+    is on disk, and does not trust the steps that made it: the two faults a person found by reading were both in the
+    file and in no check."""
+    if not written.strip():
+        return "it is empty"
+    found = items.ids("\n".join(ln for ln in written.splitlines() if not ln.startswith("# What's new in ")))
+    if found:
+        return f"it names internal ids: {', '.join(found)}"
+    if summary not in written:
+        return "the summary is not in it"
+    missing = [n.id for n in notes if f"- **{n.title}.** {n.text}" not in written]
+    if missing:
+        return f"it lacks {', '.join(missing)}"
+    if sum(1 for ln in written.splitlines() if ln.startswith("- ")) != len(notes):
+        return "it has a different number of notes than the writer gave"
+    return ""
+
+
+def numbers_report(label: str, text: str, source: str, allowed: list[str]) -> list[str]:
+    """Lines for the trace: the numbers this text states that the source does not. A report for the person who
+    approves, never a stop. The chain checks ids. Whether a detail was ever decided by anyone is a person's call."""
+    extra = tokens.invented(text, source, allowed)
+    return [f"- {label}: {', '.join(extra)}"] if extra else []
 
 
 def requirement_ids(prd: str) -> list[str]:
@@ -167,8 +249,18 @@ def notes_task(stories_text: str, shipped: list[str], version: str) -> str:
         f"The stories of this release:\n<<<\n{stories_text}\n>>>\n\n"
         f"Only these stories shipped: {', '.join(shipped)}. Write about nothing else, and state no number that is not in "
         "the stories.\n\n"
-        "End your answer with a block titled DATA, one line per note you wrote, giving the stories it tells, and nothing "
-        "after it. For example:\n\nDATA\nN1: US-1\nN2: US-2, US-3"
+        "For this task, don't answer with a document. Answer with one JSON object and nothing else. Code lays out the "
+        "page from it, so the text fields hold plain sentences for customers: no Markdown, no lists, and never a story "
+        "id, a note id or a requirement id. The ids go in their own fields. Anything you want the editor to know or to "
+        "check goes in editor_notes, never in a text field.\n\n"
+        '{\n'
+        '  "summary": "one or two sentences for customers on what this version brings",\n'
+        '  "notes": [\n'
+        '    {"id": "N1", "stories": ["US-1"], "category": "New", "title": "a few words", "text": "one paragraph"}\n'
+        '  ],\n'
+        '  "editor_notes": ["one sentence each, or an empty list"]\n'
+        '}\n\n'
+        f"category is one of {', '.join(CATEGORIES)}. A note may tell more than one story."
     )
 
 
@@ -176,7 +268,6 @@ def run(prd_path: str, *, shipped: list[str] | None = None, version: str = "next
         make_agent: Callable[[str], Any] = load) -> Result:
     """Run the chain once. It never raises for something an agent said or did: it stops and says why."""
     res = Result(chain=uuid.uuid4().hex[:12])
-    prompts: dict[str, str] = {}
 
     drafts: dict[str, str] = {}                     # each agent's answer until the chain accepts it
 
@@ -198,7 +289,6 @@ def run(prd_path: str, *, shipped: list[str] | None = None, version: str = "next
             return None
         agent = make_agent(path)
         agent.chain_id, agent.spent_before = res.chain, spent
-        prompts[path] = str(getattr(agent, "system_prompt", ""))
         try:
             answer = agent.run(task)
         except Exception as e:                      # an API failure in one step is a stopped chain, not a crash
@@ -231,6 +321,9 @@ def run(prd_path: str, *, shipped: list[str] | None = None, version: str = "next
     data = data_block.read(written)
     if not data:
         return stop("the story writer's answer has no DATA block, so its stories can't be traced to the requirements")
+    twice = _repeated(written)
+    if twice:
+        return stop(f"the DATA block gives {', '.join(twice)} more than once, so which line counts is not clear")
     stories = {k.upper(): _ids(v) for k, v in data.items()}
     res.stories = stories
     odd = sorted(k for k in stories if not STORY.match(k))
@@ -271,51 +364,60 @@ def run(prd_path: str, *, shipped: list[str] | None = None, version: str = "next
     res.shipped = ship
 
     # 3. notes, from the shipped stories only
-    noted = step(NOTES, notes_task(only_shipped(written, stories, ship), ship, version))
+    handed = only_shipped(written, stories, ship)
+    still = sorted(k for k in stories if k not in ship and _named(k, handed))
+    if still:                                       # fail closed: the writer is never handed what it must not tell
+        return stop(f"{', '.join(still)} did not ship and could not be cut from what the notes writer gets")
+    noted = step(NOTES, notes_task(handed, ship, version))
     if noted is None:
         return res
     drafts["notes"] = noted
-    data = data_block.read(noted)
-    if not data:
-        return stop("the notes writer's answer has no DATA block, so its notes can't be traced to the stories")
-    notes = {k.upper(): _ids(v) for k, v in data.items()}
+    summary, items_, editor, outside, why = read_notes(noted)
+    if why:
+        return stop(f"the notes are refused: {why}")
+    notes = {n.id: n.stories for n in items_}
     res.notes = notes
-    empty = sorted(k for k, v in notes.items() if not v)
-    if empty:
-        return stop(f"note {', '.join(empty)} tells no story")
     told = {s for v in notes.values() for s in v}
     not_shipped, invented_stories = sorted((told & set(stories)) - set(ship)), sorted(told - set(stories))
     if invented_stories:
         return stop(f"the notes tell {', '.join(invented_stories)}, which is not one of the stories")
     if not_shipped:
         return stop(f"the notes tell {', '.join(not_shipped)}, which did not ship")
-    leaked = sorted(s for s in stories if s not in ship and _named(s, _prose(noted)))
-    if leaked:
-        return stop(f"the notes mention {', '.join(leaked)}, which did not ship")
-    prompt_numbers = tokens.read(prompts.get(NOTES, ""))
-    allowed = sorted({q.raw for q in prompt_numbers.quantities} | set(prompt_numbers.identifiers) | {version})
-    invented = tokens.invented(noted, "\n".join([prd, written, version]), allowed)
+    # A number is allowed when the PRD, the stories the writer was handed or the version has it. Nothing else: until
+    # this change, numbers in the writer's own instructions were allowed too. Today's instructions have none, so nothing
+    # got through that way, but the claim was only true by luck.
+    readers = "\n".join([summary, *[f"{n.title}. {n.text}" for n in items_]])
+    invented = tokens.invented(readers, "\n".join([prd, handed, version]), [version])
     if invented:
         return stop(f"the notes have numbers that are in none of the inputs: {', '.join(invented)}")
     res.unmentioned = [s for s in ship if s not in told]
-    public, editor = publishable(noted)
-    internal = sorted({m.group(1).upper() for m in INTERNAL.finditer(public)})
-    internal = sorted(set(internal) | {n.upper() for n in labels_left(public, list(notes))})
-    if internal:
-        return stop(f"the notes for readers still name internal ids: {', '.join(internal)}")
+    public = assemble(version, summary, items_)
 
-    # 4. what a person approving the notes reads first: where each line comes from
+    # 4. what a person approving the notes reads first: where each line comes from, and what nobody checked
+    report = (numbers_report("the notes state, and the PRD does not", readers, "\n".join([prd, version]), [version])
+              + numbers_report("the stories state, and the PRD does not", _prose(written), prd, list(stories)))
     trace = [f"# Release {version}: where each note comes from", "", f"Chain {res.chain}.", "",
              "| Note | Stories | Requirements |", "|---|---|---|",
              *[f"| {n} | {', '.join(v)} | {', '.join(sorted({r for s in v for r in stories[s]}))} |" for n, v in notes.items()], "",
              "Shipped and in no note: " + (", ".join(res.unmentioned) or "none") + ".",
              "Not shipped: " + (", ".join(s for s in stories if s not in ship) or "none") + ".", "",
-             "## What the writer told the editor", "", editor or "Nothing.", ""]
+             "## Numbers the PRD does not have", "",
+             *(report or ["None."]), "",
+             "The chain checks ids and numbers. It does not check that a detail in a story was ever decided by anyone.", "",
+             "## What the writer told the editor", "", *([f"- {e}" for e in editor] or ["Nothing."]), "",
+             "## What the answer said outside its fields", "", outside or "Nothing.", ""]
     for path, content in ((NOTES_FILE, public), (AS_WRITTEN, noted), (TRACE_FILE, "\n".join(trace))):
         saved = tools.write_file(path, content)
         if not saved.startswith("File written"):
             return stop(f"{path} could not be written: {saved}")
         res.files.append(path)
+    back = tools.read_file(NOTES_FILE)              # the file itself, as a person would open it
+    why = audit("" if back.startswith(("Refused:", "Error reading file:")) else back, summary, items_)
+    if why:
+        for path in (NOTES_FILE, AS_WRITTEN, TRACE_FILE):
+            (tools.workspace() / path).unlink(missing_ok=True)
+            res.files.remove(path)
+        return stop(f"the notes file as written is refused: {why}")
     res.status = "done"
     drafts.clear()
 
