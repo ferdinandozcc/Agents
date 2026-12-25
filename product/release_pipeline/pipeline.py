@@ -112,8 +112,8 @@ def _named(story: str, text: str) -> bool:
 def only_shipped(stories_text: str, stories: dict[str, list[str]], ship: list[str]) -> str:
     """The stories document without the stories that did not ship, and without its DATA block. The notes writer is
     not handed what it must not mention. In the first live run it was given all six stories and told one had not
-    shipped, and its notes named that one. A story whose title can't be found is left in, and the checks after the
-    notes still catch it."""
+    shipped, and its notes named that one. If a story that did not ship is still named after this, the chain stops
+    before the writer is called."""
     lines = _prose(stories_text).splitlines()
     heads = shape.titles(lines)
     cut: list[tuple[int, int]] = []
@@ -129,6 +129,11 @@ def only_shipped(stories_text: str, stories: dict[str, list[str]], ship: list[st
         end = next((j for j, lv, _, _, ends in heads[k + 1:] if ends and lv <= level), len(lines))
         if level > 1 and not rest.strip() and not any(ln.strip() for ln in lines[i + 1:end]):
             del lines[i:end]
+    # A line elsewhere that names a story that did not ship goes too: a closing note such as "I added the audit log in
+    # US-5 as a suggestion", or US-5 in another story's dependencies. In the fourth live run the story was cut and
+    # such a note was left, and the chain stopped, as it should. Only the line goes, and what is left names no such story.
+    gone = [s for s in stories if s not in ship]
+    lines = [ln for ln in lines if not any(_named(s, ln) for s in gone)]
     return "\n".join(lines).strip() + "\n"
 
 
@@ -364,6 +369,9 @@ def run(prd_path: str, *, shipped: list[str] | None = None, version: str = "next
     res.shipped = ship
 
     # 3. notes, from the shipped stories only
+    untitled = sorted(k for k in stories if k not in ship and not any(_named(k, name) for _, _, name, _, _ in shape.titles(_prose(written).splitlines())))
+    if untitled:                                    # a story is cut by its title; without one, where it ends is a guess
+        return stop(f"{', '.join(untitled)} did not ship and has no title of its own, so it can't be cut from what the notes writer gets")
     handed = only_shipped(written, stories, ship)
     still = sorted(k for k in stories if k not in ship and _named(k, handed))
     if still:                                       # fail closed: the writer is never handed what it must not tell
