@@ -61,16 +61,33 @@ US-1: FR-1
 US-2: FR-2
 US-3: FR-3
 """
-NOTES = """# Release 2.4
+NOTES_OBJ = {
+    "summary": "Version 2.4 brings saved carts.",
+    "notes": [
+        {"id": "N1", "stories": ["US-1"], "category": "New", "title": "Save a cart",
+         "text": "You can now save a cart and come back to it within 30 days."},
+        {"id": "N2", "stories": ["US-2"], "category": "Improved", "title": "Price changes are flagged",
+         "text": "A saved cart tells you when a price in it has changed."},
+    ],
+    "editor_notes": ["Confirm the 30 days before publishing."],
+}
 
-## New
-- You can now save a cart and come back to it within 30 days.
-- A saved cart tells you when a price in it has changed.
 
-DATA
-N1: US-1
-N2: US-2
-"""
+def notes(change=None, **top):
+    """The notes writer's answer as it is asked for, a JSON object, with one thing changed. `change` gets the object."""
+    obj = copy.deepcopy(NOTES_OBJ)
+    obj.update(top)
+    if change:
+        change(obj)
+    return json.dumps(obj, indent=2)
+
+
+def note(n, **fields):
+    """A change to note number n (from 1)."""
+    return lambda obj: obj["notes"][n - 1].update(fields)
+
+
+NOTES = notes()
 
 
 def text(t):
@@ -140,8 +157,11 @@ def test_notes_are_written_from_the_shipped_stories_and_traced_back_to_the_prd(w
     trace = (world.ws / "release" / "trace.md").read_text()
     assert "| N1 | US-1 | FR-1 |" in trace and "Not shipped: US-3." in trace
     public = (world.ws / "release" / "notes.md").read_text()
-    assert public.startswith("# Release 2.4") and "save a cart" in public and "DATA" not in public and "N1" not in public
+    assert public == ("# What's new in 2.4\n\nVersion 2.4 brings saved carts.\n\n## New\n\n"
+                      "- **Save a cart.** You can now save a cart and come back to it within 30 days.\n\n## Improved\n\n"
+                      "- **Price changes are flagged.** A saved cart tells you when a price in it has changed.\n")
     assert (world.ws / "release" / "notes-as-written.md").read_text().strip() == NOTES.strip()
+    assert "- Confirm the 30 days before publishing." in trace and "Confirm" not in public
     assert res.held == "" and not world.out.exists()                           # nothing leaves unless asked
 
 
@@ -150,6 +170,7 @@ def test_the_notes_writer_is_told_which_stories_shipped_and_no_others(world):
     task = world.agents[P.NOTES].client.calls[0]["messages"][0]["content"]
     task = task if isinstance(task, str) else "".join(b.get("text", "") for b in task)
     assert "Only these stories shipped: US-1, US-2." in task and "version 2.4" in task
+    assert "one JSON object" in task and '"editor_notes"' in task and "never in a text field" in task
 
 
 def test_a_shipped_story_no_note_mentions_is_listed_and_not_hidden(world):
@@ -187,6 +208,7 @@ def test_the_prd_reaches_the_writer_as_material_and_the_ids_come_from_code(world
     (("US-3: FR-3", "US-3:"), "US-3 serves no requirement"),
     (("US-3: FR-3", "US-3: FR-3\nUS-4: FR-1"), "US-4, and the answer has no story by that name"),
     (("US-3: FR-3", "US-3: FR-3\nsummary: three stories"), "not stories: SUMMARY"),
+    (("US-3: FR-3", "US-3: FR-3\nUS-1: FR-2"), "gives US-1 more than once"),
     (("DATA\n", "Summary\n"), "no DATA block"),
 ])
 def test_stories_that_do_not_match_the_requirements_stop_the_chain(world, change, why):
@@ -198,17 +220,31 @@ def test_stories_that_do_not_match_the_requirements_stop_the_chain(world, change
 # ------------------------------------------------------------------ notes that say more than shipped
 
 @pytest.mark.parametrize("change, why", [
-    (("N2: US-2", "N2: US-3"), "US-3, which did not ship"),
-    (("N2: US-2", "N2: US-9"), "US-9, which is not one of the stories"),
-    (("N2: US-2", "N2:"), "note N2 tells no story"),
-    (("## New\n", "## New\n- Support can now see saved carts (US-3).\n"), "mention US-3, which did not ship"),
-    (("within 30 days", "within 30 days, and checkout is 40% faster"), "numbers that are in none of the inputs: 40%"),
-    (("DATA\n", "Summary\n"), "no DATA block"),
+    (note(2, stories=["US-3"]), "US-3, which did not ship"),
+    (note(2, stories=["US-9"]), "US-9, which is not one of the stories"),
+    (note(2, stories=[]), "note N2 tells no story"),
+    (note(1, text="You can save a cart for 30 days, and checkout is 40% faster."), "numbers that are in none of the inputs: 40%"),
+    (lambda o: o.update(summary="Version 2.4 brings saved carts to 12 countries."), "numbers that are in none of the inputs: 12"),
 ])
 def test_notes_that_say_more_than_what_shipped_stop_the_chain(world, change, why):
-    res = chain(world, notes=swap(NOTES, *change), shipped=["US-1", "US-2"], version="2.4")
+    res = chain(world, notes=notes(change), shipped=["US-1", "US-2"], version="2.4")
     assert res.status == "stopped" and why in res.reason
     assert not (world.ws / "release" / "notes.md").exists() and not world.out.exists()
+
+
+def test_a_number_that_is_only_in_the_writers_own_instructions_is_not_an_input(world):
+    """Until the outside review of 23 Dec, numbers in the notes writer's instructions were allowed in the notes. Its
+    instructions happen to have none today, so nothing got through, but "a number in none of the inputs stops the
+    chain" would have stopped being true the day someone wrote "at most 7 notes" into them."""
+    def make(path):
+        _, cls = load(ROOT / path)
+        agent = cls()
+        if path == P.NOTES:
+            agent.system_prompt = str(agent.system_prompt) + "\n\nWrite at most 7 notes, and keep 15% of them short."
+        agent.client = Script([[text(STORIES if path == P.STORIES else notes(note(1, text="You can save up to 7 carts.")))]])
+        return agent
+    res = P.run("prd.md", make_agent=make, shipped=["US-1", "US-2"], version="2.4")
+    assert res.status == "stopped" and "none of the inputs: 7" in res.reason
 
 
 def test_a_story_said_to_have_shipped_has_to_be_one_of_the_stories(world):
@@ -327,11 +363,11 @@ def test_the_real_stories_of_the_first_live_run_lose_only_the_story_that_did_not
 
 def test_a_refused_answer_is_kept_for_a_person_to_read_and_is_never_the_file_that_leaves(world):
     """The first live run stopped on its notes and kept none of them, so nobody could read what the model had written."""
-    bad = swap(NOTES, "## New\n", "## New\n- Support can now see saved carts (US-3).\n")
+    bad = notes(note(2, text="Support can now see saved carts, read-only.", stories=["US-3"]))
     res = chain(world, notes=bad, shipped=["US-1", "US-2"], version="2.4", deliver=True)
     assert res.status == "stopped" and res.held == "" and not world.out.exists()
     kept = (world.ws / "release" / "rejected-notes.md").read_text()
-    assert kept.startswith("<!-- Refused by the chain: the notes mention US-3") and "Support can now see saved carts" in kept
+    assert kept.startswith("<!-- Refused by the chain: the notes tell US-3") and "Support can now see saved carts" in kept
     assert "release/rejected-notes.md" in res.files and not (world.ws / "release" / "notes.md").exists()
     assert not (world.ws / "release" / "rejected-stories.md").exists()      # the stories were accepted: only the notes were refused
     res = chain(world, stories=swap(STORIES, "US-3: FR-3", "US-3: FR-2"))
@@ -343,63 +379,160 @@ def test_an_accepted_answer_leaves_no_rejected_file(world):
     assert res.status == "done" and not list((world.ws / "release").glob("rejected-*"))
 
 
-# ------------------------------------------------------------------ after the first live run that finished (run 51192169753)
+# ------------------------------------------------------------------ after the outside review of 23 Dec
+#
+# Two live runs finished with every check passed and a note label in the file a person was about to approve: "N1:" at
+# the start of each note (run 51192169753), then "(N1)" at its end (run 51197996785). Each time the fix was a pattern
+# for the form just met. Three outside reviews said the design was the fault: tracing was put into reader text and
+# taken out again. The writer now returns fields and code lays out the file, so these tests are about the file.
 
 LIVE_NOTES = (ROOT / "tests" / "chains" / "release-live-51192169753-notes.md").read_text(encoding="utf-8")
-
-
-def test_the_real_notes_of_the_live_run_are_split_into_what_readers_get_and_what_the_editor_was_told():
-    """That run finished, and the file it would have delivered still had the note labels, the writer's notes for the
-    editor and the tracing block in it."""
-    public, editor = P.publishable(LIVE_NOTES)
-    assert public.startswith("# What's new in 2.4") and "**Save your cart with a name.**" in public
-    assert "Notes for the editor" not in public and "DATA" not in public and not P.INTERNAL.search(public)
-    assert "Decide whether it belongs in public-facing notes" in editor and "please confirm before publishing" in editor
-    assert "DATA" not in editor and len(public) > 0.6 * len(LIVE_NOTES)
-
-
-def test_what_the_writer_told_the_editor_goes_to_the_trace_and_not_to_the_readers(world):
-    asked = swap(NOTES, "\nDATA\n", "\nNotes for the editor\n- Confirm the 30 days before publishing.\n\nDATA\n")
-    asked = swap(asked, "- You can now save", "- **N1: Saved carts.** You can now save")
-    res = chain(world, notes=asked, shipped=["US-1", "US-2"], version="2.4", deliver=True)
-    assert res.status == "done" and res.held
-    public = (world.ws / "release" / "notes.md").read_text()
-    assert "- **Saved carts.** You can now save" in public and "Confirm the 30 days" not in public and "N1" not in public
-    trace = (world.ws / "release" / "trace.md").read_text()
-    assert "## What the writer told the editor" in trace and "Confirm the 30 days before publishing." in trace
-    assert "release/notes-as-written.md" in res.files
-
-
-def test_notes_for_readers_that_still_name_an_internal_id_are_refused(world):
-    res = chain(world, notes=swap(NOTES, "within 30 days.", "within 30 days (US-1, FR-1)."), shipped=["US-1", "US-2"], version="2.4")
-    assert res.status == "stopped" and "still name internal ids: FR-1, US-1" in res.reason
-    assert not (world.ws / "release" / "notes.md").exists() and (world.ws / "release" / "rejected-notes.md").exists()
-
-
-# ------------------------------------------------------------------ after the third live run (run 51197996785)
-
 THIRD_NOTES = (ROOT / "tests" / "chains" / "release-live-51197996785-notes.md").read_text(encoding="utf-8")
+FILE = ("release", "notes.md")
 
 
-def test_the_real_notes_of_the_third_live_run_lose_the_labels_the_writer_hung_at_the_end_of_each_note():
-    """That run finished and its readers' copy had "(N1)" to "(N4)" in it. The rule from the run before looked for a
-    label at the start of a note, and the check on internal ids only knew "N1:"."""
-    assert len(P.TAG.findall(P.EDITOR.split(P._prose(THIRD_NOTES))[0])) == 4
-    public, _ = P.publishable(THIRD_NOTES)
-    assert "signed-in shoppers only.\n" in public and "(N" not in public
-    assert P.labels_left(public, ["N1", "N2", "N3", "N4"]) == []
+def delivered(world):
+    path = world.ws.joinpath(*FILE)
+    return path.read_text() if path.exists() else None
 
 
-@pytest.mark.parametrize("how", ["within 30 days, see N2.", "within 30 days {N2}.", "within 30 days — n2."])
-def test_a_note_label_left_anywhere_in_the_readers_copy_stops_the_chain(world, how):
-    """Not a guess at where a writer puts a label: the labels are the ones it listed in DATA, and none may remain."""
-    res = chain(world, notes=swap(NOTES, "within 30 days.", how), shipped=["US-1", "US-2"], version="2.4")
-    assert res.status == "stopped" and "still name internal ids: N2" in res.reason
-    assert not (world.ws / "release" / "notes.md").exists()
+def clean(page):
+    """What has to hold for any notes file the chain lets through, whatever the writer did."""
+    body = page.split("\n", 1)[1]                                           # the title line carries the version
+    return (page.strip() != "" and not P.items.ids(body) and "DATA" not in page and "editor" not in page.lower()
+            and "{" not in page and '"' not in page)
 
 
-def test_a_label_in_brackets_is_removed_and_a_word_that_only_looks_like_one_is_left(world):
-    tagged = swap(NOTES, "within 30 days.", "within 30 days. (N2)")
-    res = chain(world, notes=tagged, shipped=["US-1", "US-2"], version="2.4")
-    assert res.status == "done" and "(N2)" not in (world.ws / "release" / "notes.md").read_text()
-    assert P.labels_left("Fits an N95 filter and the N1-B rail.", ["N1", "N2"]) == []
+@pytest.mark.parametrize("old", [LIVE_NOTES, THIRD_NOTES], ids=["run-51192169753", "run-51197996785"])
+def test_the_real_answers_of_both_finished_live_runs_are_refused_whole_today(world, old):
+    """Both are one document with labels, notes for the editor and a DATA block in it: the form that leaked. Nothing
+    is taken out of such an answer any more. It is refused and kept."""
+    res = chain(world, notes=old, shipped=["US-1", "US-2"], version="2.4")
+    assert res.status == "stopped" and "the notes are refused" in res.reason and delivered(world) is None
+    assert "Notes for the editor" in (world.ws / "release" / "rejected-notes.md").read_text()
+
+
+# every place and dress a label was seen in, was predicted in, or was found to get through on 23 Dec
+LABELS = ["N1: {}", "{} (N1)", "**N1:** {}", "-N1: {}", "{} [N2]", "N1 — {}", "N1. {}", "{} See N2.", "{} (N1, N2)",
+          "{} This covers N1-N2.", "{} n1", "{} (US-1)", "{} See R-1.", "{} internal-US-1", "{} US-1234", "{} FR-2",
+          "{} NFR_1", "> N1: {}", "{} [^N1]", "{} (N1; N2)", "{} N1-draft", "{} US-1-3", "{} R-1-b"]
+
+
+@pytest.mark.parametrize("dress", LABELS)
+@pytest.mark.parametrize("where", ["title", "text", "summary"])
+def test_a_label_or_an_id_in_any_reader_field_in_any_dress_never_reaches_the_file(world, dress, where):
+    def change(obj):
+        if where == "summary":
+            obj["summary"] = dress.format(obj["summary"])
+        else:
+            obj["notes"][0][where] = dress.format(obj["notes"][0][where])
+    res = chain(world, notes=notes(change), shipped=["US-1", "US-2"], version="2.4")
+    assert res.status == "stopped" and delivered(world) is None, dress
+    assert (world.ws / "release" / "rejected-notes.md").exists()
+
+
+@pytest.mark.parametrize("change, why", [
+    (lambda o: o.update(notes=[]), "the answer has no notes"),
+    (lambda o: o.pop("summary"), "it lacks summary"),
+    (lambda o: o.update(draft="Notes for the editor: check N1"), "fields nobody asked for: draft"),
+    (note(1, comment="for the editor"), "note 1 is not what was asked for: it has fields nobody asked for: comment"),
+    (note(2, id="N1"), "two notes are called N1"),
+    (note(2, id="Note 2"), "a note is N1, N2 and so on"),
+    (note(1, category="Internal"), "it is one of New, Improved, Fixed"),
+    (note(1, text=""), "the text of note N1 is empty"),
+    (note(1, text="You can save a cart.\n\n## Notes for the editor\nCheck the 30 days."), "more than one line"),
+    (note(1, text="You can **save** a cart."), "Markdown or list marks"),
+    (note(1, title="- Save a cart"), "Markdown or list marks"),
+    (lambda o: o.update(editor_notes="Check the 30 days."), "editor_notes is not a list of texts"),
+    (lambda o: o["notes"].append("N3: one more"), "note 3 is not an object"),
+])
+def test_an_answer_that_is_not_the_fields_asked_for_is_refused_and_nothing_is_guessed(world, change, why):
+    res = chain(world, notes=notes(change), shipped=["US-1", "US-2"], version="2.4")
+    assert res.status == "stopped" and why in res.reason and delivered(world) is None
+
+
+@pytest.mark.parametrize("answer, why", [
+    ("# Release 2.4\n\n- You can now save a cart.\n", "not the JSON object that was asked for"),
+    ('{"summary": "Saved carts.", "notes": [}', "JSON can't be read"),
+    ('{"summary": "Saved carts.", "notes": [{"id": "N1", "stories": ["US-1"], "categ', "not the JSON object"),   # cut short
+    ("```json\n{}\n```\n\n```json\n{}\n```", "more than one fenced block"),
+    ("[1, 2]", "not the JSON object"),
+])
+def test_an_answer_that_is_not_one_object_is_refused(world, answer, why):
+    res = chain(world, notes=answer, shipped=["US-1", "US-2"], version="2.4")
+    assert res.status == "stopped" and why in res.reason and delivered(world) is None
+
+
+def test_what_the_writer_tells_the_editor_can_stand_anywhere_and_never_reaches_readers(world):
+    """With one document, an editor section placed first gave an empty notes file and the chain finished, and one
+    placed in the middle dropped every note after it. Both were found by the review and confirmed by running them."""
+    first = json.dumps({"editor_notes": ["Check N1 against US-1 before publishing."], **{k: NOTES_OBJ[k] for k in ("notes", "summary")}})
+    for answer in (first, "Here are the notes.\n\n```json\n" + NOTES + "\n```\n\nNotes for the editor: N2 may need legal review."):
+        res = chain(world, notes=answer, shipped=["US-1", "US-2"], version="2.4")
+        page = delivered(world)
+        assert res.status == "done" and clean(page) and page.count("\n- **") == 2
+    trace = (world.ws / "release" / "trace.md").read_text()
+    assert "## What the answer said outside its fields" in trace and "N2 may need legal review." in trace
+    # an editor note may name ids. It is for the editor, and it goes to the trace
+    res = chain(world, notes=first, shipped=["US-1", "US-2"], version="2.4")
+    assert "- Check N1 against US-1 before publishing." in (world.ws / "release" / "trace.md").read_text()
+
+
+def test_the_file_is_read_back_after_it_is_written_and_refused_if_it_is_not_what_was_assembled(world, monkeypatch):
+    """The audit does not trust the steps before it. Here the layout step is broken on purpose, four ways."""
+    good = P.assemble
+    for broken, why in ((lambda v, s, n: "", "it is empty"),
+                        (lambda v, s, n: good(v, s, n[:1]), "it lacks N2"),
+                        (lambda v, s, n: good(v, s, n) + "\n- See US-1.\n", "it names internal ids: US-1"),
+                        (lambda v, s, n: good(v, s, n) + "\n- One more thing.\n", "a different number of notes"),
+                        (lambda v, s, n: good(v, "", n), "the summary is not in it")):
+        monkeypatch.setattr(P, "assemble", broken)
+        res = chain(world, shipped=["US-1", "US-2"], version="2.4", deliver=True)
+        assert res.status == "stopped" and why in res.reason and delivered(world) is None and res.held == ""
+        assert not any("notes" in f and "rejected" not in f for f in res.files)
+
+
+def test_a_story_that_did_not_ship_and_cannot_be_cut_stops_before_the_writer_is_called(world):
+    """A story is cut by the id in its title. One whose id is only further down used to be left in for the writer."""
+    odd = swap(STORIES, "## US-3: Support view\n", "## Support view\nStory US-3.\n")
+    res = chain(world, stories=odd, shipped=["US-1", "US-2"], version="2.4")
+    assert res.status == "stopped" and "US-3 did not ship and could not be cut" in res.reason and P.NOTES not in world.agents
+
+
+def test_the_trace_lists_the_numbers_the_prd_does_not_have_for_the_person_who_approves(world):
+    """A report, not a stop: the stories may rightly say more than the PRD. A person decides, and now sees what to check."""
+    more = swap(STORIES, "- A saved cart is kept for 30 days.", "- A saved cart is kept for 30 days.\n- A shopper can keep up to 20 saved carts.")
+    res = chain(world, stories=more, notes=notes(note(1, text="You can save up to 20 carts and come back within 30 days.")),
+                shipped=["US-1", "US-2"], version="2.4")
+    assert res.status == "done"
+    trace = (world.ws / "release" / "trace.md").read_text()
+    assert "- the notes state, and the PRD does not: 20" in trace and "- the stories state, and the PRD does not: 20" in trace
+    assert "does not check that a detail in a story was ever decided" in trace
+    res = chain(world, shipped=["US-1", "US-2"], version="2.4")
+    assert "## Numbers the PRD does not have\n\nNone." in (world.ws / "release" / "trace.md").read_text()
+
+
+def test_ids_on_a_data_line_are_read_as_ids_and_the_words_between_them_are_not():
+    assert P._ids("FR-1 or FR-2 (core), and NFR-3; see FR-4.") == ["FR-1", "FR-2", "NFR-3", "FR-4"]
+    assert P._ids("") == [] and P._repeated("x\n\nDATA\nUS-1: FR-1\nus-1: FR-2\nUS-2: FR-2\n") == ["US-1"]
+
+
+@pytest.mark.parametrize("dress", LABELS)
+def test_the_first_of_the_two_layers_refuses_a_label_by_itself(dress):
+    """A label in a reader field is refused when the field is read, and again when the written file is read back.
+    The chain tests above pass if either layer works, so each is also tested alone: this one, and the file audit."""
+    text, why = P.items.reader_text(dress.format("You can now save a cart."), "the text")
+    assert text == "" and ("internal ids" in why or "Markdown" in why), dress
+
+
+@pytest.mark.parametrize("plain", ["You can save a cart for 30 days.", "Works in 3 regions, 24/7.", "A4 labels print again.",
+                                   "Prices are shown in EUR (not USD).", "Version 2.4 is out."])
+def test_plain_sentences_with_numbers_are_not_mistaken_for_ids(plain):
+    assert P.items.reader_text(plain, "the text") == (plain, "")
+
+
+def test_a_word_that_looks_like_an_id_stops_the_chain_and_that_is_the_price(world):
+    """Known cost, chosen on purpose: "N95" and "US-1 region" look like the ids this chain traces with, and are
+    refused. A refusal is kept and read by a person. A label that gets through is read by customers."""
+    for word in ("Fits an N95 filter.", "US-1 is now a supported region."):
+        assert "internal ids" in P.items.reader_text(word, "the text")[1]
