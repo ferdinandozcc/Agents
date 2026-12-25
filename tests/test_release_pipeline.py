@@ -496,7 +496,9 @@ def test_a_story_that_did_not_ship_and_cannot_be_cut_stops_before_the_writer_is_
     """A story is cut by the id in its title. One whose id is only further down used to be left in for the writer."""
     odd = swap(STORIES, "## US-3: Support view\n", "## Support view\nStory US-3.\n")
     res = chain(world, stories=odd, shipped=["US-1", "US-2"], version="2.4")
-    assert res.status == "stopped" and "US-3 did not ship and could not be cut" in res.reason and P.NOTES not in world.agents
+    # the line that names it is cut, the rest of the untitled story is not, and nothing can tell: so the story's text
+    # would reach the writer under a title with no id. The chain refuses to guess where an untitled story ends.
+    assert res.status == "stopped" and "US-3 did not ship and has no title of its own" in res.reason and P.NOTES not in world.agents
 
 
 def test_the_trace_lists_the_numbers_the_prd_does_not_have_for_the_person_who_approves(world):
@@ -536,3 +538,31 @@ def test_a_word_that_looks_like_an_id_stops_the_chain_and_that_is_the_price(worl
     refused. A refusal is kept and read by a person. A label that gets through is read by customers."""
     for word in ("Fits an N95 filter.", "US-1 is now a supported region."):
         assert "internal ids" in P.items.reader_text(word, "the text")[1]
+
+
+# ------------------------------------------------------------------ after the fourth live run (run 51863245531)
+
+FOURTH_STORIES = (ROOT / "tests" / "chains" / "release-live-51863245531-stories.md").read_text(encoding="utf-8")
+
+
+def test_the_real_stories_of_the_fourth_live_run_lose_the_closing_note_about_the_story_that_did_not_ship():
+    """The story was cut. A line under "Notes" still said what the writer had added to it, and the chain stopped
+    before the notes writer was called: the new stop doing its job on its first live run. The line is now cut too."""
+    stories = {k.upper(): P._ids(v) for k, v in P.data_block.read(FOURTH_STORIES).items()}
+    assert "I added the audit log in US-5" in FOURTH_STORIES and list(stories)[-1] == "US-5"
+    kept = P.only_shipped(FOURTH_STORIES, stories, list(stories)[:-1])
+    assert "US-5" not in kept and "audit log" not in kept and "Support visibility" not in kept
+    assert "Assumption 1" in kept and "**Dependencies:** US-1, US-2, product pricing data" in kept      # the other lines stay
+    for story in list(stories)[:-1]:
+        assert P._named(story, kept), story
+
+
+def test_a_line_that_names_a_story_that_did_not_ship_is_not_handed_to_the_notes_writer(world):
+    told = swap(STORIES, "\nDATA\n", "\n## Notes\n- US-3 needs a new support role. I assumed one exists.\n- US-1 keeps carts for 30 days.\n\nDATA\n")
+    told = swap(told, "- The notice names the item.", "- The notice names the item.\n\n**Dependencies:** US-1, US-3")
+    res = chain(world, stories=told, shipped=["US-1", "US-2"], version="2.4")
+    assert res.status == "done"
+    task = world.agents[P.NOTES].client.calls[0]["messages"][0]["content"]
+    task = task if isinstance(task, str) else "".join(b.get("text", "") for b in task)
+    material = task.split("The stories of this release:\n<<<\n", 1)[1].split("\n>>>", 1)[0]
+    assert "US-3" not in material and "support role" not in material and "US-1 keeps carts for 30 days." in material
