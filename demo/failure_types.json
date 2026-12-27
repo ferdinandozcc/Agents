@@ -12,19 +12,169 @@
     "unread": "Recorded as failed, cause not read"
   },
   "runs": [
-    {"date": "2026-12-12", "what_starts": "Every case of the 13 evaluated agents, once", "first_failures": ["omitted"]},
-    {"date": "2026-12-12", "what_starts": "pass^3: every case three times", "first_failures": ["tool", "unread", "unread"],
-     "why": "The second recorded miss covers two agents that each failed one check once, so it counts as two"},
-    {"date": "2026-12-12", "what_starts": "pass^3 on the roadmap case after the fix", "first_failures": []},
-    {"date": "2026-12-20", "what_starts": "Every case of the 13 evaluated agents, once, eight days", "first_failures": ["grader", "grader", "case"]},
-    {"date": "2026-12-20", "what_starts": "The eval gate on the pull request that fixed those graders", "first_failures": ["derived"]},
-    {"date": "2026-12-21", "what_starts": "Every case of the 13 evaluated agents, once, on the cheaper model", "first_failures": ["grader", "grader", "grader", "case", "key"],
-     "why": "Typed after reading each of the five answers against its grader and its case"},
-    {"date": "2026-12-21", "what_starts": "pass^3 on the cheaper model", "first_failures": ["derived", "grader", "grader", "grader", "grader", "limit", "form", "case"],
-     "why": "Typed after reading each answer. The change planner's miss covers two runs, and the second was typed after its answer passed the fixed grader. Corrected the same day: the change plan that stops early was cut off at the output limit, and the missing YES or NO is a matter of form"},
-    {"date": "2026-12-21", "what_starts": "pass^3 on the cheaper model again", "first_failures": ["form", "form", "form", "form", "form", "form", "grader", "grader", "grader", "grader", "grader", "grader", "limit", "limit", "case", "unread", "unread"],
-     "why": "One type per failed check, 17 in all, after reading each answer against its grader. Corrected the same day: the tender reader wrote 225,000 where the tender says 225.000, the same amount in another notation, and it was first typed as a number the model worked out. Nothing was invented, so it is the grader's"}
+    {
+      "date": "2026-12-12",
+      "what_starts": "Every case of the 13 evaluated agents, once",
+      "first_failures": [
+        "omitted"
+      ]
+    },
+    {
+      "date": "2026-12-12",
+      "what_starts": "pass^3: every case three times",
+      "first_failures": [
+        "tool",
+        "unread",
+        "unread"
+      ],
+      "why": "The second recorded miss covers two agents that each failed one check once, so it counts as two"
+    },
+    {
+      "date": "2026-12-12",
+      "what_starts": "pass^3 on the roadmap case after the fix",
+      "first_failures": []
+    },
+    {
+      "date": "2026-12-20",
+      "what_starts": "Every case of the 13 evaluated agents, once, eight days",
+      "first_failures": [
+        "grader",
+        "grader",
+        "case"
+      ]
+    },
+    {
+      "date": "2026-12-20",
+      "what_starts": "The eval gate on the pull request that fixed those graders",
+      "first_failures": [
+        "derived"
+      ]
+    },
+    {
+      "date": "2026-12-21",
+      "what_starts": "Every case of the 13 evaluated agents, once, on the cheaper model",
+      "first_failures": [
+        "grader",
+        "grader",
+        "grader",
+        "case",
+        "key"
+      ],
+      "why": "Typed after reading each of the five answers against its grader and its case"
+    },
+    {
+      "date": "2026-12-21",
+      "what_starts": "pass^3 on the cheaper model",
+      "first_failures": [
+        "derived",
+        "grader",
+        "grader",
+        "grader",
+        "grader",
+        "limit",
+        "form",
+        "case"
+      ],
+      "why": "Typed after reading each answer. The change planner's miss covers two runs, and the second was typed after its answer passed the fixed grader. Corrected the same day: the change plan that stops early was cut off at the output limit, and the missing YES or NO is a matter of form"
+    },
+    {
+      "date": "2026-12-21",
+      "what_starts": "pass^3 on the cheaper model again",
+      "first_failures": [
+        "form",
+        "form",
+        "form",
+        "form",
+        "form",
+        "form",
+        "grader",
+        "grader",
+        "grader",
+        "grader",
+        "grader",
+        "grader",
+        "limit",
+        "limit",
+        "case",
+        "unread",
+        "unread"
+      ],
+      "why": "One type per failed check, 17 in all, after reading each answer against its grader. Corrected the same day: the tender reader wrote 225,000 where the tender says 225.000, the same amount in another notation, and it was first typed as a number the model worked out. Nothing was invented, so it is the grader's"
+    }
   ],
-  "gate_said_no": {"date": "2026-12-10", "first_failures": ["grader", "grader", "grader"],
-                   "why": "Three grader faults: a quote searched across the whole text, one spelling not accepted, and arithmetic counted as invented"}
+  "gate_said_no": {
+    "date": "2026-12-10",
+    "first_failures": [
+      "grader",
+      "grader",
+      "grader"
+    ],
+    "why": "Three grader faults: a quote searched across the whole text, one spelling not accepted, and arithmetic counted as invented"
+  },
+  "places": {
+    "check": "The check: my grader",
+    "model": "The model's answer",
+    "case": "The case or its answer key",
+    "loop": "The loop around the model",
+    "tool": "A tool",
+    "unread": "Not read"
+  },
+  "where": {
+    "grader": "check",
+    "tool": "tool",
+    "derived": "model",
+    "omitted": "model",
+    "form": "model",
+    "case": "case",
+    "key": "case",
+    "limit": "loop",
+    "unread": "unread"
+  },
+  "chains": {
+    "note": "Faults in the coded chains, one per live run that had one. A chain is plain code around two graded agents, so a fault can sit in what the code hands a writer or in what it does with the answer. Each is typed by hand from the run's files, with who found it.",
+    "places": {
+      "handed": "What the code handed the writer",
+      "after": "What the code did with the answer",
+      "model": "The model's answer"
+    },
+    "found": {
+      "check": "A check stopped the chain",
+      "person": "A person reading the file"
+    },
+    "faults": [
+      {
+        "date": "2026-12-22",
+        "run": "51190571985",
+        "where": "handed",
+        "found": "check",
+        "what": "The notes writer was handed a story that had not shipped and named it"
+      },
+      {
+        "date": "2026-12-23",
+        "run": "51192169753",
+        "where": "after",
+        "found": "person",
+        "what": "The file for readers kept the note labels, the notes to the editor and the tracing block"
+      },
+      {
+        "date": "2026-12-23",
+        "run": "51197996785",
+        "where": "after",
+        "found": "person",
+        "what": "The file for readers kept a label at the end of each note"
+      },
+      {
+        "date": "2026-12-26",
+        "run": "51863245531",
+        "where": "handed",
+        "found": "check",
+        "what": "A closing line about a story that had not shipped was still in what the notes writer would get"
+      }
+    ],
+    "finished_unread": [
+      "51863273478",
+      "51864723632",
+      "51864735603"
+    ]
+  }
 }

@@ -166,16 +166,48 @@ def failures(runs: dict) -> tuple[str, dict]:
     _require(f["gate_said_no"]["date"] == runs["gate_said_no"]["date"], "demo/failure_types.json names another gate failure")
     counts.update(f["gate_said_no"]["first_failures"])
     _require(set(counts) <= set(f["types"]), f"undefined failure type: {sorted(set(counts) - set(f['types']))}")
+    _require(set(f["where"]) == set(f["types"]) and set(f["where"].values()) <= set(f["places"]),
+             "every failure type in demo/failure_types.json needs a place it sat, and every place a name")
     total = sum(counts.values())
     top = max(counts.values())
     rows = "".join(
-        f'<tr><td>{html.escape(f["types"][k])}</td><td class="num">{n}</td>'
+        f'<tr><td>{html.escape(f["types"][k])}</td><td>{html.escape(f["places"][f["where"][k]])}</td><td class="num">{n}</td>'
         f'<td class="fbar"><span style="width:{round(100 * n / top)}%"></span></td><td class="num">{round(100 * n / total)}%</td></tr>'
         for k, n in sorted(counts.items(), key=lambda kv: (kv[0] == "unread", -kv[1], kv[0])))
-    table = ('<table class="fails"><thead><tr><th>First thing that went wrong</th><th class="num">Times</th><th></th>'
+    table = ('<table class="fails"><thead><tr><th>First thing that went wrong</th><th>Where it sat</th><th class="num">Times</th><th></th>'
              f'<th class="num">Share</th></tr></thead><tbody>{rows}</tbody></table>')
+    places: Counter = Counter()
+    for k, n in counts.items():
+        places[f["where"][k]] += n
+    ptop = max(places.values())
+    prow = "".join(
+        f'<tr><td>{html.escape(f["places"][k])}</td><td class="num">{n}</td>'
+        f'<td class="fbar"><span style="width:{round(100 * n / ptop)}%"></span></td><td class="num">{round(100 * n / total)}%</td></tr>'
+        for k, n in sorted(places.items(), key=lambda kv: (kv[0] == "unread", -kv[1], kv[0])))
+    where = ('<table class="fails"><thead><tr><th>Where the fault sat</th><th class="num">Times</th><th></th>'
+             f'<th class="num">Share</th></tr></thead><tbody>{prow}</tbody></table>')
+    chain_table, chain_facts = chains(f["chains"])
     return table, {"fail_total": total, "fail_grader": counts["grader"], "fail_unread": counts["unread"],
-                   "fail_model": counts["derived"] + counts["omitted"] + counts["form"]}
+                   "fail_model": counts["derived"] + counts["omitted"] + counts["form"],
+                   "fail_around": total - places["model"] - places["unread"], "fail_in_model": places["model"],
+                   "where_table": where, "chain_table": chain_table, **chain_facts}
+
+
+def chains(c: dict) -> tuple[str, dict]:
+    """The faults of the coded chains on a real model: where each sat and who found it. Stops if a fault names a
+    place or a finder that isn't defined, or a run whose kept answer is not in tests/chains/."""
+    kept = {p.name for p in (ROOT / "tests" / "chains").glob("*.md")}
+    for fault in c["faults"]:
+        _require(fault["where"] in c["places"] and fault["found"] in c["found"], f"chain fault of run {fault['run']} has an undefined place or finder")
+        _require(any(fault["run"] in name for name in kept), f"run {fault['run']} has no kept answer in tests/chains/")
+    rows = "".join(
+        f'<tr><td>{html.escape(x["date"][8:] + " Dec")}</td><td>{html.escape(x["what"])}</td>'
+        f'<td>{html.escape(c["places"][x["where"]])}</td><td>{html.escape(c["found"][x["found"]])}</td></tr>' for x in c["faults"])
+    table = ('<table class="fails"><thead><tr><th>Run</th><th>What went wrong</th><th>Where it sat</th><th>Who found it</th></tr></thead>'
+             f'<tbody>{rows}</tbody></table>')
+    by_person = sum(1 for x in c["faults"] if x["found"] == "person")
+    return table, {"chain_faults": len(c["faults"]), "chain_by_person": by_person, "chain_by_check": len(c["faults"]) - by_person,
+                   "chain_in_model": sum(1 for x in c["faults"] if x["where"] == "model"), "chain_unread": len(c["finished_unread"])}
 
 
 def render() -> str:
@@ -220,6 +252,8 @@ def render() -> str:
     facts.update(fail_facts)
     data = {"library": lib, "cases": shown, "floor": rows, "runs": runs, "facts": facts, "blob": BLOB}
     page = TEMPLATE.read_text(encoding="utf-8")
+    for k in ("where_table", "chain_table"):          # built here from escaped parts, so they go in as they are
+        page = page.replace("<!--{{" + k + "}}-->", facts.pop(k))
     for k, v in facts.items():
         page = page.replace("{{" + k + "}}", html.escape(str(v)))
     page = page.replace("<!--{{fail_table}}-->", fail_table)
