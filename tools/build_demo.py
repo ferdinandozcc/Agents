@@ -190,7 +190,7 @@ def failures(runs: dict) -> tuple[str, dict]:
              f'<th class="num">Share</th></tr></thead><tbody>{prow}</tbody></table>')
     chain_table, chain_facts = chains(f["chains"])
     return table, {"fail_total": total, "fail_grader": counts["grader"], "fail_unread": counts["unread"],
-                   "fail_model": counts["derived"] + counts["omitted"] + counts["form"],
+                   "fail_model": places["model"],
                    "fail_around": total - places["model"] - places["unread"], "fail_in_model": places["model"],
                    "where_table": where, "chain_table": chain_table, **chain_facts}
 

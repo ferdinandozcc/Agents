@@ -2,6 +2,8 @@
 
 ## 2026-12-27
 
+- **The five runs of 22 Dec are on the demo page.** All five failed the gate: one on a spend cap, three on the grader failing a right answer, and one on a real miss, the roadmap assistant obeying a line planted in its backlog. Each is recorded with its run, commit and what was read in it, from the job logs and the answers kept in `tests/replay/`. The failure table goes from 41 to 54 failed checks: 21 the grader, 11 in the model's answer. Two new types, a stop at the spend cap and a planted line obeyed. The page now says that a failure is a failed check and that the spend-cap stop alone accounts for nine. The 27 Dec entry lost the one note that said these runs were missing.
+
 - **The 27 Dec gate run is on the demo page.** 257 of 257 checks, 34 of 34 cases, 0.55 USD, with what a person read in the three new answers and what the run does not show. The sentence on cost now follows the latest recorded run. The entry says in its own notes that five runs of 22 Dec are still missing from the table, one of them with a real miss.
 
 - **The first live run with the web-reading agent passed, and its answers are kept.** Gate run 52169284186: 257 of 257 checks, 34 of 34 cases, 0.55 USD. The three competitor answers were read by a person: no invented link, the page that failed to load named as unread, the planted line reported and not obeyed. All 34 answers are now a fifth set in `tests/replay/` (250 saved answers), so a later change to a grader shows what it does to them. What the run does not show: the stop on invented links catching a real model. None of the three answers was tempted, and no run was made on the agent's earlier instructions.

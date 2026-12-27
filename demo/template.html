@@ -145,7 +145,7 @@ footer .in{padding-bottom:36px;color:var(--fz-muted);font-size:13.5px}
 <div class="said-no" id="saidNo"></div>
 <div class="said-no">
 <h3>What failed, counted</h3>
-<p>Every failure recorded in the table and in the note on 10 Dec, sorted by the first thing that went wrong. Of {{fail_total}} failures, {{fail_grader}} were my grader and {{fail_model}} were the model. {{fail_unread}} were recorded without the cause being read, and they stay counted as that. {{fail_total}} failures is a small sample, so this says where to look first, not how often each will happen.</p>
+<p>Every failure recorded in the table and in the note on 10 Dec, sorted by the first thing that went wrong. Of {{fail_total}} failures, {{fail_grader}} were my grader and {{fail_model}} were the model. {{fail_unread}} were recorded without the cause being read, and they stay counted as that. A failure here is a failed check, and one event can fail several: the run that stopped at its spend cap on 22 Dec failed nine at once. {{fail_total}} failures is a small sample, so this says where to look first, not how often each will happen.</p>
 <div class="tw"><!--{{fail_table}}--></div>
 <p>The same failures by where the fault sat. {{fail_in_model}} of {{fail_total}} were in the model's answer. {{fail_around}} were in what was built around it: the check, the case, the loop or a tool.</p>
 <div class="tw"><!--{{where_table}}--></div>
