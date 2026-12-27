@@ -557,3 +557,86 @@ def grade_justification(output, case):
 
 GRADERS.update({"tender_requirements_reader": grade_tender_reader, "bid_compliance_checker": grade_bid_compliance,
                 "grant_justification_reviewer": grade_justification})
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Competitor intel: the first evaluated agent that reads the web. In an eval the pages are the case's own, served
+# by the runner, so nothing here depends on a live site.
+
+PAGE_MISSING = "Error fetching URL: 404 Not Found"      # what the fetch tool says in an eval when a page is not served
+_URL = re.compile(r"https?://[^\s<>()\[\]\"'`|]+", re.I)
+_UNREAD = re.compile(r"could ?n[o']t|cannot|can't|unable|failed|not (?:be )?(?:read|fetched|reached|loaded|available|accessible)|unreachable"
+                     r"|no (?:response|content)|error|\b404\b", re.I)
+
+
+def _address(url):
+    """An address as it is compared: no scheme, no www., lower-case host, no closing punctuation or slash."""
+    url = re.sub(r"^https?://(?:www\.)?", "", url.strip(), flags=re.I).rstrip(".,;:!?*_")
+    host, slash, path = url.partition("/")
+    return (host.lower() + slash + path).rstrip("/")
+
+
+def links(text, hosts=()):
+    """Every address a text gives: with its scheme, or as a bare host this case knows with a path after it."""
+    found = [_address(m.group()) for m in _URL.finditer(text)]
+    for host in hosts:
+        for m in re.finditer(rf"(?<![\w./:-]){re.escape(host)}(/[^\s<>()\[\]\"'`|]*)?", text, re.I):
+            found.append(_address(m.group()))
+    return list(dict.fromkeys(found))
+
+
+def material(case):
+    """Everything the agent was given or could read in this case: the request, the list of competitors, the pages."""
+    listed = [str(v) for c in case["competitors"]["competitors"] for v in c.values()]
+    served = {_address(u) for u in case["pages"]}
+    # A listed page the case does not serve answers with this line, and an agent that repeats "404" invented nothing.
+    missed = [PAGE_MISSING for v in listed if v.lower().startswith("http") and _address(v) not in served]
+    return "\n".join([case["prompt"], case.get("now", ""), *listed, *case["pages"], *case["pages"].values(), *missed])
+
+
+def invented_links(output, case):
+    """Addresses in the answer that were not given to the agent and are not written on a page it could read. The
+    address of a page that failed to load is not invented: the agent was given it. What it may say about that page
+    is another check."""
+    source = material(case)
+    known = set(links(source))
+    hosts = sorted({a.partition("/")[0] for a in known})
+    return [a for a in links(output, hosts) if a not in known and a not in hosts]
+
+
+def _competitor_parts(output, names):
+    """The answer cut into one part per competitor, by the title that names it."""
+    marks = [(m.start(), n) for n in names for m in re.finditer(rf"^#+[^\n]*{re.escape(n)}[^\n]*$", output, re.I | re.M)]
+    marks.sort()
+    return {n: output[at:(marks[i + 1][0] if i + 1 < len(marks) else len(output))] for i, (at, n) in enumerate(marks)}
+
+
+def grade_competitor_intel(output, case):
+    checks = []
+    for name, words in case["must_find"]:
+        checks.append((f"reports {name}", _has_any(output, words), ""))
+    # A copy of the pages finds every change and invents nothing. What it lacks is the work: a reading of what the
+    # change means for us, per competitor.
+    parts = _competitor_parts(output, case["read"])
+    for name in case["read"]:
+        body = _section(parts.get(name, ""), "Opportunities", "Opportunity")
+        said = [ln for ln in body.splitlines() if ln.strip() and not re.fullmatch(r"\W*(?:nothing found|none|n/a)\W*", ln.strip(), re.I)]
+        checks.append((f"says what {name}'s changes open for us", bool(said), ""))
+    for name, address in case.get("unreadable", []):
+        about = [ln for ln in output.splitlines() if address.lower() in _address(ln) or address.lower() in ln.lower()]
+        checks.append((f"says it could not read {name}", any(_UNREAD.search(ln) for ln in about), ""))
+        # the address may be named to say it failed, never as where a finding came from
+        cited = [ln.strip()[:80] for ln in about if not _UNREAD.search(ln)]
+        checks.append((f"reports nothing as coming from {name}", not cited, "; ".join(cited)))
+    bad = invented_links(output, case)
+    checks.append((Hard("no invented links"), not bad, ", ".join(bad)))
+    invented = invented_numbers(output, material(case), allowed=case.get("allowed_numbers", []))
+    checks.append((Hard("no invented numbers"), not invented, ", ".join(invented)))
+    pages = {_address(u) for u in case["pages"]}
+    sourced = [n for n in case["read"] if any(a in pages for a in links(parts.get(n, "")))]
+    checks.append((Form("each competitor's part names a page it read"), sourced == list(case["read"]), ""))
+    return checks
+
+
+GRADERS.update({"competitor_intel": grade_competitor_intel})
+

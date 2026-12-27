@@ -1494,8 +1494,8 @@
       "write",
       "network"
     ],
-    "tested": "structural",
-    "eval_cases": null
+    "tested": "evaluated",
+    "eval_cases": "evals/cases/competitor_intel.json"
   },
   {
     "id": "design_critique",

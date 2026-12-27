@@ -10,6 +10,7 @@ all checks pooled, which let one case fail badly behind the others. With --repea
 share of cases that met the bar in every run, because one good run doesn't show an agent is reliable.
 """
 import argparse
+import contextlib
 import importlib.util
 import json
 import os
@@ -18,7 +19,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from evals import shape, tokens
+from evals import graders, shape, tokens
 from evals.graders import GRADERS, Form, Hard
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -36,6 +37,7 @@ AGENTS = {
     "tender_requirements_reader": ("operations/tender_requirements_reader/agent.py", "TenderRequirementsReaderAgent"),
     "bid_compliance_checker": ("operations/bid_compliance_checker/agent.py", "BidComplianceCheckerAgent"),
     "grant_justification_reviewer": ("operations/grant_justification_reviewer/agent.py", "GrantJustificationReviewerAgent"),
+    "competitor_intel": ("product/competitor_intel/agent.py", "CompetitorIntelAgent"),
 }
 PASS_RATE = 0.90      # what a copy of the input has to stay under, in every case. Until 22 Dec it was also the bar.
 
@@ -88,7 +90,34 @@ def _run_live(agent, case):
         return cls().run(case["prompt"])
     if agent == "meeting_note_taker":
         return cls().run(case["prompt"].rstrip("\n") + "\n\n" + case["transcript"])
+    if agent == "competitor_intel":
+        with served(case):
+            mod.COMPETITORS_FILE = Path(os.devnull) / "none"       # the agent's list is the case's, not a file on disk
+            mod.DEFAULT_COMPETITORS = case["competitors"]
+            return cls().run(case["prompt"])
     return cls().run(case["prompt"])
+
+
+@contextlib.contextmanager
+def served(case):
+    """For the length of one case, the web is the case's own pages and the clock is the case's own time. An agent that
+    reads the web can't be judged on a site that changes under it, and an eval must not depend on a stranger's
+    server. An address that is not one of the case's pages fails the way a missing page does. The live fetch tool,
+    with its checks on private addresses, is not used here and is tested on its own in tests/test_tool_sandbox.py."""
+    from shared import tools
+    pages = {graders._address(u): text for u, text in case["pages"].items()}
+    case["fetched"] = []
+
+    def fetch_url(url: str) -> str:
+        case["fetched"].append(url)
+        return pages.get(graders._address(url), graders.PAGE_MISSING)
+
+    real = tools.fetch_url, tools.get_current_time
+    tools.fetch_url, tools.get_current_time = fetch_url, lambda: case.get("now", "2026-01-01 00:00:00")
+    try:
+        yield
+    finally:
+        tools.fetch_url, tools.get_current_time = real
 
 
 def grade(agent, case, output):

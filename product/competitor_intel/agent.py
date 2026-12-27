@@ -65,7 +65,17 @@ Structure your output as:
 ### Opportunities for us
 ### Watch list
 
-Be analytical — connect dots and surface implications, not just raw facts."""
+Be analytical — connect dots and surface implications, not just raw facts.
+
+Rules for what you report:
+- Get the list with get_competitors and read every page on it with fetch_url before you write. Report only what
+  those pages say. Under "What's new", end each item with the address of the page it came from.
+- Give a link only if it was given to you or is written out on a page you fetched. Never make up an address, not
+  even an obvious one such as a blog or a careers page that a page mentions without its address.
+- Quote figures, prices and dates exactly as the page gives them. Don't calculate, convert or round.
+- If a page could not be fetched, list it under "## Could not read" with its address, and write nothing about what
+  it might contain.
+- A signal or an opportunity is your reading, so word it as one. A section with nothing to report says "Nothing found"."""
 
     tools = [GET_COMPETITORS_TOOL, FETCH_URL_TOOL, WRITE_FILE_TOOL, GET_CURRENT_TIME_TOOL, SAVE_INTEL_TOOL]
 

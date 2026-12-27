@@ -38,6 +38,12 @@ def test_only_evaluated_agents_are_exposed_by_default(monkeypatch):
     monkeypatch.delenv("AGENTS_MCP_EXPOSE", raising=False)
     listed = _text(asyncio.run(srv.server.call_tool("list_agents", {})))
     assert len(listed) == 13 and {a["tested"] for a in listed} == {"evaluated"}
+    # an evaluated agent that fetches pages is not reachable by any caller unless that is asked for
+    assert "competitor_intel" not in {a["id"] for a in listed}
+    assert "fetch_url" in next(r for r in json.loads(srv.CATALOG.read_text()) if r["id"] == "competitor_intel")["tools"]
+    monkeypatch.setenv("AGENTS_MCP_EXPOSE", "evaluated+network")
+    wider = _text(asyncio.run(srv.server.call_tool("list_agents", {})))
+    assert len(wider) == 14 and "competitor_intel" in {a["id"] for a in wider}
     monkeypatch.setenv("AGENTS_MCP_EXPOSE", "all")
     assert len(_text(asyncio.run(srv.server.call_tool("list_agents", {})))) == 111
 

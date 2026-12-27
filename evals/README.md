@@ -6,7 +6,7 @@ Two layers, because 111 agents can't all get hand-written evals and shouldn't ha
 |---|---|---|---|
 | **Structural tests** (`tests/test_all_agents.py`) | all 111 agents | each agent loads, has a system prompt, declares valid unique tools, handles every tool it declares, and completes the agent loop | no, runs in CI on every push |
 | **Smoke test** (`evals/smoke.py`) | all 111 agents | each agent answers a real task without crashing or hitting the iteration limit, and uses the headings its prompt asks for | yes, on demand |
-| **Deep evals** (`evals/run.py`) | 13 agents: 10 for project management, 3 for public tenders | the output is right: nothing invented, nothing important missing, the maths correct | yes for live; reference mode runs in CI |
+| **Deep evals** (`evals/run.py`) | 14 agents: 10 for project management, 3 for public tenders, 1 that reads the web | the output is right: nothing invented, nothing important missing, the maths correct | yes for live; reference mode runs in CI |
 
 ## Deep evals: what is checked
 
@@ -27,6 +27,7 @@ The question each eval asks is the one a manager asks before forwarding the outp
 | Tender requirements | every requirement found with its key figure; each one quoted from the document word for word, in its column; what the document refers to but doesn't contain (an annex not provided) flagged; **no invented numbers** |
 | Bid compliance | the right verdict per requirement (meets, gap, blocking gap, no evidence); the right go or no-go decision; **no invented numbers** |
 | Grant justification | the lines that can't be justified flagged and the valid ones left alone; flagged lines keep the ledger's amounts; the justifiable total right; ready to justify, yes or no |
+| Competitor intel | every change on the competitors' pages reported; a reading of what it opens for us, per competitor; a page that failed to load named as unread and nothing reported from it; **no link that was not given to it or written on a page it read**; **no invented numbers**. The pages are each case's own, served by the runner, so no eval depends on a live site |
 
 Graders are plain code (`evals/graders.py`), not a second model judging the first.
 
@@ -37,7 +38,7 @@ The [live demo](https://ferdinandozcc.github.io/Agents/) shows one case end to e
 ```bash
 python -m pytest -q             # structural tests for all agents + grader tests, no API key
 python -m evals.run             # grade the reference outputs, no API key
-python -m evals.run --live      # run the 13 evaluated agents on every case and grade them
+python -m evals.run --live      # run the 14 evaluated agents on every case and grade them
 python -m evals.smoke --live    # run every agent once (about 111 API calls)
 ```
 

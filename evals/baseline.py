@@ -16,6 +16,9 @@ def echo(case: dict) -> str:
     parts += [f"{u['team']}: {u['update']}" for u in case.get("updates", [])]
     if "transcript" in case:
         parts.append(case["transcript"])
+    if "pages" in case:                 # what the agent's tools hand it: the list of competitors and every page
+        parts += [str(v) for c in case["competitors"]["competitors"] for v in c.values()]
+        parts += [f"{address}\n{text}" for address, text in case["pages"].items()]
     return "\n".join(parts)
 
 

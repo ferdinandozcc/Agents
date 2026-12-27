@@ -45,6 +45,7 @@ What this repo assumes, and how it holds:
 It is a seatbelt for the model, not a security boundary for the machine.
 
 - **Anyone who can run code here can approve.** The name given with `--by` is typed, not verified, and the records are not signed. The control is that the agents have no shell and can't reach the approval folder.
+- **An evaluated agent that fetches pages is not reachable through the MCP server by default.** `competitor_intel` has evals since 27 Dec 2026. Evals say its answers are checked. They do not make it safe for any caller's task to decide which addresses the server fetches, so the server leaves it out unless `AGENTS_MCP_EXPOSE=evaluated+network` is set.
 - **A read can still carry text out.** `fetch_url` and the web search send their URL or query to someone else's server. The query cap keeps that to a few hundred characters per call, and the path and the host name are not capped. `AGENT_FETCH_ALLOWLIST` is the setting that closes it, by naming the hosts an agent may ask.
 - **The workspace is not a delivery folder.** A file leaves it one way, through `shared/delivery.py`, after a person approves that file's exact contents. If something of yours reads the workspace and sends it on, a write there is a send, and it is not held.
 - **Four agents keep their own data file** next to their code, at a path the code fixes. The model chooses what goes in it, not where it goes.
