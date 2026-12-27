@@ -747,5 +747,6 @@ def test_marks_of_a_list_inside_one_line_are_marks_and_a_lone_one_is_a_number():
     assert not tokens.invented("Priority actions: (1) Audit our shipping threshold. (2) Assess a repair offer.", source)
     assert not tokens.invented("Do (1) this, (2) that and (3) the other.", source)
     assert tokens.invented("We lost (2) customers after the change.", source) == ["2"]           # a lone mark is a number
+    assert tokens.invented("We kept (1) customer after the change.", source) == ["1"]            # one mark is not a list
     assert tokens.invented("Steps: (1) audit the threshold, then (3) assess repairs.", source)   # a run with a gap is checked
     assert tokens.invented("Priority actions: (1) Audit. (2) Assess 40 stores.", source) == ["40"]
