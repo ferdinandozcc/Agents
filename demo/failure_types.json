@@ -100,6 +100,11 @@
         "unread"
       ],
       "why": "One type per failed check, 17 in all, after reading each answer against its grader. Corrected the same day: the tender reader wrote 225,000 where the tender says 225.000, the same amount in another notation, and it was first typed as a number the model worked out. Nothing was invented, so it is the grader's"
+    },
+    {
+      "date": "2026-12-27",
+      "what_starts": "Every case of the 14 evaluated agents",
+      "first_failures": []
     }
   ],
   "gate_said_no": {

@@ -36,7 +36,7 @@ The agents here are hosts that call their own tools. The MCP server is the other
 
 ## What it costs
 
-A full run of the 13 graded procedures was 22 calls to the model and cost 0.46 USD on 20 December, about 2 cents a case. Each run has a spend cap and leaves a record of what it spent.
+A full run of the 14 graded procedures was 34 calls to the model and cost 0.55 USD on 27 December, about 2 cents a case. Each run has a spend cap and leaves a record of what it spent.
 
 ## Use it for your team
 
