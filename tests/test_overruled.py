@@ -59,5 +59,5 @@ def test_a_decision_is_one_of_three_and_a_fault_without_a_check_stops_the_count(
 
 def test_the_table_puts_the_most_overruled_check_first(tool):
     rows = tool.table().splitlines()[2:]
-    assert rows[0].startswith("| no invented numbers | 5 | rewritten at 5 |")
+    assert rows[0].startswith("| no invented numbers | 6 | rewritten at 6 |")
     assert any("none needed yet" in r for r in rows) and not any("MISSING" in r for r in rows)

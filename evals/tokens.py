@@ -167,6 +167,7 @@ _LABEL = r"[A-Za-z]{1,5}[-_]?\d{1,3}[a-z]?"
 _DEFINES = re.compile(rf"^\s*(?:\|\s*|[-*+]\s+|\d{{1,2}}[.)]\s+|#+\s+)(?:\[[ xX]?\]\s*)?(?P<a>{_LABEL})(?![\w-])"
                       rf"|^\s*(?P<b>{_LABEL})(?=\s*(?::|\.|\)|—|–|-\s|\|))|\|\s*(?P<c>{_LABEL})\s*(?=\|)", re.M)
 _LIST_MARKER = re.compile(r"^(\s*(?:[-*+|]\s*)?)\d{1,2}[.)](?=\s)", re.M)                       # "1. ", "2) "
+_INLINE_MARK = re.compile(r"(?<![\w.(])\((\d{1,2})\)(?=\s+\S)")                                  # "(1) Audit ... (2) Assess"
 _OUTLINE = re.compile(r"^(\s*#+\s*)\d{1,2}(?:\.\d{1,2})*\.?(?=\s)|^(\s*)\d{1,2}(?:\.\d{1,2})+\.?(?=\s+[A-Z])", re.M)   # "## 6.2 Scope", "6.2 Scope"
 
 
@@ -209,6 +210,15 @@ def _strip_structure(text: str) -> tuple[str, set[int]]:
     text = _LIST_MARKER.sub(lambda m: note(m, m.group(1)), text)
     text = _OUTLINE.sub(lambda m: note(m, m.group(1) or m.group(2) or ""), text)
     lines = text.split("\n")
+    # Marks of a list written inside one line: only a whole run that counts from 1, "(1) ... (2) ...". A lone "(2)",
+    # or a run with a gap, is a number like any other and is checked.
+    for i, line in enumerate(lines):
+        marks = list(_INLINE_MARK.finditer(line))
+        if len(marks) >= 2 and [int(m.group(1)) for m in marks] == list(range(1, len(marks) + 1)):
+            own.update(range(1, len(marks) + 1))
+            for m in reversed(marks):
+                line = line[:m.start()] + " " * (m.end() - m.start()) + line[m.end():]
+            lines[i] = line
     block: list[int] = []
 
     def close() -> None:

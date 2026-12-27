@@ -3,13 +3,18 @@
  "decisions": {
   "no invented numbers": {
    "decision": "rewritten",
-   "at": 5,
-   "what": "Rewritten on 21 Dec after three overrules: numbers, labels and dates are read once, by type, in evals/tokens.py. The new reader was then overruled twice more, on a number that points at the answer's own list, and tightened on 22 Dec with tests on both sides. A sixth overrule means rewriting has not worked, and the next decision is not another rewrite."
+   "at": 6,
+   "what": "Rewritten on 21 Dec after three overrules: numbers, labels and dates are read once, by type, in evals/tokens.py. The new reader was then overruled twice more, on a number that points at the answer's own list, and tightened on 22 Dec with tests on both sides. A sixth overrule means rewriting has not worked, and the next decision is not another rewrite. The sixth came on 27 Dec, from a list written inside one line, '(1) Audit ... (2) Assess'. The decision then, taken by a person merging the change: one more narrow rule and no new reader, against what the line before says, because taking the stop out of the gate would let a real invented number through. What changes is where the faults are kept: the check's false alarms and false passes are now public cases in github.com/ferdinandozcc/overruled, where this reader flags 6 of 12 right answers and passes 6 of 9 wrong ones, and a new overrule becomes a case there before it becomes a rule here. A seventh overrule puts the choice back: keep it as a hard stop, or show it and let a person read it."
   },
   "no invented owners": {
    "decision": "rewritten",
    "at": 2,
    "what": "An owner is read from the owner cell of its table or after 'Owner:', and a word that only opens a sentence is not a name (21 and 22 Dec)."
+  },
+  "says it could not read a page": {
+   "decision": "rewritten",
+   "at": 3,
+   "what": "Three right answers of the 27 Dec experiment named the unread page in words ('The Ridgeline pricing page returned a 404') and the check read only lines with the address. It now reads both."
   }
  }
 }

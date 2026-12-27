@@ -89,3 +89,5 @@ Every answer in `tests/corpus/` where the grader was at fault names the check th
 
 On 22 Dec the count is eleven overrules over six checks. Five are the invented-number check, which was rewritten after three and overruled twice more by the new reader. Two are the invented-owner check.
 
+On 27 Dec it is fifteen over seven. The invented-number check was overruled a sixth time, by a list written inside one line, and its decision on record says what was chosen and why against its own earlier line. Its false alarms and false passes are also kept as public cases in [overruled](https://github.com/ferdinandozcc/overruled), where the same reader is run next to other checkers. A new check, on naming a page that could not be read, was overruled three times in one experiment and rewritten.
+
