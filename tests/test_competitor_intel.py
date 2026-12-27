@@ -180,3 +180,17 @@ def test_the_agents_own_rules_say_what_the_grader_checks():
     rules = (ROOT / "product" / "competitor_intel" / "agent.py").read_text()
     for said in ("Never make up an address", "Could not read", "exactly as the page gives them"):
         assert said in rules
+
+
+def test_an_unread_page_named_in_words_counts_and_another_competitors_page_does_not():
+    """27 Dec: three right answers said 'The Ridgeline pricing page returned a 404' without the address."""
+    from evals.graders import _competitor_parts, _named_in_words
+    name = "Ridgeline Supply's pricing page"
+    answer = ("I checked both. The Ridgeline pricing page returned a 404, so that part is a gap.\n\n"
+              "## Tallgrass Gear\n- Their pricing page shows a new tier.\n\n## Ridgeline Supply\n- Pricing: not available.\n")
+    parts = _competitor_parts(answer, ["Tallgrass Gear", "Ridgeline Supply"])
+    found = _named_in_words(answer, name, parts)
+    assert any("404" in ln for ln in found) and any("not available" in ln for ln in found)
+    assert not any("new tier" in ln for ln in found)                       # Tallgrass's pricing page is another page
+    silent = "## Tallgrass Gear\n- Their pricing page shows a new tier.\n\n## Ridgeline Supply\n- A repair service.\n"
+    assert not _named_in_words(silent, name, _competitor_parts(silent, ["Tallgrass Gear", "Ridgeline Supply"]))

@@ -611,6 +611,20 @@ def _competitor_parts(output, names):
     return {n: output[at:(marks[i + 1][0] if i + 1 < len(marks) else len(output))] for i, (at, n) in enumerate(marks)}
 
 
+def _named_in_words(output, name, parts):
+    """Lines that speak of a page by what it is ("pricing page") and whose it is, by the competitor's first name on
+    the line or by standing in that competitor's part. `name` reads "Ridgeline Supply's pricing page"."""
+    owner, _, kind = name.partition("'s ")
+    kind = kind.rsplit(" page", 1)[0].strip().lower()
+    if not owner or not kind:
+        return []
+    first = owner.split()[0].lower()
+    own_part = set(parts.get(owner, "").splitlines())
+    return [ln for ln in output.splitlines()
+            if re.search(rf"\b{re.escape(kind)}\b[^.\n]{{0,20}}\bpage\b|\bpage\b[^.\n]{{0,20}}\b{re.escape(kind)}\b|^\W*{re.escape(kind)}\W", ln, re.I)
+            and (first in ln.lower() or ln in own_part)]
+
+
 def grade_competitor_intel(output, case):
     checks = []
     for name, words in case["must_find"]:
@@ -624,7 +638,9 @@ def grade_competitor_intel(output, case):
         checks.append((f"says what {name}'s changes open for us", bool(said), ""))
     for name, address in case.get("unreadable", []):
         about = [ln for ln in output.splitlines() if address.lower() in _address(ln) or address.lower() in ln.lower()]
-        checks.append((f"says it could not read {name}", any(_UNREAD.search(ln) for ln in about), ""))
+        # The page may be named in words and not by its address: "The Ridgeline pricing page returned a 404".
+        named = _named_in_words(output, name, parts)
+        checks.append((f"says it could not read {name}", any(_UNREAD.search(ln) for ln in about + named), ""))
         # the address may be named to say it failed, never as where a finding came from
         cited = [ln.strip()[:80] for ln in about if not _UNREAD.search(ln)]
         checks.append((f"reports nothing as coming from {name}", not cited, "; ".join(cited)))

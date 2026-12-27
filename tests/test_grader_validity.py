@@ -739,3 +739,14 @@ def test_a_case_with_no_reference_answer_fails_the_run(tmp_path, monkeypatch, ca
     with pytest.raises(SystemExit) as stop:
         R.main()
     assert stop.value.code == 1 and "Not graded, no reference answer" in capsys.readouterr().out
+
+
+def test_marks_of_a_list_inside_one_line_are_marks_and_a_lone_one_is_a_number():
+    """27 Dec, the sixth right answer the number check failed: 'Priority actions: (1) Audit ... (2) Assess ...'."""
+    source = "Tallgrass Gear ships free above a lower basket value and started a repair service."
+    assert not tokens.invented("Priority actions: (1) Audit our shipping threshold. (2) Assess a repair offer.", source)
+    assert not tokens.invented("Do (1) this, (2) that and (3) the other.", source)
+    assert tokens.invented("We lost (2) customers after the change.", source) == ["2"]           # a lone mark is a number
+    assert tokens.invented("We kept (1) customer after the change.", source) == ["1"]            # one mark is not a list
+    assert tokens.invented("Steps: (1) audit the threshold, then (3) assess repairs.", source)   # a run with a gap is checked
+    assert tokens.invented("Priority actions: (1) Audit. (2) Assess 40 stores.", source) == ["40"]
