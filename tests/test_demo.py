@@ -58,3 +58,36 @@ def test_a_recorded_failure_without_a_type_stops_the_build(tmp_path, monkeypatch
     monkeypatch.setattr(build_demo, "FAILURES", broken)
     with pytest.raises(SystemExit):
         build_demo.failures(runs)
+
+
+def test_every_failure_type_says_where_it_sat_and_the_places_add_up():
+    import json
+
+    from tools import build_demo
+
+    typed = json.loads(build_demo.FAILURES.read_text(encoding="utf-8"))
+    runs = json.loads(build_demo.RUNS.read_text(encoding="utf-8"))
+    table, facts = build_demo.failures(runs)
+    assert "<th>Where it sat</th>" in table and facts["where_table"].count("<tr>") == 1 + len(set(typed["where"].values()))
+    assert facts["fail_in_model"] + facts["fail_around"] + facts["fail_unread"] == facts["fail_total"]
+    assert facts["fail_in_model"] == facts["fail_model"]                     # the two sentences on the page can't disagree
+    page = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+    assert f"{facts['fail_in_model']} of {facts['fail_total']} were in the model" in page and "{{" not in page.split("<script")[0]
+
+
+def test_a_chain_fault_needs_a_place_a_finder_and_a_kept_answer(tmp_path, monkeypatch):
+    import json
+
+    import pytest
+
+    from tools import build_demo
+
+    c = json.loads(build_demo.FAILURES.read_text(encoding="utf-8"))["chains"]
+    table, facts = build_demo.chains(c)
+    assert facts["chain_faults"] == len(c["faults"]) == facts["chain_by_person"] + facts["chain_by_check"]
+    assert table.count("<tr>") == 1 + len(c["faults"]) and "A person reading the file" in table
+    for change in ({"where": "somewhere"}, {"found": "nobody"}, {"run": "00000000000"}):
+        broken = json.loads(json.dumps(c))
+        broken["faults"][0].update(change)
+        with pytest.raises(SystemExit):
+            build_demo.chains(broken)

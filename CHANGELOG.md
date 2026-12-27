@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-27
+
+- **The failure table says where each fault sat.** Every recorded failure already had a first cause. Each cause now has a place: the check, the model's answer, the case or its answer key, the loop, a tool. Counted that way, 10 of the 41 recorded failures were in the model's answer and 27 in what was built around it. A second table lists the four live chain runs that had a fault, where each sat and who found it: a check stopped two, and a person reading the file found the other two. The places are assigned by hand in `demo/failure_types.json`; the page counts them, and the build stops if a type has no place or a chain fault has no kept answer in `tests/chains/`. Three chain runs have finished since in the new form and their files are not read yet, and the page says so.
+
 ## 2026-12-26
 
 - **A fourth live run of the release chain stopped before the notes writer was called, and rightly.** The story that had not shipped was cut from what the writer gets, but a closing note still said what had been added to it. The stop added the day before caught it on its first live run. A line that names a story that did not ship is now cut wherever it stands, and a story with no title of its own stops the chain, because where it ends would be a guess. The run's real stories are kept as a test. Four live runs, two finished, none yet in the new form.
