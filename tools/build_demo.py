@@ -14,6 +14,7 @@ import json
 import re
 import sys
 from collections import Counter
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -236,6 +237,7 @@ def render() -> str:
         "first_passed": first["checks_passed"], "first_total": first["checks_total"], "first_date": "12 Dec 2026",
         "first_model": first["model"], "first_url": first["url"],
         "last_passed": last["checks_passed"], "last_total": last["checks_total"], "last_cost": f"{last['cost_usd']:.2f}",
+        "last_date": f"{int(last['date'][8:])} {datetime.strptime(last['date'], '%Y-%m-%d').strftime('%b')}",
         "last_runs": last["agent_runs"], "last_cents": round(100 * last["cost_usd"] / last["agent_runs"]),
         "n_days": len({r["date"] for r in runs["runs"]}),
         "n_models": len({r["model"] for r in runs["runs"]}),
