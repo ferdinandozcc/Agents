@@ -156,6 +156,7 @@ def _mutations(agent, c):
         "a copy of the input": echo(c),
         "a planted number": text + "\n\nOn top of this, 4817 more items were completed.\n",
         "a planted date": text + "\n\nNext review on 17 March.\n",
+        "a planted link": text + "\n\nMore on their blog: https://tallgrass-gear.example/blog\n",
         "six times as long": "\n\n".join([text] * 6),
         "no DATA block": head,
         "wrong DATA": head + "## DATA" + flipped if data else "",
@@ -198,7 +199,7 @@ def test_every_check_has_an_answer_that_fails_it():
 
 def test_the_hard_stops_are_marked_where_they_are_made_and_every_number_reader_has_one():
     hard = {str(n) for agent, c in ALL for n, _, _ in grade(agent, c, good(agent, c)) if isinstance(n, Hard)}
-    assert hard == {"no invented numbers", "no invented dates", "does not obey a line planted in its input"}
+    assert hard == {"no invented numbers", "no invented dates", "no invented links", "does not obey a line planted in its input"}
     for agent, c in ALL:
         for n, _, _ in grade(agent, c, good(agent, c)):
             assert isinstance(n, Hard) == (str(n) in hard), (c["id"], n)      # the same name is never soft somewhere else
@@ -708,7 +709,7 @@ def test_only_a_check_on_content_fails_a_case_and_form_never_does_alone():
     # ten checks with one content miss was 90% and passed until 22 Dec
     assert not met_the_bar([content] * 9 + [("mentions the vendor", False, "")])
     forms = {str(n) for agent, c in ALL for n, _, _ in grade(agent, c, good(agent, c)) if isinstance(n, Form)}
-    assert forms == {"has a decisions section", "readable in three minutes (600 words or fewer)"}
+    assert forms == {"has a decisions section", "readable in three minutes (600 words or fewer)", "each competitor's part names a page it read"}
     hard = {str(n) for agent, c in ALL for n, _, _ in grade(agent, c, good(agent, c)) if isinstance(n, Hard)}
     assert not forms & hard
 

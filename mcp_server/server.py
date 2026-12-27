@@ -7,9 +7,10 @@ Register it in Claude Code with the `.mcp.json` at the repo root, then ask, for 
 "use the agents server to draft this week's status report from these updates".
 
 Design choices
-* Only the agents that have evals are exposed by default (13). An agent without evals can still be
-  useful, but a tool other agents call without a human reading every answer should have proven
-  output. AGENTS_MCP_EXPOSE=all opens the full catalog.
+* Only the agents that have evals and stay off the network are exposed by default (13). An agent
+  without evals can still be useful, but a tool other agents call without a human reading every
+  answer should have proven output. AGENTS_MCP_EXPOSE=evaluated+network adds the evaluated agents
+  that fetch pages (1), and AGENTS_MCP_EXPOSE=all opens the full catalog.
 * `run_agent` runs one agent on one task and returns its answer plus token usage, so the caller
   can see what each delegation cost.
 * The catalog is also a resource, so a client can read what exists without calling anything.
@@ -65,9 +66,12 @@ server = MCPServer(
 
 def exposed() -> list[dict]:
     records = json.loads(CATALOG.read_text())
-    if os.environ.get("AGENTS_MCP_EXPOSE", "evaluated") == "all":
+    choice = os.environ.get("AGENTS_MCP_EXPOSE", "evaluated")
+    if choice == "all":
         return records
-    return [r for r in records if r["tested"] == "evaluated"]
+    # An evaluated agent that reaches the network stays off unless it is asked for. Having evals says its answers
+    # are checked. It does not make it safe to let any caller's task decide which addresses this server fetches.
+    return [r for r in records if r["tested"] == "evaluated" and (choice == "evaluated+network" or "network" not in r.get("touches", []))]
 
 
 def make_agent(rec: dict) -> Any:

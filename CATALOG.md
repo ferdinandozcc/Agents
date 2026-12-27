@@ -12,6 +12,7 @@ Every agent works on what you give it: pasted text or files in its workspace. So
 
 | Agent | What it does | Works with | Can touch | Tested |
 |---|---|---|---|---|
+| [competitor_intel](product/competitor_intel/) | Monitors competitor sites and surfaces strategic signals | your input + the public web + its own local tools | writes files, asks the web | evaluated |
 | [prd_writer](product/prd_writer/) | Conducts an interview and produces a full Product Requirements Doc | your input + its own local tools | writes files | evaluated |
 | [release_notes_writer](product/release_notes_writer/) | Converts commits and tickets into user-facing release notes | your input + its own local tools | reads files, writes files | evaluated |
 | [roadmap_assistant](product/roadmap_assistant/) | Prioritizes backlog using RICE or Impact/Effort scoring | your input + its own local tools | reads files, writes files | evaluated |
@@ -19,7 +20,6 @@ Every agent works on what you give it: pasted text or files in its workspace. So
 | [user_story_generator](product/user_story_generator/) | Breaks epics into user stories with acceptance criteria and estimates | your input + its own local tools | writes files | evaluated |
 | [ab_test_designer](product/ab_test_designer/) | Designs experiments, calculates sample sizes, interprets results | your input (text or files) | writes files | structural |
 | [api_documentation_writer](product/api_documentation_writer/) | Generates clean API docs from specs or endpoint descriptions | your input (text or files) | reads files, writes files | structural |
-| [competitor_intel](product/competitor_intel/) | Monitors competitor sites and surfaces strategic signals | your input + the public web + its own local tools | writes files, asks the web | structural |
 | [design_critique](product/design_critique/) | Reviews UI designs against UX heuristics and accessibility standards | your input (text or files) | reads files, writes files | structural |
 | [feature_flag_manager](product/feature_flag_manager/) | Tracks flags, rollout status, and recommends cleanup candidates | your input (text or files) | reads files, writes files | structural |
 | [feedback_analyzer](product/feedback_analyzer/) | Clusters user feedback and surfaces top themes and pain points | your input + its own local tools | reads files, writes files | structural |
