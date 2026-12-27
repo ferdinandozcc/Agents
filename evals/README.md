@@ -71,7 +71,7 @@ Add an entry to `evals/cases/<agent>.json` and a good and bad reference under `e
 
 ## Replay: what a grader change did, without paying for a run
 
-`tests/replay/` holds 216 real answers from four live runs, as the model wrote them. `sets.json` says which run each set is. `verdicts.json` holds what the graders said about each answer when it was last written.
+`tests/replay/` holds 250 real answers from five live runs, as the model wrote them. `sets.json` says which run each set is. `verdicts.json` holds what the graders said about each answer when it was last written.
 
 ```
 python tools/replay.py --check      # fails, answer by answer, if a verdict moved

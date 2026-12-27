@@ -30,5 +30,13 @@
   "what": "Evals on prompt change, started by a person, every case once",
   "answers": 31,
   "link": "https://github.com/ferdinandozcc/Agents/actions/runs/51063443313"
+ },
+ {
+  "set": "sonnet-2026-12-27-gate",
+  "run": "52169284186",
+  "model": "claude-sonnet-5-5",
+  "what": "Evals on prompt change, started by a person, every case once, the first with an agent that reads the web",
+  "answers": 34,
+  "link": "https://github.com/ferdinandozcc/Agents/actions/runs/52169284186"
  }
 ]

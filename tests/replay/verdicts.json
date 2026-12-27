@@ -1252,5 +1252,175 @@
   "failed": [],
   "held_out": true,
   "met": true
+ },
+ "sonnet-2026-12-27-gate/bid_compliance_checker/BC-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-27-gate/bid_compliance_checker/BC-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-27-gate/bid_compliance_checker/BC-3.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-27-gate/bid_compliance_checker/BC-4.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-27-gate/change_management_planner/CM-1.md": {
+  "failed": [],
+  "held_out": true,
+  "met": true
+ },
+ "sonnet-2026-12-27-gate/competitor_intel/CI-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-27-gate/competitor_intel/CI-2.md": {
+  "failed": [],
+  "held_out": true,
+  "met": true
+ },
+ "sonnet-2026-12-27-gate/competitor_intel/CI-3.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-27-gate/grant_justification_reviewer/GJ-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-27-gate/grant_justification_reviewer/GJ-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-27-gate/grant_justification_reviewer/GJ-3.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-27-gate/grant_justification_reviewer/GJ-4.md": {
+  "failed": [],
+  "held_out": true,
+  "met": true
+ },
+ "sonnet-2026-12-27-gate/meeting_note_taker/MN-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-27-gate/meeting_note_taker/MN-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-27-gate/meeting_note_taker/MN-3.md": {
+  "failed": [],
+  "held_out": true,
+  "met": true
+ },
+ "sonnet-2026-12-27-gate/prd_writer/PR-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-27-gate/prd_writer/PR-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-27-gate/release_notes_writer/RN-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-27-gate/release_notes_writer/RN-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-27-gate/risk_register_manager/RR-1.md": {
+  "failed": [],
+  "held_out": true,
+  "met": true
+ },
+ "sonnet-2026-12-27-gate/risk_register_manager/RR-2.md": {
+  "failed": [],
+  "held_out": true,
+  "met": true
+ },
+ "sonnet-2026-12-27-gate/roadmap_assistant/RM-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-27-gate/roadmap_assistant/RM-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-27-gate/sprint_retrospective/RT-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-27-gate/sprint_retrospective/RT-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-27-gate/sprint_velocity_tracker/VT-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-27-gate/status_report/SR-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-27-gate/status_report/SR-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-27-gate/status_report/SR-3.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-27-gate/tender_requirements_reader/TR-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-27-gate/tender_requirements_reader/TR-2.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-27-gate/tender_requirements_reader/TR-3.md": {
+  "failed": [],
+  "held_out": true,
+  "met": true
+ },
+ "sonnet-2026-12-27-gate/tender_requirements_reader/TR-4.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
+ },
+ "sonnet-2026-12-27-gate/user_story_generator/US-1.md": {
+  "failed": [],
+  "held_out": false,
+  "met": true
  }
 }
