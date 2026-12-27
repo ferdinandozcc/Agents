@@ -339,3 +339,71 @@ def test_the_live_trial_runs_this_chain_too_and_says_what_it_made(world, tmp_pat
     assert result["status"] == "done" and (tmp_path / "out" / "run-1" / "birch.md").exists()
     words = T.summary([result])
     assert words.startswith("# Chain, live: 1 of 1 runs finished") and "12 facts, 4 versions" in words and "The weekly chain" in words
+
+
+# ------------------------------------------------------------------ after reading the first two live runs (26 Dec)
+#
+# Both runs finished with every check passed and every figure right. A person reading the eight files found two things
+# no check looked for: a line telling the reader that blockers and risks were "TBC", in six of the eight, and a
+# status colour nobody had computed, which the two runs gave differently for the same market.
+
+LIVE = {(run, a): (ROOT / "tests" / "chains" / f"weekly-live-{run}-{a}.md").read_text(encoding="utf-8")
+        for run in ("51863273478", "51864735603") for a in ("alder", "birch", "cedar", "group")}
+
+
+def verdict(run, audience):
+    week, facts = P.compute(CSV)
+    name = "group" if audience == "group" else audience.capitalize()
+    others = [] if name == "group" else [m for m in ("Alder", "Birch", "Cedar") if m != name]
+    return P.check(LIVE[run, audience], name, P.given_to(name, facts), others, [f.id for f in facts], week)
+
+
+def test_the_real_answers_of_both_live_runs_have_every_figure_right_and_seven_of_eight_are_refused_today():
+    reasons = {key: verdict(*key)[1] for key in LIVE}
+    assert [k for k, why in reasons.items() if not why] == [("51863273478", "group")]         # the one file fit to send
+    pending = [k for k, why in reasons.items() if "still to be confirmed" in why]
+    rated = [k for k, why in reasons.items() if "status rating" in why]
+    assert len(pending) + len(rated) == 7 and ("51864735603", "group") in rated
+    # nothing else was wrong with them: take those lines out and every one passes, figures and all
+    import json
+    for (run, audience), answer in LIVE.items():
+        obj = json.loads(answer[answer.index("{"):answer.rindex("}") + 1])
+        obj["lines"] = [ln for ln in obj["lines"] if not (P.PENDING.search(ln["text"]) or P.RATING.search(ln["text"]))]
+        week, facts = P.compute(CSV)
+        name = "group" if audience == "group" else audience.capitalize()
+        others = [] if name == "group" else [m for m in ("Alder", "Birch", "Cedar") if m != name]
+        v, why = P.check(json.dumps(obj), name, P.given_to(name, facts), others, [f.id for f in facts], week)
+        assert why == "" and len(v.cited) >= 6, (run, audience, why)
+
+
+def test_the_two_runs_rated_the_same_market_differently_from_the_same_figures():
+    """Why a rating is refused and not merely discouraged: it is a decision, and here a model made it twice."""
+    first, second = LIVE["51863273478", "birch"], LIVE["51864735603", "birch"]
+    assert "amber" in first and "amber" not in second and "Overall status" in second
+
+
+@pytest.mark.parametrize("line, why", [
+    ("Blockers, decisions needed, risks and upcoming milestones are TBC.", "still to be confirmed"),
+    ("Risk owners are to be confirmed.", "still to be confirmed"),
+    ("Milestones were not provided.", "still to be confirmed"),
+    ("Overall status for Alder is green.", "status rating"),
+    ("Overall status is amber (at risk) because orders fell.", "status rating"),
+    ("RAG: 🟢", "status rating"),
+    ("The week is rated amber.", "status rating"),
+])
+def test_a_line_that_rates_the_week_or_says_something_is_pending_is_refused(world, line, why):
+    res = chain(world, Alder=with_line("Alder", 4, text=line))
+    assert res.status == "stopped" and why in res.reason and page(world, "Alder") is None
+
+
+@pytest.mark.parametrize("line", ["Green tea sales are not a metric here.", "Orders held up while refunds stayed in the red zone of last year.",
+                                  "Nothing needs a decision this week.", "The team confirmed the figures."])
+def test_ordinary_words_are_not_read_as_a_rating_or_as_pending(world, line):
+    res = chain(world, Alder=with_line("Alder", 4, text=line))
+    assert res.status == "done", res.reason
+
+
+def test_the_writer_is_told_to_leave_out_what_the_facts_do_not_cover(world):
+    chain(world)
+    task = task_of(world, "Alder")
+    assert "This report covers these figures and nothing else" in task and "a person rates the week" in task

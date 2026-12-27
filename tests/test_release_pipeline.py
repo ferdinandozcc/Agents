@@ -566,3 +566,20 @@ def test_a_line_that_names_a_story_that_did_not_ship_is_not_handed_to_the_notes_
     task = task if isinstance(task, str) else "".join(b.get("text", "") for b in task)
     material = task.split("The stories of this release:\n<<<\n", 1)[1].split("\n>>>", 1)[0]
     assert "US-3" not in material and "support role" not in material and "US-1 keeps carts for 30 days." in material
+
+
+# ------------------------------------------------------------------ the first live run in the new form (run 51864723632)
+
+def test_the_real_answers_of_the_first_run_in_the_new_form_give_the_file_that_run_gave(world):
+    """The first live run after the writers were asked for fields finished, and a person read its file: five notes, no
+    label, no id, nothing addressed to the editor. Its real stories and notes go through the chain again here and
+    have to give that file, byte for byte, so a later change to the layout or the checks shows up against real text."""
+    live = {k: (ROOT / "tests" / "chains" / f"release-live-51864723632-{k}.md").read_text(encoding="utf-8")
+            for k in ("stories", "notes", "readers-file")}
+    (world.ws / "prd.md").write_text((ROOT / "product" / "release_pipeline" / "example" / "prd.md").read_text(encoding="utf-8"))
+    res = chain(world, stories=live["stories"], notes=live["notes"], shipped=["all-but-last"], version="2.4")
+    assert (res.status, res.reason) == ("done", "") and len(res.notes) == 5 and res.unmentioned == []
+    page = (world.ws / "release" / "notes.md").read_text()
+    assert page == live["readers-file"] and clean(page)
+    trace = (world.ws / "release" / "trace.md").read_text()
+    assert trace.count("\n- ") >= 4 and "Please confirm that the 30 days" in trace and "30 days are counted" not in page

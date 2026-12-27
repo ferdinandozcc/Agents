@@ -15,6 +15,8 @@ here, another market's number there. This chain keeps them the same:
 * every figure in a line must be in the facts that line names, exactly as computed. A line that names none states none
 * a version can't use a fact it was not given, or name another market. In the group's version a line is about one market
 * code lays out each reader's file from the sentences alone, reads it back, and refuses it if an id is in it
+* a line that rates the week (green, amber, red) or tells the reader something is "TBC" is refused: nobody computed a
+  rating, and what is missing is the editor's to know
 * the biggest change an audience was given and did not mention is listed for the person who approves
 * one spend cap covers every version
 * each version leaves the workspace only through shared/delivery.py, after a person approves that exact file
@@ -180,7 +182,10 @@ def task(audience: str, week: str, given: list[Fact], others: list[str]) -> str:
         "empty facts list. The text fields hold plain sentences: no Markdown, and never a fact id. "
         + (f"Don't mention any other market ({', '.join(others)}). " if others
            else "Each line is about one market, named in it, or about the group as a whole. ")
-        + "Anything you want the editor to know goes in editor_notes, never in a text field."
+        + "This report covers these figures and nothing else. Your usual sections on blockers, decisions, risks and "
+        "milestones have no material here: leave them out, and don't write that something is to be confirmed. Don't give "
+        "a status rating or a colour, because a person rates the week. "
+        "Anything you want the editor to know goes in editor_notes, never in a text field."
     )
 
 
@@ -194,6 +199,15 @@ class Version:
     @property
     def cited(self) -> list[str]:
         return list(dict.fromkeys(i for _, ids in self.lines for i in ids))
+
+
+# Two things the first live runs put into reader files, found by a person reading them. Each run passed every check.
+# "Blockers, decisions and risks are TBC": the writer's usual report has those sections, the facts had nothing for
+# them, and it said so to the reader. That is a note for the editor. And "Overall status is amber": a rating nobody
+# computed. One run rated Birch amber and the next left it open, from the same figures.
+PENDING = re.compile(r"\bTB[CDA]\b|\bto be (?:confirmed|determined|decided|announced)\b|\bnot (?:yet )?(?:available|provided|supplied)\b", re.I)
+RATING = re.compile(r"\bRAG\b|[🟢🟡🟠🔴]|\bstatus\b[^.;]*\b(?:green|amber|red|yellow)\b|\b(?:green|amber|red|yellow)\b[^.;]*\bstatus\b"
+                    r"|\b(?:rated|rating|flagged) (?:as )?(?:green|amber|red|yellow)\b", re.I)
 
 
 def _names(market: str, text: str) -> bool:
@@ -241,6 +255,11 @@ def check(answer: str, audience: str, given: list[Fact], others: list[str], know
     if tokens.invented(v.headline, week):
         return v, "the headline states a figure, and a figure goes in a line with its fact"
     markets = sorted({f.market for f in given if f.market != GROUP})
+    for text in [v.headline, *[t for t, _ in v.lines]]:
+        if PENDING.search(text):
+            return v, f"a line tells the reader something is still to be confirmed, and that is for the editor: {text[:120]}"
+        if RATING.search(text):
+            return v, f"a line gives a status rating, and no rating was computed: {text[:120]}"
     for text, ids in v.lines:
         mine = [by_id[i] for i in ids]
         wrong = tokens.invented(text, "\n".join([week, *[f.line() for f in mine]]))

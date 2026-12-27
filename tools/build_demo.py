@@ -202,6 +202,8 @@ def chains(c: dict) -> tuple[str, dict]:
     for fault in c["faults"]:
         _require(fault["where"] in c["places"] and fault["found"] in c["found"], f"chain fault of run {fault['run']} has an undefined place or finder")
         _require(any(fault["run"] in name for name in kept), f"run {fault['run']} has no kept answer in tests/chains/")
+    for run in c["read_clean"]:
+        _require(any(run in name for name in kept), f"run {run} is listed as read and has no kept answer in tests/chains/")
     rows = "".join(
         f'<tr><td>{html.escape(x["date"][8:] + " Dec")}</td><td>{html.escape(x["what"])}</td>'
         f'<td>{html.escape(c["places"][x["where"]])}</td><td>{html.escape(c["found"][x["found"]])}</td></tr>' for x in c["faults"])
@@ -209,7 +211,7 @@ def chains(c: dict) -> tuple[str, dict]:
              f'<tbody>{rows}</tbody></table>')
     by_person = sum(1 for x in c["faults"] if x["found"] == "person")
     return table, {"chain_faults": len(c["faults"]), "chain_by_person": by_person, "chain_by_check": len(c["faults"]) - by_person,
-                   "chain_in_model": sum(1 for x in c["faults"] if x["where"] == "model"), "chain_unread": len(c["finished_unread"])}
+                   "chain_in_model": sum(1 for x in c["faults"] if x["where"] == "model"), "chain_unread": len(c["finished_unread"]), "chain_clean": len(c["read_clean"])}
 
 
 def render() -> str:
