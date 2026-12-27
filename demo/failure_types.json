@@ -222,12 +222,25 @@
         "where": "handed",
         "found": "check",
         "what": "A closing line about a story that had not shipped was still in what the notes writer would get"
+      },
+      {
+        "date": "2026-12-26",
+        "run": "51863273478",
+        "where": "model",
+        "found": "person",
+        "what": "Every figure was right. Three of the four reader files told the reader that blockers, risks and milestones were TBC, and two gave a status colour nobody had computed"
+      },
+      {
+        "date": "2026-12-26",
+        "run": "51864735603",
+        "where": "model",
+        "found": "person",
+        "what": "The same again, and one market got a different status from the run before on the same figures"
       }
     ],
-    "finished_unread": [
-      "51863273478",
-      "51864723632",
-      "51864735603"
-    ]
+    "read_clean": [
+      "51864723632"
+    ],
+    "finished_unread": []
   }
 }
