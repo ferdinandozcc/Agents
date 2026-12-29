@@ -1,5 +1,5 @@
-anthropic>=2.23.0
-python-dotenv>=1.2.4
+anthropic>=2.25.0
+python-dotenv>=1.2.5
 httpx>=0.29.0
 beautifulsoup4>=4.15.0
 pydantic>=2.14.4
