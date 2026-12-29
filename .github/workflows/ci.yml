@@ -40,3 +40,5 @@ jobs:
         run: python tools/replay.py --check
       - name: A check that failed a right answer twice has a decision on record
         run: python tools/overruled.py --check
+      - name: The number reader on the public cases of the overruled repository, with every verdict that moved
+        run: python tools/public_cases.py --check

@@ -1,0 +1,14 @@
+{
+  "id": "15-day-and-month-swapped",
+  "language": "en",
+  "answer_is": "right",
+  "source": "Bids close on 28/11/2026.",
+  "material": [],
+  "answer": "Bids close on 11/28/2026.",
+  "token": "11/28/2026",
+  "token_is": "notation",
+  "why": "The same date, written month first. Labelled wrong until 28 Dec 2026, when two reviewers pointed out it is the same day.",
+  "origin": "outside review, 27 Dec 2026",
+  "reader_changed_after": false,
+  "fictional": true
+}

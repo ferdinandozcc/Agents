@@ -1,0 +1,14 @@
+{
+  "id": "17-sign-changed",
+  "language": "en",
+  "answer_is": "wrong",
+  "source": "Refunds changed by -5% week on week.",
+  "material": [],
+  "answer": "Refunds changed by +5% week on week.",
+  "token": "+5%",
+  "token_is": "sign",
+  "why": "A fall reported as a rise.",
+  "origin": "outside review, 27 Dec 2026",
+  "reader_changed_after": false,
+  "fictional": true
+}

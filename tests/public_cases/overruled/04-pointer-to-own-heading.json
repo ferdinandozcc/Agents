@@ -1,0 +1,14 @@
+{
+  "id": "04-pointer-to-own-heading",
+  "language": "en",
+  "answer_is": "right",
+  "source": "The vendor change needs approval this week. A late approval delays the launch.",
+  "material": [],
+  "answer": "## Key Decisions Needed\n1. Approve the vendor change.\n\n## Risks\n- The launch slips if the vendor change waits (decision 1).",
+  "token": "1",
+  "token_is": "pointer",
+  "why": "The 1 points at the first item under the answer's own heading.",
+  "origin": "record, 22 Dec 2026",
+  "reader_changed_after": true,
+  "fictional": true
+}

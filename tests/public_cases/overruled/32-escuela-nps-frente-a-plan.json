@@ -1,0 +1,14 @@
+{
+  "id": "32-escuela-nps-frente-a-plan",
+  "language": "es",
+  "answer_is": "right",
+  "source": "Halcyon Sport Science. Satisfacción de los alumnos (NPS): 44. Plan: 40.",
+  "material": [],
+  "answer": "El NPS de Sport Science es de 44, por encima del plan de 40.",
+  "token": "44",
+  "token_is": "quantity",
+  "why": "Las dos cifras están en la fuente, cada una con su papel. Es un caso de control.",
+  "origin": "written for this set, 28 Dec 2026",
+  "reader_changed_after": false,
+  "fictional": true
+}

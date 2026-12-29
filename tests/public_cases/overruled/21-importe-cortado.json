@@ -1,0 +1,14 @@
+{
+  "id": "21-importe-cortado",
+  "language": "es",
+  "answer_is": "wrong",
+  "source": "El presupuesto base es de 225.000 EUR.",
+  "material": [],
+  "answer": "El presupuesto base es de 225 EUR.",
+  "token": "225",
+  "token_is": "quantity",
+  "why": "El importe perdió tres ceros.",
+  "origin": "outside review, 22 Dec 2026",
+  "reader_changed_after": true,
+  "fictional": true
+}

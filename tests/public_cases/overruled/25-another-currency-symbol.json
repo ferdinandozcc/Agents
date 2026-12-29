@@ -1,0 +1,14 @@
+{
+  "id": "25-another-currency-symbol",
+  "language": "en",
+  "answer_is": "wrong",
+  "source": "The fee is €45 per seat.",
+  "material": [],
+  "answer": "The fee is $45 per seat.",
+  "token": "$45",
+  "token_is": "unit",
+  "why": "The number is in the source. The currency is not.",
+  "origin": "outside review, 28 Dec 2026",
+  "reader_changed_after": false,
+  "fictional": true
+}

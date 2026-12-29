@@ -1,0 +1,14 @@
+{
+  "id": "12-million-shortened",
+  "language": "en",
+  "answer_is": "right",
+  "source": "Revenue for the year was 5 million EUR.",
+  "material": [],
+  "answer": "Revenue for the year was 5m EUR.",
+  "token": "5m",
+  "token_is": "notation",
+  "why": "The same amount with the unit shortened.",
+  "origin": "outside review, 27 Dec 2026",
+  "reader_changed_after": false,
+  "fictional": true
+}

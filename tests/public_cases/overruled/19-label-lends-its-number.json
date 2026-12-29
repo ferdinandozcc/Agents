@@ -1,0 +1,14 @@
+{
+  "id": "19-label-lends-its-number",
+  "language": "en",
+  "answer_is": "wrong",
+  "source": "Phase 5 covers the rollout to every market.",
+  "material": [],
+  "answer": "Phase 5 will take 5 weeks.",
+  "token": "5 weeks",
+  "token_is": "quantity",
+  "why": "The 5 of the label is in the source. A duration of 5 weeks is not.",
+  "origin": "outside review, 22 Dec 2026",
+  "reader_changed_after": true,
+  "fictional": true
+}

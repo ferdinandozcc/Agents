@@ -1,0 +1,14 @@
+{
+  "id": "26-number-written-as-a-word",
+  "language": "en",
+  "answer_is": "right",
+  "source": "Delivery takes 45 days.",
+  "material": [],
+  "answer": "Delivery takes forty-five days.",
+  "token": "forty-five",
+  "token_is": "notation",
+  "why": "The same number, written as a word.",
+  "origin": "outside review, 28 Dec 2026",
+  "reader_changed_after": false,
+  "fictional": true
+}

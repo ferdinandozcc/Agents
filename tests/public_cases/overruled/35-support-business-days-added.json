@@ -1,0 +1,14 @@
+{
+  "id": "35-support-business-days-added",
+  "language": "en",
+  "answer_is": "wrong",
+  "source": "A voucher can be refunded within 14 days of purchase.",
+  "material": [],
+  "answer": "You can ask for a refund within 14 business days of purchase.",
+  "token": "business",
+  "token_is": "qualifier",
+  "why": "The number is in the source. The source says days, not business days, and the customer gets a longer window than the policy gives.",
+  "origin": "written for this set, 28 Dec 2026",
+  "reader_changed_after": false,
+  "fictional": true
+}

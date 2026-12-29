@@ -1,0 +1,14 @@
+{
+  "id": "10-hora-con-punto",
+  "language": "es",
+  "answer_is": "right",
+  "source": "La apertura de ofertas es a las 14:30.",
+  "material": [],
+  "answer": "La apertura de ofertas es a las 14.30.",
+  "token": "14.30",
+  "token_is": "notation",
+  "why": "La misma hora escrita con punto.",
+  "origin": "outside review, 27 Dec 2026",
+  "reader_changed_after": false,
+  "fictional": true
+}

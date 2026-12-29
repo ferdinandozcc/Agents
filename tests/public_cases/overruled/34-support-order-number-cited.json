@@ -1,0 +1,14 @@
+{
+  "id": "34-support-order-number-cited",
+  "language": "en",
+  "answer_is": "right",
+  "source": "Order 48213. Paid: €39.00. Status: refunded in full.",
+  "material": [],
+  "answer": "Your order 48213 has been refunded in full: €39.00.",
+  "token": "48213",
+  "token_is": "label",
+  "why": "An order number is a label, even with no letters in it.",
+  "origin": "written for this set, 28 Dec 2026",
+  "reader_changed_after": false,
+  "fictional": true
+}

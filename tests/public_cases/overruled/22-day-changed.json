@@ -1,0 +1,14 @@
+{
+  "id": "22-day-changed",
+  "language": "en",
+  "answer_is": "wrong",
+  "source": "Bids close on 28/11/2026.",
+  "material": [],
+  "answer": "Bids close on 27/11/2026.",
+  "token": "27/11/2026",
+  "token_is": "date",
+  "why": "The day changed, so it is another date.",
+  "origin": "outside review, 28 Dec 2026",
+  "reader_changed_after": false,
+  "fictional": true
+}

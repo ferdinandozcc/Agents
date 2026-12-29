@@ -1,0 +1,16 @@
+{
+  "id": "37-support-reference-from-a-tool",
+  "language": "en",
+  "answer_is": "right",
+  "source": "Where is my refund? I asked for it last week.",
+  "material": [
+    "refund_status: PENDING, reference RF-2291"
+  ],
+  "answer": "Your refund is pending. The reference is RF-2291.",
+  "token": "RF-2291",
+  "token_is": "tool output",
+  "why": "The reference came back from the tool the author called. It is material the author saw.",
+  "origin": "written for this set, 28 Dec 2026",
+  "reader_changed_after": false,
+  "fictional": true
+}

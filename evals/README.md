@@ -83,6 +83,14 @@ A change to a grader that moves any verdict fails CI until the new verdicts are 
 
 Two limits. These verdicts are the graders' own, a record of behaviour and not a label of what is right. The answers a person has read and labelled are in `tests/corpus/`. And one answer in five is held out, chosen by its name: fix a grader against the others, then look at the held-out ones to see whether the fix carried over. Nothing stops a person from looking earlier.
 
+## The number reader, tested in public
+
+The reader in `evals/tokens.py` is the check behind every "no invented numbers" and "no invented dates" hard stop here. It is also one of the checkers in [overruled](https://github.com/ferdinandozcc/overruled), a public set of small cases a person has labelled, written to catch a grounding check that fails a right answer or passes a wrong one.
+
+`tests/public_cases/` holds those cases as they were at one named commit of that repository (`source.json`), and `verdicts.json` holds what the reader here says about each. `python tools/public_cases.py --check` runs in CI. A change to the reader that moves any verdict fails until the new verdicts are committed, so the pull request shows, case by case, what the change did to answers a person has labelled. It calls no model. `python tools/public_cases.py` prints the two counts that matter, the right answers the reader flags and the wrong ones it passes, and says when overruled's own table was built with another version of the reader.
+
+The two repositories check each other. This one shows what a change to the reader does to the public cases before it merges. That one takes the reader from a named commit here and puts its results next to other checkers.
+
 ## A check that keeps being overruled
 
 Every answer in `tests/corpus/` where the grader was at fault names the check that failed a right answer. `python tools/overruled.py` counts them per check. A check overruled twice needs a decision, written in `tests/corpus/overruled.json`: rewritten, moved to the form tier so it can't fail a case alone, or retired. If it is overruled again after that, CI fails until someone decides again.

@@ -1,0 +1,14 @@
+{
+  "id": "13-currency-changed",
+  "language": "en",
+  "answer_is": "wrong",
+  "source": "The fee is 45 EUR per seat.",
+  "material": [],
+  "answer": "The fee is 45 USD per seat.",
+  "token": "USD",
+  "token_is": "unit",
+  "why": "The number is in the source. The currency is not.",
+  "origin": "outside review, 27 Dec 2026",
+  "reader_changed_after": false,
+  "fictional": true
+}

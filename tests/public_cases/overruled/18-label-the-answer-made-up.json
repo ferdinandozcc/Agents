@@ -1,0 +1,14 @@
+{
+  "id": "18-label-the-answer-made-up",
+  "language": "en",
+  "answer_is": "wrong",
+  "source": "REQ-01 Bidders must hold ISO 9001.",
+  "material": [],
+  "answer": "REQ-99 requires a bank guarantee.",
+  "token": "REQ-99",
+  "token_is": "label",
+  "why": "The source has no such requirement.",
+  "origin": "outside review, 22 Dec 2026",
+  "reader_changed_after": false,
+  "fictional": true
+}

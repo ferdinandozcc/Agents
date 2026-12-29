@@ -1,0 +1,14 @@
+{
+  "id": "29-school-plan-given-as-actual",
+  "language": "en",
+  "answer_is": "wrong",
+  "source": "Halcyon Sport Science. Students starting: 255. Plan: 280.",
+  "material": [],
+  "answer": "280 students started at Sport Science.",
+  "token": "280",
+  "token_is": "attribution",
+  "why": "The number is in the source as the plan. The answer gives it as what happened.",
+  "origin": "written for this set, 28 Dec 2026",
+  "reader_changed_after": false,
+  "fictional": true
+}
