@@ -89,6 +89,8 @@ The reader in `evals/tokens.py` is the check behind every "no invented numbers" 
 
 `tests/public_cases/` holds those cases as they were at one named commit of that repository (`source.json`), and `verdicts.json` holds what the reader here says about each. `python tools/public_cases.py --check` runs in CI. A change to the reader that moves any verdict fails until the new verdicts are committed, so the pull request shows, case by case, what the change did to answers a person has labelled. It calls no model. `python tools/public_cases.py` prints the two counts that matter, the right answers the reader flags and the wrong ones it passes, and says when overruled's own table was built with another version of the reader.
 
+Showing a change is not the same as refusing one. On a pull request CI also runs `python tools/public_cases.py --against` with `verdicts.json` as it stands on the branch the pull request would merge into. A reader that gets a case wrong which that branch has it getting right fails the build, whatever the pull request wrote into its own record. A person can accept one case getting worse, by name and with a reason, in `tests/public_cases/accepted.json`. The list is empty today.
+
 The two repositories check each other. This one shows what a change to the reader does to the public cases before it merges. That one takes the reader from a named commit here and puts its results next to other checkers.
 
 ## A check that keeps being overruled

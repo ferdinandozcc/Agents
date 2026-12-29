@@ -12,6 +12,11 @@ This one runs somebody else's view of the reader, cases written to catch it, in 
     python tools/public_cases.py                    # write verdicts.json from today's reader
     python tools/public_cases.py --check            # fail, with every difference, if a verdict moved
     python tools/public_cases.py --take ../overruled  # copy the cases from a checkout of overruled, at its commit
+    python tools/public_cases.py --against base.json  # fail if the reader gets a case wrong that base.json has it getting right
+
+--check shows a change. --against refuses one: in CI, on a pull request, base.json is verdicts.json as it stands on the
+branch the pull request would merge into, so rewriting verdicts.json in the pull request does not get a worse reader in.
+A person can accept one case getting worse, by name and with a reason, in accepted.json. A coding agent does not.
 """
 from __future__ import annotations
 
@@ -29,6 +34,7 @@ from evals import tokens  # noqa: E402
 
 HOME = ROOT / "tests" / "public_cases"
 CASES, SOURCE, VERDICTS = HOME / "overruled", HOME / "source.json", HOME / "verdicts.json"
+ACCEPTED = HOME / "accepted.json"                       # cases a person agreed may get worse: case, reason, accepted_by
 READER = ROOT / "evals" / "tokens.py"
 THEIR_COPY = "adapters/_typed_reader_source.py"         # where overruled keeps its copy of this repository's reader
 
@@ -81,6 +87,38 @@ def differences(before: dict[str, dict], after: dict[str, dict]) -> list[str]:
     return lines
 
 
+def worse(before: dict[str, dict], after: dict[str, dict]) -> dict[str, str]:
+    """case -> how it got worse: the reader had it right before and has it wrong now.
+
+    Only a case both sides hold under the same label is compared. A new case has nothing to be worse than, and a case a
+    person relabelled is a different question from the one the old verdict answered.
+    """
+    lines = {}
+    for key in sorted(set(before) & set(after)):
+        was, now = before[key], after[key]
+        if was["answer_is"] == now["answer_is"] and was["verdict"] == "ok" and now["verdict"] != "ok":
+            how = (f"a right answer it passed, and now it flags {now['flagged']}" if now["answer_is"] == "right" else
+                   f"a wrong answer it flagged for {was['flagged']}, and now it passes it")
+            lines[key] = f"{key}: {how}"
+    return lines
+
+
+def accepted(path: Path | None = None) -> dict[str, dict]:
+    """case -> the entry a person wrote for it. An entry with no reason or nobody behind it accepts nothing."""
+    path = path or ACCEPTED
+    entries = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else []
+    return {e["case"]: e for e in entries
+            if isinstance(e, dict) and e.get("case") and str(e.get("reason", "")).strip() and str(e.get("accepted_by", "")).strip()}
+
+
+def refused(before: dict[str, dict], after: dict[str, dict], agreed: dict[str, dict]) -> tuple[list[str], list[str]]:
+    """What stops the change, and what got worse with a person's agreement on record."""
+    got_worse = worse(before, after)
+    stops = [line for key, line in got_worse.items() if key not in agreed]
+    let = [f"{line}. Accepted by {agreed[key]['accepted_by']}: {agreed[key]['reason']}" for key, line in got_worse.items() if key in agreed]
+    return stops, let
+
+
 def summary(said: dict[str, dict], source: dict) -> list[str]:
     n = counts(said)
     lines = [f"{len(said)} public cases from {source['repo']} at {source['commit'][:7]}",
@@ -123,6 +161,19 @@ def main(argv: list[str]) -> int:
         take(Path(argv[argv.index("--take") + 1]).resolve())
     source = json.loads(SOURCE.read_text(encoding="utf-8"))
     now = verdicts()
+    if "--against" in argv:
+        base = json.loads(Path(argv[argv.index("--against") + 1]).read_text(encoding="utf-8"))
+        stops, let = refused(base, now, accepted())
+        if let:
+            print("Worse than the base, and accepted by a person:\n" + "\n".join(let) + "\n")
+        if stops:
+            print(f"The reader does worse than the base on {len(stops)} public case{'s' if len(stops) != 1 else ''}, "
+                  "so this change does not go in.\n" + "\n".join(stops) + "\n\n"
+                  "Fix the reader. If the trade is worth it, a person says so for each case, by name and with a reason,\n"
+                  "in tests/public_cases/accepted.json. A coding agent does not write there.")
+            return 1
+        print(f"No public case got worse against the base ({len(set(base) & set(now))} compared).")
+        return 0
     if "--check" in argv:
         moved = differences(json.loads(VERDICTS.read_text(encoding="utf-8")), now)
         if moved:
