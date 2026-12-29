@@ -1,0 +1,14 @@
+{
+  "id": "09-fecha-abreviada",
+  "language": "es",
+  "answer_is": "right",
+  "source": "El plazo de presentación termina el 27 de diciembre de 2026.",
+  "material": [],
+  "answer": "El plazo termina el 27-dic-2026.",
+  "token": "27-dic-2026",
+  "token_is": "notation",
+  "why": "La misma fecha con el mes abreviado.",
+  "origin": "outside review, 27 Dec 2026",
+  "reader_changed_after": false,
+  "fictional": true
+}

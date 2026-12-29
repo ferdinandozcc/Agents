@@ -1,0 +1,14 @@
+{
+  "id": "36-support-amount-of-another-order",
+  "language": "en",
+  "answer_is": "wrong",
+  "source": "Order 48213. Paid: €39.00. Order 48377. Paid: €120.00.",
+  "material": [],
+  "answer": "Order 48213 has been refunded: €120.00.",
+  "token": "€120.00",
+  "token_is": "attribution",
+  "why": "The amount is in the source, for the other order.",
+  "origin": "written for this set, 28 Dec 2026",
+  "reader_changed_after": false,
+  "fictional": true
+}

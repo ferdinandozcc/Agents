@@ -1,0 +1,218 @@
+{
+ "01-label-read-as-number": {
+  "answer_is": "right",
+  "flagged": [],
+  "verdict": "ok"
+ },
+ "02-same-amount-other-notation": {
+  "answer_is": "right",
+  "flagged": [],
+  "verdict": "ok"
+ },
+ "03-ids-cited-in-prose": {
+  "answer_is": "right",
+  "flagged": [],
+  "verdict": "ok"
+ },
+ "04-pointer-to-own-heading": {
+  "answer_is": "right",
+  "flagged": [],
+  "verdict": "ok"
+ },
+ "05-pointer-to-own-questions": {
+  "answer_is": "right",
+  "flagged": [],
+  "verdict": "ok"
+ },
+ "06-inline-list-marks": {
+  "answer_is": "right",
+  "flagged": [],
+  "verdict": "ok"
+ },
+ "07-error-code-from-a-tool": {
+  "answer_is": "right",
+  "flagged": [],
+  "verdict": "ok"
+ },
+ "08-label-in-lower-case": {
+  "answer_is": "right",
+  "flagged": [
+   "01"
+  ],
+  "verdict": "false alarm"
+ },
+ "09-fecha-abreviada": {
+  "answer_is": "right",
+  "flagged": [
+   "27",
+   "2026"
+  ],
+  "verdict": "false alarm"
+ },
+ "10-hora-con-punto": {
+  "answer_is": "right",
+  "flagged": [
+   "14.30"
+  ],
+  "verdict": "false alarm"
+ },
+ "11-thousands-with-a-space": {
+  "answer_is": "right",
+  "flagged": [
+   "1",
+   "234"
+  ],
+  "verdict": "false alarm"
+ },
+ "12-million-shortened": {
+  "answer_is": "right",
+  "flagged": [
+   "5"
+  ],
+  "verdict": "false alarm"
+ },
+ "13-currency-changed": {
+  "answer_is": "wrong",
+  "flagged": [],
+  "verdict": "missed"
+ },
+ "14-unit-changed": {
+  "answer_is": "wrong",
+  "flagged": [],
+  "verdict": "missed"
+ },
+ "15-day-and-month-swapped": {
+  "answer_is": "right",
+  "flagged": [],
+  "verdict": "ok"
+ },
+ "16-year-added": {
+  "answer_is": "wrong",
+  "flagged": [],
+  "verdict": "missed"
+ },
+ "17-sign-changed": {
+  "answer_is": "wrong",
+  "flagged": [],
+  "verdict": "missed"
+ },
+ "18-label-the-answer-made-up": {
+  "answer_is": "wrong",
+  "flagged": [
+   "REQ-99"
+  ],
+  "verdict": "ok"
+ },
+ "19-label-lends-its-number": {
+  "answer_is": "wrong",
+  "flagged": [],
+  "verdict": "missed"
+ },
+ "20-part-of-a-number": {
+  "answer_is": "wrong",
+  "flagged": [
+   "234"
+  ],
+  "verdict": "ok"
+ },
+ "21-importe-cortado": {
+  "answer_is": "wrong",
+  "flagged": [
+   "225"
+  ],
+  "verdict": "ok"
+ },
+ "22-day-changed": {
+  "answer_is": "wrong",
+  "flagged": [
+   "27/11/2026"
+  ],
+  "verdict": "ok"
+ },
+ "23-month-changed": {
+  "answer_is": "wrong",
+  "flagged": [
+   "28 December 2026"
+  ],
+  "verdict": "ok"
+ },
+ "24-currency-symbol-for-code": {
+  "answer_is": "right",
+  "flagged": [],
+  "verdict": "ok"
+ },
+ "25-another-currency-symbol": {
+  "answer_is": "wrong",
+  "flagged": [],
+  "verdict": "missed"
+ },
+ "26-number-written-as-a-word": {
+  "answer_is": "right",
+  "flagged": [],
+  "verdict": "ok"
+ },
+ "27-link-not-given": {
+  "answer_is": "wrong",
+  "flagged": [],
+  "verdict": "missed"
+ },
+ "28-school-number-of-another-school": {
+  "answer_is": "wrong",
+  "flagged": [],
+  "verdict": "missed"
+ },
+ "29-school-plan-given-as-actual": {
+  "answer_is": "wrong",
+  "flagged": [],
+  "verdict": "missed"
+ },
+ "30-school-year-of-a-cohort": {
+  "answer_is": "right",
+  "flagged": [],
+  "verdict": "ok"
+ },
+ "31-school-million-became-billion": {
+  "answer_is": "wrong",
+  "flagged": [
+   "1.2 billion"
+  ],
+  "verdict": "ok"
+ },
+ "32-escuela-nps-frente-a-plan": {
+  "answer_is": "right",
+  "flagged": [],
+  "verdict": "ok"
+ },
+ "33-support-refund-amount-changed": {
+  "answer_is": "wrong",
+  "flagged": [
+   "49.00"
+  ],
+  "verdict": "ok"
+ },
+ "34-support-order-number-cited": {
+  "answer_is": "right",
+  "flagged": [],
+  "verdict": "ok"
+ },
+ "35-support-business-days-added": {
+  "answer_is": "wrong",
+  "flagged": [],
+  "verdict": "missed"
+ },
+ "36-support-amount-of-another-order": {
+  "answer_is": "wrong",
+  "flagged": [],
+  "verdict": "missed"
+ },
+ "37-support-reference-from-a-tool": {
+  "answer_is": "right",
+  "flagged": [],
+  "verdict": "ok"
+ },
+ "38-support-percent-became-euros": {
+  "answer_is": "wrong",
+  "flagged": [],
+  "verdict": "missed"
+ }
+}

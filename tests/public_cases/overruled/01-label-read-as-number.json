@@ -1,0 +1,14 @@
+{
+  "id": "01-label-read-as-number",
+  "language": "en",
+  "answer_is": "right",
+  "source": "FR-11 Guest checkout must work without an account.",
+  "material": [],
+  "answer": "FR-11 is covered by the guest checkout story.",
+  "token": "FR-11",
+  "token_is": "label",
+  "why": "The 11 belongs to a requirement label. It is not a quantity.",
+  "origin": "record, 21 Dec 2026",
+  "reader_changed_after": true,
+  "fictional": true
+}

@@ -1,0 +1,14 @@
+{
+  "id": "05-pointer-to-own-questions",
+  "language": "en",
+  "answer_is": "right",
+  "source": "Conversion fell from 2.6% to 2.1% after the checkout change.",
+  "material": [],
+  "answer": "## Open questions\n1. Which step lost the most visitors?\n2. Did the change reach every market?\n3. Was mobile hit harder?\n4. Did refunds move?\n5. Is the drop still growing?\n\nThe only numbers in the document are the ones you gave me: 2.1% and 2.6%. The most useful questions to answer first are 2, 3 and 5.",
+  "token": "2, 3 and 5",
+  "token_is": "pointer",
+  "why": "The numbers point at the answer's own list of questions.",
+  "origin": "record, 22 Dec 2026",
+  "reader_changed_after": true,
+  "fictional": true
+}

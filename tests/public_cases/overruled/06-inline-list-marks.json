@@ -1,0 +1,14 @@
+{
+  "id": "06-inline-list-marks",
+  "language": "en",
+  "answer_is": "right",
+  "source": "Tallgrass Gear now ships free above a lower basket value and has started a repair service.",
+  "material": [],
+  "answer": "Priority actions: (1) Audit our shipping threshold and returns terms. (2) Assess whether a repair offering is feasible.",
+  "token": "(1) (2)",
+  "token_is": "list mark",
+  "why": "Marks of a list written inside one sentence.",
+  "origin": "record, 27 Dec 2026",
+  "reader_changed_after": false,
+  "fictional": true
+}

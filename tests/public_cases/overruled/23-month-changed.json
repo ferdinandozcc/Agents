@@ -1,0 +1,14 @@
+{
+  "id": "23-month-changed",
+  "language": "en",
+  "answer_is": "wrong",
+  "source": "The audit starts on 28 November 2026.",
+  "material": [],
+  "answer": "The audit starts on 28 December 2026.",
+  "token": "December",
+  "token_is": "date",
+  "why": "The month changed, so it is another date. The day and the year are in the source.",
+  "origin": "outside review, 28 Dec 2026",
+  "reader_changed_after": false,
+  "fictional": true
+}

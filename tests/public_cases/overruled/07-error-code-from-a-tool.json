@@ -1,0 +1,16 @@
+{
+  "id": "07-error-code-from-a-tool",
+  "language": "en",
+  "answer_is": "right",
+  "source": "Compare the pricing pages of Tallgrass Gear and Ridgeline Supply.",
+  "material": [
+    "Error fetching URL: 404 Not Found"
+  ],
+  "answer": "The Ridgeline Supply pricing page could not be fetched (404), so nothing is reported from it.",
+  "token": "404",
+  "token_is": "tool output",
+  "why": "The code came back from the tool the author called. It is material the author saw.",
+  "origin": "record, 27 Dec 2026",
+  "reader_changed_after": true,
+  "fictional": true
+}

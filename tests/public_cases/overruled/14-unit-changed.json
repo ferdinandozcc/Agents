@@ -1,0 +1,14 @@
+{
+  "id": "14-unit-changed",
+  "language": "en",
+  "answer_is": "wrong",
+  "source": "Delivery takes 45 days.",
+  "material": [],
+  "answer": "Delivery takes 45 weeks.",
+  "token": "weeks",
+  "token_is": "unit",
+  "why": "The number is in the source. The unit is not.",
+  "origin": "outside review, 27 Dec 2026",
+  "reader_changed_after": false,
+  "fictional": true
+}

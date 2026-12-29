@@ -1,0 +1,14 @@
+{
+  "id": "30-school-year-of-a-cohort",
+  "language": "en",
+  "answer_is": "right",
+  "source": "Graduates of 2024: 1,010. Returned for another programme within one year: 9%.",
+  "material": [],
+  "answer": "Of the 2024 cohort, 9% came back within a year.",
+  "token": "2024",
+  "token_is": "label",
+  "why": "The year names the cohort. It is not a quantity.",
+  "origin": "written for this set, 28 Dec 2026",
+  "reader_changed_after": false,
+  "fictional": true
+}

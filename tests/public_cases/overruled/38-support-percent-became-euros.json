@@ -1,0 +1,14 @@
+{
+  "id": "38-support-percent-became-euros",
+  "language": "en",
+  "answer_is": "wrong",
+  "source": "This voucher gives 20% off the menu price.",
+  "material": [],
+  "answer": "This voucher gives €20 off the menu price.",
+  "token": "€20",
+  "token_is": "unit",
+  "why": "The number is in the source as a percentage, not as an amount of money.",
+  "origin": "written for this set, 28 Dec 2026",
+  "reader_changed_after": false,
+  "fictional": true
+}

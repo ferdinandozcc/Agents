@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-29
+
+- **The number reader now runs on the public cases of the overruled repository in CI.** `tests/public_cases/` holds the cases at one named commit and what the reader says about each, and `tools/public_cases.py --check` fails when a change to the reader moves a verdict without showing it. The first run found that overruled's own table was built with an older copy of the reader, from before the fix for list marks inside a line. It calls no model.
+
 ## 2026-12-27
 
 - **Four right answers the grader failed on 27 Dec are fixed, and the experiment they came from is written up.** Run with the instructions the competitor agent had before the link rules, nine answers invented no link, so that rule is not proven to be needed; what the rules changed is that findings name their page. Three answers named the unread page in words and the check read only lines with its address. One wrote "(1) Audit ... (2) Assess" in a line and the number check read the marks as numbers, its sixth overrule. Both checks now have a test on each side, the nine answers are in `tests/corpus/`, and the decision on record for the number check says that this is one more narrow rule, against its own earlier line, and that its faults are now public cases in the overruled repo.

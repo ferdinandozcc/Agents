@@ -1,0 +1,14 @@
+{
+  "id": "11-thousands-with-a-space",
+  "language": "en",
+  "answer_is": "right",
+  "source": "The contract covers 1234 units.",
+  "material": [],
+  "answer": "The contract covers 1 234 units.",
+  "token": "1 234",
+  "token_is": "notation",
+  "why": "The same number with a space between thousands.",
+  "origin": "outside review, 27 Dec 2026",
+  "reader_changed_after": false,
+  "fictional": true
+}

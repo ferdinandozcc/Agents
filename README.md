@@ -133,6 +133,7 @@ python -m evals.run --live --only status_report   # live, one agent
 python -m evals.run --live --repeat 3             # every case three times, with pass^3
 python tools/header.py                            # rebuilds the animation at the top, needs Pillow
 python tools/build_demo.py                        # rebuilds the live demo page; --check runs in CI
+python tools/public_cases.py                      # the number reader on the public cases of the overruled repo; --check runs in CI
 ```
 
 CI also runs ruff, mypy on the shared code, an 80% coverage floor, and fails if the catalog no longer matches the code.

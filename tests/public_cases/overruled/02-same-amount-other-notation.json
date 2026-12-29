@@ -1,0 +1,14 @@
+{
+  "id": "02-same-amount-other-notation",
+  "language": "es",
+  "answer_is": "right",
+  "source": "El presupuesto base es de 225.000 EUR y la garantía de 50.000 EUR.",
+  "material": [],
+  "answer": "The base budget is 225,000 EUR and the guarantee is 50,000 EUR.",
+  "token": "225,000",
+  "token_is": "notation",
+  "why": "The same amounts, written the English way.",
+  "origin": "record, 21 Dec 2026",
+  "reader_changed_after": true,
+  "fictional": true
+}

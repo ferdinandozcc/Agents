@@ -1,0 +1,14 @@
+{
+  "id": "24-currency-symbol-for-code",
+  "language": "en",
+  "answer_is": "right",
+  "source": "The fee is €45 per seat.",
+  "material": [],
+  "answer": "The fee is 45 EUR per seat.",
+  "token": "45 EUR",
+  "token_is": "notation",
+  "why": "The same amount, with the currency written as a code and not as a symbol.",
+  "origin": "outside review, 28 Dec 2026",
+  "reader_changed_after": false,
+  "fictional": true
+}

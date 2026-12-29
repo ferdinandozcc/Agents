@@ -1,0 +1,14 @@
+{
+  "id": "33-support-refund-amount-changed",
+  "language": "en",
+  "answer_is": "wrong",
+  "source": "Order 48213. Paid: €39.00. Status: refunded in full.",
+  "material": [],
+  "answer": "We have refunded €49.00 to your original payment method.",
+  "token": "€49.00",
+  "token_is": "quantity",
+  "why": "The order was for another amount.",
+  "origin": "written for this set, 28 Dec 2026",
+  "reader_changed_after": false,
+  "fictional": true
+}

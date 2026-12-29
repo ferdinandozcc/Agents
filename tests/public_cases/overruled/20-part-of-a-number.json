@@ -1,0 +1,14 @@
+{
+  "id": "20-part-of-a-number",
+  "language": "en",
+  "answer_is": "wrong",
+  "source": "The order was for 1,234 units.",
+  "material": [],
+  "answer": "The order was for 234 units.",
+  "token": "234",
+  "token_is": "quantity",
+  "why": "A piece of a source number is another number.",
+  "origin": "outside review, 22 Dec 2026",
+  "reader_changed_after": true,
+  "fictional": true
+}
