@@ -2,6 +2,7 @@
 
 ## 2026-12-29
 
+- **A reader that does worse on the public cases no longer merges.** On a pull request, CI compares what the reader says about each overruled case with the record on the base branch (`python tools/public_cases.py --against`). A case it had right and now has wrong fails the build, even when the pull request rewrote `verdicts.json`. One case may get worse only when a person says so by name, with a reason, in `tests/public_cases/accepted.json`, which is empty. The cases are now taken at overruled commit f250b1e, where the reader there is the one here.
 - **The number reader now runs on the public cases of the overruled repository in CI.** `tests/public_cases/` holds the cases at one named commit and what the reader says about each, and `tools/public_cases.py --check` fails when a change to the reader moves a verdict without showing it. The first run found that overruled's own table was built with an older copy of the reader, from before the fix for list marks inside a line. It calls no model.
 
 ## 2026-12-27

@@ -99,3 +99,67 @@ def test_cases_are_only_taken_from_a_commit(public, tmp_path, monkeypatch):
     (there / "cases" / "01-a.json").write_text('{"id": "changed"}', encoding="utf-8")
     with pytest.raises(SystemExit, match="not committed"):
         public.take(there)
+
+
+def _said(label, flagged):
+    verdict = ("false alarm" if flagged else "ok") if label == "right" else ("ok" if flagged else "missed")
+    return {"answer_is": label, "flagged": flagged, "verdict": verdict}
+
+
+def test_worse_is_a_case_the_reader_had_right_and_has_wrong_now_in_both_directions(public):
+    before = {"a": _said("right", []), "b": _said("wrong", ["9"]), "c": _said("right", ["2"]), "d": _said("wrong", []),
+              "e": _said("right", []), "gone": _said("right", [])}
+    after = {"a": _said("right", ["14"]), "b": _said("wrong", []), "c": _said("right", []), "d": _said("wrong", ["5"]),
+             "e": _said("wrong", []), "new": _said("wrong", [])}
+    assert public.worse(before, after) == {
+        "a": "a: a right answer it passed, and now it flags ['14']",
+        "b": "b: a wrong answer it flagged for ['9'], and now it passes it"}
+    assert public.worse(before, before) == {} and public.worse(after, before) == {
+        "c": "c: a right answer it passed, and now it flags ['2']", "d": "d: a wrong answer it flagged for ['5'], and now it passes it"}
+    still_wrong = {"c": _said("right", ["2"])}                      # wrong before and wrong now is no worse
+    assert public.worse(still_wrong, {"c": _said("right", ["3"])}) == {}
+
+
+def test_a_worse_reader_is_refused_whatever_the_record_in_the_pull_request_says(public, tmp_path, monkeypatch, capsys):
+    base = tmp_path / "base.json"
+    base.write_text(json.dumps(public.verdicts()), encoding="utf-8")
+    assert public.main(["--against", str(base)]) == 0 and "No public case got worse" in capsys.readouterr().out
+    monkeypatch.setattr(public.tokens, "invented", lambda answer, seen: ["everything"])        # a reader that flags every answer
+    rewritten = tmp_path / "verdicts.json"
+    rewritten.write_text(json.dumps(public.verdicts()), encoding="utf-8")
+    monkeypatch.setattr(public, "VERDICTS", rewritten)
+    assert public.main(["--check"]) == 0                # the record was rewritten, so the change is shown and nothing more
+    capsys.readouterr()
+    assert public.main(["--against", str(base)]) == 1   # and it still does not go in
+    out = capsys.readouterr().out
+    right_before = [k for k, v in json.loads(base.read_text(encoding="utf-8")).items() if v["answer_is"] == "right" and v["verdict"] == "ok"]
+    assert f"does worse than the base on {len(right_before)} public cases" in out and len(right_before) == 14
+    assert all(f"{key}: a right answer it passed" in out for key in right_before)
+    monkeypatch.setattr(public.tokens, "invented", lambda answer, seen: [])
+    monkeypatch.setattr(public.tokens, "invented_dates", lambda answer, seen: [])                # a reader that flags nothing
+    assert public.main(["--against", str(base)]) == 1 and "a wrong answer it flagged" in capsys.readouterr().out
+
+
+def test_only_a_person_s_entry_with_a_reason_lets_one_case_get_worse(public, tmp_path, monkeypatch, capsys):
+    before, after = {"a": _said("right", []), "b": _said("wrong", ["9"])}, {"a": _said("right", ["14"]), "b": _said("wrong", [])}
+    book = tmp_path / "accepted.json"
+    book.write_text(json.dumps([{"case": "a", "reason": "14 is a label here and the fix costs two real catches", "accepted_by": "Head of evals"},
+                                {"case": "b", "reason": " ", "accepted_by": "Head of evals"}, {"case": "b", "reason": "no name behind it"},
+                                "b"]), encoding="utf-8")
+    agreed = public.accepted(book)
+    assert list(agreed) == ["a"]                         # no reason, or nobody behind it, accepts nothing
+    stops, let = public.refused(before, after, agreed)
+    assert stops == ["b: a wrong answer it flagged for ['9'], and now it passes it"]
+    assert let == ["a: a right answer it passed, and now it flags ['14']. Accepted by Head of evals: 14 is a label here and the fix costs two real catches"]
+    assert public.refused(before, after, {})[0] == [*public.worse(before, after).values()]
+    assert public.accepted(tmp_path / "none.json") == {}
+
+
+def test_nothing_is_accepted_today_and_ci_compares_a_pull_request_with_its_base(public):
+    assert json.loads(public.ACCEPTED.read_text(encoding="utf-8")) == [] and public.accepted() == {}
+    ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    step = ci[ci.index("gets no public case wrong that the base branch has it getting right"):]
+    step = step[:step.index("\n      - name:")] if "\n      - name:" in step else step
+    assert "if: github.event_name == 'pull_request'" in step and "BASE: ${{ github.base_ref }}" in step
+    assert 'git show FETCH_HEAD:tests/public_cases/verdicts.json' in step and "python tools/public_cases.py --against" in step
+    assert "${{" not in step.split("run: |")[1]          # nothing from the event is pasted into the shell

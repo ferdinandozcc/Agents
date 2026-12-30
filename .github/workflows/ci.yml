@@ -42,3 +42,11 @@ jobs:
         run: python tools/overruled.py --check
       - name: The number reader on the public cases of the overruled repository, with every verdict that moved
         run: python tools/public_cases.py --check
+      - name: The number reader gets no public case wrong that the base branch has it getting right
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE"
+          git show FETCH_HEAD:tests/public_cases/verdicts.json > "$RUNNER_TEMP/base-verdicts.json"
+          python tools/public_cases.py --against "$RUNNER_TEMP/base-verdicts.json"
