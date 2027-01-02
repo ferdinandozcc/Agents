@@ -117,7 +117,7 @@ In Claude Code, the repo's [`.mcp.json`](.mcp.json) registers the MCP server, so
 
 <details><summary><b>How the agents are tested, with every result and what failed</b></summary>
 
-<a href="https://ferdinandozcc.github.io/Agents/"><img src="docs/header.gif" alt="Terminal-style summary of the test and eval runs: 952 tests, a copy of the input passing 43% of checks, the real agents at 99%, and 19 of 22 cases passing three runs in a row" width="100%"></a>
+<a href="https://ferdinandozcc.github.io/Agents/"><img src="docs/header.gif" alt="Terminal-style summary of the test and eval runs as they stood on 12 December 2026. The counts have grown since, and the tables below are current" width="100%"></a>
 
 | Level | Agents | What it checks | When |
 |---|---|---|---|
@@ -126,7 +126,7 @@ In Claude Code, the repo's [`.mcp.json`](.mcp.json) registers the MCP server, so
 | Smoke | 111 | Answers a realistic task without hitting the iteration limit | On demand |
 
 ```bash
-python -m pytest                                  # 518 tests, no API key needed
+python -m pytest                                  # every test, no API key needed
 python -m evals.run                               # graders on the reference outputs
 python -m evals.baseline                          # what a copy of the input scores, per agent
 python -m evals.run --live --only status_report   # live, one agent
