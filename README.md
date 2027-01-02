@@ -119,6 +119,8 @@ In Claude Code, the repo's [`.mcp.json`](.mcp.json) registers the MCP server, so
 
 <a href="https://ferdinandozcc.github.io/Agents/"><img src="docs/header.gif" alt="Terminal-style summary of the test and eval runs as they stood on 12 December 2026. The counts have grown since, and the tables below are current" width="100%"></a>
 
+*The picture is the summary of 12 December 2026 and says so at its foot. The counts have grown since. The table and the commands below are current.*
+
 | Level | Agents | What it checks | When |
 |---|---|---|---|
 | Structural | 111 | Loads, has its own prompt, declares valid tools, handles every tool, completes the loop | Every push, no API key |
